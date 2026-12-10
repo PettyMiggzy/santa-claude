@@ -18,7 +18,7 @@
     },
     "api/w.js": {
       "maxDuration": 30,
-      "includeFiles": "{server/fonts/**,public/pfp/santa-red.jpg}"
+      "includeFiles": "{server/fonts/**,server/seeds/**,public/pfp/santa-red.jpg}"
     }
   },
   "headers": [

@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cosy Snow Globe</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#121a3a;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hint{position:fixed;left:0;right:0;bottom:max(14px,3vh);text-align:center;font-size:clamp(18px,4.6vmin,26px);font-weight:800;color:#fff2c9;text-shadow:0 2px 10px rgba(0,0,0,.6);pointer-events:none;animation:bob 2.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+#msg{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;text-align:center;padding:16px 26px;border-radius:24px;background:linear-gradient(135deg,rgba(214,36,63,.92),rgba(150,20,50,.92));box-shadow:0 0 0 4px rgba(255,215,120,.85),0 18px 50px rgba(0,0,0,.5);transition:opacity .6s ease,transform .7s cubic-bezier(.2,1.6,.4,1);max-width:86vw}
+#msg.show{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
+#msg h1{margin:0;font-size:clamp(30px,8.5vmin,58px);color:#fff6d8;text-shadow:0 3px 0 #7a0f28}
+#msg p{margin:6px 0 4px;font-size:clamp(17px,4.2vmin,22px);color:#ffe6ee}
+button{min-height:50px;padding:10px 30px;margin-top:8px;font-size:20px;font-weight:800;border:0;border-radius:999px;background:linear-gradient(#fff3c4,#ffd166);color:#5a2a00;box-shadow:0 5px 0 #b77a10,0 10px 20px rgba(0,0,0,.35);cursor:pointer;font-family:inherit}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #b77a10}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hint">Tap or drag to shake the snow globe ✨</div>
+<div id="msg">
+  <h1>Happy Holidays!</h1>
+  <p>Wishing you a cosy, sparkly season full of warm cocoa and kind hearts.</p>
+  <button id="again">Again</button>
+</div>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const msg = document.getElementById('msg'), hint = document.getElementById('hint');
+let W = 1, H = 1, DPR = 1, S = 1, R = 120, gx = 0, gy = 0;
+let flakes = [], room = [], sparks = [];
+const globe = { ox: 0, oy: 0, vx: 0, vy: 0, pvx: 0, pvy: 0, tilt: 0 };
+let energy = 0, glow = 0, surprised = false, clock = 0, smokeT = 0, smoke = [];
+let dragging = false, lastPX = 0, lastPY = 0, dragDist = 0;
+
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function setFont(px, wt) { ctx.font = (wt || 800) + ' ' + Math.max(16, Math.round(px)) + 'px system-ui,sans-serif'; }
+
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(1, window.innerWidth || 1); H = Math.max(1, window.innerHeight || 1);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  R = Math.max(60, Math.min(W * 0.36, H * 0.28));
+  S = R / 130;
+  gx = W / 2; gy = H * 0.42;
+  flakes = [];
+  for (let i = 0; i < 230; i++) {
+    const a = Math.random() * 6.283, d = Math.sqrt(Math.random()) * R * 0.85;
+    flakes.push({ x: Math.cos(a) * d, y: Math.sin(a) * d - R * 0.1, vx: 0, vy: rnd(5, 20) * S, r: rnd(1.2, 3) * S, set: false, tw: Math.random() * 6 });
+  }
+  room = [];
+  for (let i = 0; i < 26; i++) room.push({ x: Math.random() * W, y: Math.random() * H * 0.75, r: rnd(10, 40) * Math.max(0.6, S), c: ['#ffcf6b', '#ff7a8a', '#6cf0c2', '#8fb8ff'][i % 4], p: Math.random() * 6 });
+}
+function groundY(x) { return R * 0.42 - Math.cos(x / R * 1.3) * R * 0.08; }
+
+/* audio */
+let AC = null;
+function initAudio() {
+  if (AC) { try { if (AC.state === 'suspended') AC.resume(); } catch (e) {} return; }
+  try { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } catch (e) { AC = null; }
+}
+function tone(f, d, type, vol, when) {
+  if (!AC) return;
+  try {
+    const t0 = AC.currentTime + (when || 0);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.min(0.15, vol || 0.08), t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.05);
+  } catch (e) {}
+}
+function shimmer() { for (let i = 0; i < 5; i++) tone(rnd(1800, 3200), 0.25, 'sine', 0.03, i * 0.04 + Math.random() * 0.03); }
+function chime() {
+  const tune = [784, 988, 1175, 988, 1319, 1175, 988, 1568];
+  tune.forEach((f, i) => { tone(f, 0.9, 'sine', 0.09, i * 0.18); tone(f * 2, 0.4, 'sine', 0.025, i * 0.18); });
+  tone(392, 2, 'triangle', 0.05, 0); tone(494, 2, 'triangle', 0.04, 0.72);
+}
+
+/* interaction */
+function shake(px, py) {
+  const a = Math.random() * 6.283;
+  globe.vx += Math.cos(a) * 420 * S; globe.vy += -Math.abs(Math.sin(a)) * 260 * S - 120 * S;
+  kick(1);
+  energy += 0.6;
+  shimmer();
+}
+function kick(k) {
+  for (const f of flakes) {
+    if (f.set || Math.random() < 0.6 * k) {
+      f.set = false;
+      f.vx += rnd(-1, 1) * 260 * S * k;
+      f.vy += -rnd(80, 340) * S * k;
+    }
+  }
+}
+function surprise() {
+  surprised = true;
+  glow = 0.01;
+  msg.classList.add('show');
+  hint.textContent = 'Tap to make it snow again ❄️';
+  chime();
+  for (let i = 0; i < 60; i++) { const a = Math.random() * 6.283, v = rnd(60, 260) * S; sparks.push({ x: gx + Math.cos(a) * R * 0.9, y: gy + Math.sin(a) * R * 0.9, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.8, 1.6), c: i % 3 ? '#ffe9a8' : '#ffffff', s: rnd(2, 4.5) * S }); }
+}
+function reset() {
+  msg.classList.remove('show');
+  surprised = false; energy = 0;
+  hint.textContent = 'Tap or drag to shake the snow globe ✨';
+  shake();
+}
+
+function update(dt) {
+  clock += dt;
+  if (!dragging) {
+    globe.vx += (-globe.ox * 90 - globe.vx * 7) * dt;
+    globe.vy += (-globe.oy * 90 - globe.vy * 7) * dt;
+    globe.ox += globe.vx * dt; globe.oy += globe.vy * dt;
+  }
+  globe.ox = clamp(globe.ox, -R * 0.4, R * 0.4); globe.oy = clamp(globe.oy, -R * 0.4, R * 0.3);
+  const ax = (globe.vx - globe.pvx), ay = (globe.vy - globe.pvy);
+  globe.pvx = globe.vx; globe.pvy = globe.vy;
+  globe.tilt = globe.ox / R * 0.35;
+  energy = Math.max(0, energy - dt * 0.06);
+  if (surprised) glow = Math.min(1, glow + dt * 1.2); else glow = Math.max(0, glow - dt);
+  const grav = 26 * S, rad = R * 0.94;
+  let airborne = 0;
+  for (const f of flakes) {
+    if (f.set) {
+      if (Math.random() < dt * 0.05) { f.set = false; f.x = rnd(-0.6, 0.6) * R; f.y = -R * 0.75; f.vx = 0; f.vy = rnd(4, 12) * S; }
+      continue;
+    }
+    airborne++;
+    f.vx -= ax * 0.8; f.vy -= ay * 0.8;
+    const d = Math.hypot(f.x, f.y) || 1;
+    const sw = Math.min(1, Math.hypot(globe.vx, globe.vy) / (300 * S));
+    f.vx += (-f.y / d) * sw * 160 * S * dt; f.vy += (f.x / d) * sw * 160 * S * dt;
+    f.vy += grav * dt;
+    const drag = Math.exp(-dt * 1.6);
+    f.vx *= drag; f.vy *= drag;
+    const term = 26 * S;
+    if (f.vy > term) f.vy += (term - f.vy) * Math.min(1, dt * 3);
+    f.x += f.vx * dt + Math.sin(clock * 1.5 + f.tw) * 6 * S * dt;
+    f.y += f.vy * dt;
+    const d2 = Math.hypot(f.x, f.y);
+    if (d2 > rad - f.r) { const k = (rad - f.r) / d2; f.x *= k; f.y *= k; f.vx *= -0.3; f.vy *= -0.3; }
+    if (f.y >= groundY(f.x) && Math.abs(f.vy) < 60 * S && Math.hypot(f.vx, f.vy) < 80 * S) { f.set = true; f.y = groundY(f.x) + rnd(0, 6) * S; }
+  }
+  if (airborne < 40) for (const f of flakes) { if (f.set && Math.random() < 0.02) { f.set = false; f.x = rnd(-0.6, 0.6) * R; f.y = -R * 0.8; f.vx = 0; f.vy = rnd(4, 12) * S; } }
+  smokeT -= dt;
+  if (smokeT <= 0) { smokeT = 0.45; smoke.push({ x: R * 0.17, y: -R * 0.08, r: 4 * S, life: 2.2 }); }
+  for (let i = smoke.length - 1; i >= 0; i--) { const s = smoke[i]; s.y -= 12 * S * dt; s.x += Math.sin(clock * 2 + i) * 5 * S * dt; s.r += 3 * S * dt; s.life -= dt; if (s.life <= 0) smoke.splice(i, 1); }
+  for (let i = sparks.length - 1; i >= 0; i--) { const p = sparks[i]; p.vy += 120 * S * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.98; p.life -= dt; if (p.life <= 0) sparks.splice(i, 1); }
+}
+
+/* drawing */
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function drawRoom() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#1a2250'); g.addColorStop(1, '#2d1f4a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  for (const b of room) {
+    const a = 0.12 + 0.1 * Math.sin(clock * 0.8 + b.p);
+    const rg = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+    rg.addColorStop(0, b.c); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = a; ctx.fillStyle = rg; ctx.fillRect(b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+  }
+  ctx.globalAlpha = 1;
+  const ty = gy + R * 1.22;
+  const tg = ctx.createLinearGradient(0, ty, 0, H);
+  tg.addColorStop(0, '#6b3f26'); tg.addColorStop(1, '#3b2216');
+  ctx.fillStyle = tg; ctx.fillRect(0, ty, W, H - ty);
+  ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(0, ty, W, 4);
+}
+function drawTree(x, y, h) {
+  ctx.fillStyle = '#5a3a22'; ctx.fillRect(x - h * 0.06, y - h * 0.15, h * 0.12, h * 0.18);
+  for (let k = 0; k < 3; k++) {
+    const by = y - h * 0.12 - k * h * 0.27, w = h * (0.42 - k * 0.1);
+    ctx.fillStyle = '#1d6b47'; ctx.beginPath(); ctx.moveTo(x - w, by); ctx.lineTo(x, by - h * 0.42); ctx.lineTo(x + w, by); ctx.fill();
+    ctx.fillStyle = '#f2f7ff'; ctx.beginPath(); ctx.moveTo(x - w * 0.45, by - h * 0.22); ctx.lineTo(x, by - h * 0.42); ctx.lineTo(x + w * 0.45, by - h * 0.22); ctx.quadraticCurveTo(x, by - h * 0.28, x - w * 0.45, by - h * 0.22); ctx.fill();
+  }
+  ctx.fillStyle = '#ffd76a'; ctx.beginPath(); ctx.arc(x, y - h * 0.12 - 2 * h * 0.27 - h * 0.42, h * 0.05, 0, 6.283); ctx.fill();
+}
+function drawScene() {
+  const sg = ctx.createLinearGradient(0, -R, 0, R);
+  sg.addColorStop(0, '#20306e'); sg.addColorStop(1, '#5a6cb8');
+  ctx.fillStyle = sg; ctx.fillRect(-R, -R, R * 2, R * 2);
+  ctx.fillStyle = '#fff';
+  for (let i = 0; i < 14; i++) { ctx.globalAlpha = 0.4 + 0.4 * Math.sin(clock * 2 + i); ctx.fillRect(Math.cos(i * 2.4) * R * 0.7, -R * 0.75 + (i * 37 % 50) / 50 * R * 0.6, 2 * S, 2 * S); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#f4f8ff';
+  ctx.beginPath(); ctx.moveTo(-R, R);
+  for (let x = -R; x <= R; x += 6) ctx.lineTo(x, groundY(x));
+  ctx.lineTo(R, R); ctx.fill();
+  drawTree(-R * 0.55, groundY(-R * 0.55) + 4 * S, R * 0.55);
+  drawTree(R * 0.6, groundY(R * 0.6) + 4 * S, R * 0.45);
+  drawTree(-R * 0.3, groundY(-R * 0.3) + 6 * S, R * 0.32);
+  const hx = 0, hy = groundY(0) + 2 * S, hw = R * 0.46, hh = R * 0.3;
+  ctx.fillStyle = '#b5523b'; rr(hx - hw / 2, hy - hh, hw, hh, 3 * S); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(hx + hw * 0.1, hy - hh, hw * 0.4, hh);
+  ctx.fillStyle = '#7a3a2a'; ctx.fillRect(hx + hw * 0.22, hy - hh - R * 0.2, R * 0.08, R * 0.16);
+  ctx.fillStyle = '#5a2a3a'; ctx.beginPath(); ctx.moveTo(hx - hw * 0.62, hy - hh); ctx.lineTo(hx, hy - hh - R * 0.24); ctx.lineTo(hx + hw * 0.62, hy - hh); ctx.fill();
+  ctx.fillStyle = '#f4f8ff'; ctx.beginPath(); ctx.moveTo(hx - hw * 0.66, hy - hh + 2 * S); ctx.lineTo(hx, hy - hh - R * 0.26); ctx.lineTo(hx + hw * 0.66, hy - hh + 2 * S); ctx.lineTo(hx + hw * 0.5, hy - hh - 3 * S); ctx.lineTo(hx, hy - hh - R * 0.18); ctx.lineTo(hx - hw * 0.5, hy - hh - 3 * S); ctx.fill();
+  ctx.fillRect(hx + hw * 0.2, hy - hh - R * 0.21, R * 0.12, 3 * S);
+  const wl = 0.75 + 0.25 * Math.sin(clock * 3) + glow * 0.5;
+  ctx.fillStyle = 'rgba(255,205,110,' + clamp(wl, 0, 1) + ')'; ctx.shadowColor = '#ffc35a'; ctx.shadowBlur = (10 + glow * 20) * S;
+  ctx.fillRect(hx - hw * 0.36, hy - hh * 0.72, hw * 0.22, hh * 0.3);
+  ctx.fillRect(hx + hw * 0.14, hy - hh * 0.72, hw * 0.22, hh * 0.3);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#4a2418'; rr(hx - hw * 0.08, hy - hh * 0.55, hw * 0.16, hh * 0.55, 4 * S); ctx.fill();
+  ctx.fillStyle = '#2bbf8f'; ctx.beginPath(); ctx.arc(hx, hy - hh * 0.65 - 2 * S, 5 * S, 0, 6.283); ctx.fill();
+  ctx.fillStyle = 'rgba(220,225,240,0.7)';
+  for (const s of smoke) { ctx.globalAlpha = clamp(s.life / 2.2, 0, 1) * 0.7; ctx.beginPath(); ctx.arc(s.x, s.y - R * 0.2, s.r, 0, 6.283); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  const sx = R * 0.42, sy2 = groundY(R * 0.42) + 3 * S;
+  ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(sx, sy2 - 9 * S, 10 * S, 0, 6.283); ctx.arc(sx, sy2 - 23 * S, 7 * S, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#2a1430'; ctx.beginPath(); ctx.arc(sx - 2.5 * S, sy2 - 24 * S, 1.2 * S, 0, 6.283); ctx.arc(sx + 2.5 * S, sy2 - 24 * S, 1.2 * S, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.moveTo(sx, sy2 - 22 * S); ctx.lineTo(sx + 6 * S, sy2 - 21 * S); ctx.lineTo(sx, sy2 - 20 * S); ctx.fill();
+  ctx.fillStyle = '#d6243f'; ctx.fillRect(sx - 6 * S, sy2 - 18 * S, 12 * S, 3 * S);
+}
+function drawGlobe() {
+  const x = gx + globe.ox, y = gy + globe.oy;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(globe.tilt);
+  if (glow > 0) {
+    const gg = ctx.createRadialGradient(0, 0, R * 0.8, 0, 0, R * 1.6);
+    gg.addColorStop(0, 'rgba(255,215,120,' + (0.45 * glow) + ')'); gg.addColorStop(1, 'rgba(255,215,120,0)');
+    ctx.fillStyle = gg; ctx.fillRect(-R * 1.7, -R * 1.7, R * 3.4, R * 3.4);
+  }
+  ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, R * 1.2, R * 0.95, R * 0.12, 0, 0, 6.283); ctx.fill();
+  const bg = ctx.createLinearGradient(-R, 0, R, 0);
+  bg.addColorStop(0, '#7a1428'); bg.addColorStop(0.45, '#d6243f'); bg.addColorStop(1, '#6a1022');
+  ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.moveTo(-R * 0.72, R * 0.78); ctx.lineTo(R * 0.72, R * 0.78); ctx.lineTo(R * 0.9, R * 1.18); ctx.quadraticCurveTo(0, R * 1.26, -R * 0.9, R * 1.18); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#ffd166'; ctx.fillRect(-R * 0.8, R * 0.9, R * 1.6, R * 0.07);
+  ctx.fillStyle = '#ffeab0'; rr(-R * 0.25, R * 0.97, R * 0.5, Math.max(R * 0.19, 22), 5 * S); ctx.fill();
+  ctx.fillStyle = '#7a1428'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; setFont(R * 0.12, 900); ctx.fillText('Joy', 0, R * 0.97 + Math.max(R * 0.19, 22) / 2);
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.clip();
+  drawScene();
+  for (const f of flakes) {
+    ctx.globalAlpha = 0.85 + 0.15 * Math.sin(clock * 3 + f.tw);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  if (glow > 0) { ctx.fillStyle = 'rgba(255,220,140,' + (0.12 * glow) + ')'; ctx.fillRect(-R, -R, R * 2, R * 2); }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 3 * S;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.283); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 7 * S; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.84, Math.PI * 1.08, Math.PI * 1.38); ctx.stroke();
+  ctx.lineWidth = 4 * S; ctx.beginPath(); ctx.arc(0, 0, R * 0.84, Math.PI * 1.45, Math.PI * 1.52); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.beginPath(); ctx.arc(R * 0.15, R * 0.1, R * 0.8, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+function draw() {
+  drawRoom();
+  drawGlobe();
+  for (const p of sparks) {
+    ctx.globalAlpha = clamp(p.life, 0, 1); ctx.fillStyle = p.c;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(clock * 3 + p.s);
+    ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, q = i % 2 ? p.s * 0.4 : p.s * 1.6; ctx.lineTo(Math.cos(a) * q, Math.sin(a) * q); } ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+let last = 0;
+function frame(ts) {
+  requestAnimationFrame(frame);
+  let dt = (ts - last) / 1000; last = ts;
+  if (!(dt > 0)) dt = 0.016;
+  dt = Math.min(dt, 0.05);
+  update(dt); draw();
+}
+
+/* input */
+function onButton(e) { return e.target && e.target.closest && e.target.closest('button'); }
+window.addEventListener('pointerdown', (e) => {
+  initAudio();
+  if (onButton(e)) return;
+  e.preventDefault();
+  dragging = true; dragDist = 0; lastPX = e.clientX; lastPY = e.clientY;
+}, { passive: false });
+window.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - lastPX, dy = e.clientY - lastPY;
+  lastPX = e.clientX; lastPY = e.clientY;
+  dragDist += Math.hypot(dx, dy);
+  globe.ox += dx * 0.6; globe.oy += dy * 0.6;
+  globe.vx = dx * 30; globe.vy = dy * 30;
+  if (Math.hypot(dx, dy) > 8) { kick(0.15); energy += Math.hypot(dx, dy) / (R * 6); if (Math.random() < 0.15) shimmer(); }
+});
+window.addEventListener('pointerup', (e) => {
+  if (!dragging) return;
+  dragging = false;
+  if (dragDist < 12) shake();
+  if (!surprised && energy >= 1) setTimeout(() => { if (!surprised) surprise(); }, 500);
+});
+window.addEventListener('pointercancel', () => { dragging = false; });
+window.addEventListener('keydown', (e) => {
+  initAudio();
+  if (e.key === ' ' || e.key === 'Enter') {
+    e.preventDefault(); shake();
+    if (!surprised && energy >= 1) setTimeout(() => { if (!surprised) surprise(); }, 500);
+  }
+});
+document.getElementById('again').addEventListener('click', reset);
+window.addEventListener('resize', resize);
+resize();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

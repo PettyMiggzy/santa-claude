@@ -4,6 +4,8 @@
 //   /api/w?id=&og=1     the share preview image (1200x630 PNG)
 import { SITE } from '../src/config.js';
 import { store } from './store.js';
+import { getRec } from './workshop.js';
+import { SEED_BY_ID, seedHtml } from './seeds.js';
 import { validId } from './workshop.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -36,11 +38,11 @@ export async function handleBuildPage(request, env = {}) {
   const id = url.searchParams.get('id') || '';
   if (!validId(id)) return notFound();
   const kv = store(env);
-  const rec = await kv.get(`w:${id}`);
+  const rec = await getRec(kv, id);
   if (!rec || rec.hidden) return notFound();
 
   if (url.searchParams.get('raw')) {
-    const html = rec.status === 'done' ? await kv.get(`wh:${id}`) : null;
+    const html = rec.status !== 'done' ? null : rec.seed ? await seedHtml(SEED_BY_ID.get(id)) : await kv.get(`wh:${id}`);
     if (!html) return notFound();
     return new Response(html, {
       headers: {

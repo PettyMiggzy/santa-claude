@@ -2,6 +2,7 @@
 import { SITE } from './config.js';
 import { sfx, unlock } from './sound.js';
 import { signIn, onMe } from './holders.js';
+import { IDEAS, SANTA_LINES, pick } from './workshop-lines.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -9,14 +10,8 @@ const fmt = (n) => Math.round(n).toLocaleString('en-US');
 const think = (on) => window.dispatchEvent(new CustomEvent('santa:think', { detail: on }));
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-const LINES = [
-  'Santa reads your wish twice…',
-  'Elves are sawing the pieces…',
-  'Painting it in workshop colours…',
-  'Adding a little sparkle…',
-  'Testing it on the reindeer…',
-  'Wrapping it up…',
-];
+// what Santa says while he builds: a shuffled run of the workshop lines
+const LINES = () => [...SANTA_LINES.building].sort(() => Math.random() - 0.5).slice(0, 12);
 
 export function initWorkshop() {
   const root = $('#workshop');
@@ -34,10 +29,21 @@ export function initWorkshop() {
   let q = null;
   let busy = false;
 
-  $('[data-ws-ideas]', root)?.addEventListener('click', (e) => {
-    const b = e.target.closest('.pill');
-    if (b) (input.value = b.textContent.trim()), input.focus();
-  });
+  // three idea pills from the 200, and a die that deals three more
+  const ideas = $('[data-ws-ideas]', root);
+  function dealIdeas() {
+    const pool = [...IDEAS].sort(() => Math.random() - 0.5).slice(0, 3);
+    ideas.innerHTML = pool.map((t) => `<button type="button" class="pill">${esc(t)}</button>`).join('') +
+      '<button type="button" class="pill pill-more" data-ws-more aria-label="Show three more ideas">🎲 More ideas</button>';
+  }
+  if (ideas) {
+    dealIdeas();
+    ideas.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ws-more]')) return dealIdeas();
+      const b = e.target.closest('.pill');
+      if (b) (input.value = b.textContent.trim()), input.focus();
+    });
+  }
 
   async function loadQuota() {
     try {
@@ -124,13 +130,12 @@ export function initWorkshop() {
     btn.disabled = true;
     think(true);
     setStatus('Santa is reading your wish…', 0.03);
-    let line = 0;
+    const lines = LINES();
     const started = Date.now();
     const expect = vip.checked ? 45_000 : 120_000; // roughly how long each kind takes
     const tick = setInterval(() => {
       const p = Math.min(0.95, (Date.now() - started) / expect);
-      setStatus(LINES[Math.min(LINES.length - 1, Math.floor(p * LINES.length))], p);
-      line++;
+      setStatus(lines[Math.min(lines.length - 1, Math.floor(p * lines.length))], p);
     }, 2500);
     try {
       const r = await fetch('/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wish, vip: vip.checked }) });
@@ -149,7 +154,7 @@ export function initWorkshop() {
         const s = await (await fetch(`/api/wish?id=${j.id}`)).json().catch(() => ({}));
         if (s.status === 'done') {
           sfx('bells');
-          setStatus(`Done! “${s.title}” is on the Workshop Wall.`);
+          setStatus(`${pick(SANTA_LINES.done)} “${s.title}” is on the Workshop Wall.`);
           show(j.id, s.title);
           loadWall();
           break;

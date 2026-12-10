@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Jingle Bell Beat</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;background:#0d1030;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;font-size:20px;font-weight:800;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.pill{background:rgba(20,16,60,.65);border:2px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px}
+.panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 35%,rgba(30,90,110,.55),rgba(6,8,30,.9))}
+.hide{display:none}
+.big{font-size:clamp(56px,14vmin,96px);animation:ring .55s ease-in-out infinite alternate;transform-origin:50% 10%}
+@keyframes ring{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+h1,h2{margin:0;font-size:clamp(32px,8vmin,60px);color:#fff0b0;text-shadow:0 3px 0 #1f8f6a,0 8px 24px rgba(0,0,0,.5)}
+p{margin:3px 0;font-size:18px;max-width:360px;line-height:1.35;color:#e6f2ff}
+.stat{font-size:22px}
+.stat b{color:#ffd76a;font-size:28px}
+#tally{font-size:18px;color:#cfe}
+button{min-height:54px;padding:12px 34px;margin-top:8px;font-size:22px;font-weight:800;border:0;border-radius:999px;background:linear-gradient(#ffe08a,#f2a31f);color:#4a2300;box-shadow:0 6px 0 #a8620c,0 12px 26px rgba(0,0,0,.4);cursor:pointer;font-family:inherit}
+button:active{transform:translateY(4px);box-shadow:0 2px 0 #a8620c}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="pill">🎵 <span id="score">0</span></div>
+  <div class="pill" id="prog">0%</div>
+</div>
+<div id="start" class="panel">
+  <div class="big">🔔</div>
+  <h1>Jingle Bell Beat</h1>
+  <p id="howto">Tap a lane, or press A S D or arrow keys, as each bell hits the glowing line!</p>
+  <p>Hit Perfects to make the snowman dance.</p>
+  <button id="go">Start</button>
+</div>
+<div id="over" class="panel hide">
+  <div class="big">⛄</div>
+  <h2 id="ovTitle">Encore!</h2>
+  <p class="stat">Score <b id="final">0</b></p>
+  <p class="stat">Best <b id="bestv">0</b></p>
+  <p id="tally">Perfect 0 · Good 0 · Miss 0</p>
+  <p id="ovMsg">What a jolly jam!</p>
+  <button id="again">Play again</button>
+</div>
+<script>
+const cv = document.getElementById('c');
+const ctx = cv.getContext('2d');
+const $ = (id) => document.getElementById(id);
+const scoreEl = $('score'), progEl = $('prog');
+const BPM = 112, BEAT = 60 / BPM, BAR = BEAT * 4, FALL = 1.7;
+const FREQ = [261.63, 293.66, 329.63, 349.23, 392, 440, 493.88, 523.25, 587.33, 659.25];
+const N = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6, c: 7, d: 8, e: 9 };
+const LANEC = ['#ff5d7d', '#4fe0a8', '#7fb2ff'];
+/* original melody: each bar lists [beat, note] pairs */
+const PHRASE_A = [[[0, 'E'], [1, 'G'], [2, 'A'], [3, 'G']], [[0, 'E'], [1, 'D'], [2, 'C']], [[0, 'D'], [1, 'E'], [2, 'G'], [2.5, 'E'], [3, 'D']], [[0, 'C'], [2, 'E'], [3, 'G']]];
+const PHRASE_B = [[[0, 'A'], [1, 'A'], [2, 'G'], [3, 'E']], [[0, 'F'], [1, 'A'], [2, 'c']], [[0, 'B'], [1, 'A'], [2, 'G'], [3, 'F']], [[0, 'E'], [1, 'D'], [2, 'E'], [3, 'G']]];
+const PHRASE_A2 = [PHRASE_A[0], PHRASE_A[1], PHRASE_A[2], [[0, 'C'], [1, 'G'], [2, 'c']]];
+const PHRASE_C = [[[0, 'c'], [0.5, 'B'], [1, 'A'], [1.5, 'G'], [2, 'A'], [3, 'c']], [[0, 'd'], [1, 'c'], [2, 'A'], [3, 'G']], [[0, 'F'], [0.5, 'G'], [1, 'A'], [2, 'G'], [3, 'E']], [[0, 'D'], [1, 'E'], [2, 'G'], [3, 'G']]];
+const PHRASE_END = [PHRASE_A[0], [[0, 'E'], [0.5, 'D'], [1, 'C'], [2, 'E'], [3, 'G']], [[0, 'A'], [1, 'G'], [2, 'E'], [3, 'D']], [[0, 'C'], [1, 'E'], [2, 'G'], [3, 'c']]];
+const MELODY = [].concat(PHRASE_A, PHRASE_B, PHRASE_A2, PHRASE_C, PHRASE_END);
+const CHORDS = ['C', 'G', 'C', 'Am', 'G', 'C', 'F', 'F', 'G', 'C', 'C', 'Am', 'G', 'C', 'Am', 'F', 'Dm', 'G', 'C', 'Am', 'G', 'C'];
+const CH = { C: [130.81, 261.63, 329.63, 392], G: [98, 246.94, 293.66, 392], Am: [110, 261.63, 329.63, 440], F: [87.31, 261.63, 349.23, 440], Dm: [146.83, 293.66, 349.23, 440] };
+const INTRO = 2;
+const SONG_END = (INTRO + MELODY.length) * BAR + 1.5;
+
+let W = 1, H = 1, DPR = 1, laneW = 100, cx = 0, hitY = 600, topY = 80, S = 1;
+let state = 'menu';
+let score = 0;
+let best = 0;
+let notes = [], events = [], evI = 0, songT = 0, combo = 0, maxCombo = 0, nP = 0, nG = 0, nM = 0, clock = 0;
+let overAt = -9;
+let parts = [], pops = [], pads = [0, 0, 0], dance = 0, wobble = 0, flakes = [];
+
+function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+function rnd(a, b) { return a + Math.random() * (b - a); }
+function setFont(px, wt) { ctx.font = (wt || 800) + ' ' + Math.max(16, Math.round(px)) + 'px system-ui,sans-serif'; }
+
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = Math.max(1, window.innerWidth || 1); H = Math.max(1, window.innerHeight || 1);
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  laneW = Math.min(W * 0.29, H * 0.22, 150);
+  S = clamp(laneW / 110, 0.6, 1.4);
+  cx = W / 2; topY = 60; hitY = H - Math.max(70, laneW * 0.75);
+  flakes = [];
+  for (let i = 0; i < 50; i++) flakes.push({ x: Math.random() * W, y: Math.random() * H, r: rnd(1, 2.5), v: rnd(10, 30) });
+}
+function laneX(i) { return cx + (i - 1) * laneW; }
+
+function buildSong() {
+  notes = [];
+  MELODY.forEach((bar, b) => {
+    bar.forEach((p) => {
+      const idx = N[p[1]];
+      notes.push({ t: (INTRO + b) * BAR + p[0] * BEAT, lane: idx % 3, f: FREQ[idx] * 2, done: false, res: '' });
+    });
+  });
+  events = [];
+  CHORDS.forEach((name, b) => {
+    const c = CH[name], t0 = b * BAR;
+    for (let k = 0; k < 4; k++) {
+      events.push({ t: t0 + k * BEAT, kind: 'tick', acc: k === 0 });
+      if (k === 0 || k === 2) events.push({ t: t0 + k * BEAT, kind: 'bass', f: k === 0 ? c[0] : c[0] * 1.5 });
+      if (k === 0 || k === 2) events.push({ t: t0 + k * BEAT, kind: 'kick' });
+      if (k === 1 || k === 3) events.push({ t: t0 + k * BEAT + BEAT * 0.5, kind: 'pad', c: c });
+    }
+  });
+  events.push({ t: (INTRO + MELODY.length) * BAR, kind: 'final', c: CH.C });
+  events.sort((a, b) => a.t - b.t);
+  evI = 0;
+}
+
+/* audio */
+let AC = null;
+function initAudio() {
+  if (AC) { try { if (AC.state === 'suspended') AC.resume(); } catch (e) {} return; }
+  try { const C = window.AudioContext || window.webkitAudioContext; if (C) AC = new C(); } catch (e) { AC = null; }
+}
+function tone(f, d, type, vol, when, slide) {
+  if (!AC) return;
+  try {
+    const t0 = AC.currentTime + Math.max(0, when || 0);
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.min(0.15, vol || 0.1), t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g); g.connect(AC.destination); o.start(t0); o.stop(t0 + d + 0.05);
+  } catch (e) {}
+}
+function bell(f, when, vol) { tone(f, 0.6, 'sine', vol || 0.13, when); tone(f * 2.76, 0.25, 'sine', 0.035, when); tone(f * 5.4, 0.12, 'sine', 0.015, when); }
+function playEvent(ev, when) {
+  if (ev.kind === 'tick') tone(ev.acc ? 3200 : 2600, 0.03, 'square', ev.acc ? 0.025 : 0.015, when);
+  else if (ev.kind === 'bass') tone(ev.f, BEAT * 0.9, 'triangle', 0.12, when);
+  else if (ev.kind === 'kick') tone(140, 0.12, 'sine', 0.13, when, 50);
+  else if (ev.kind === 'pad') ev.c.slice(1).forEach((f) => tone(f, BEAT * 0.4, 'triangle', 0.03, when));
+  else if (ev.kind === 'final') { ev.c.forEach((f, i) => tone(f * 2, 1.4, 'triangle', 0.05, when + i * 0.05)); bell(1046.5, when, 0.1); }
+}
+
+/* flow */
+function startGame() {
+  initAudio();
+  buildSong();
+  state = 'play';
+  score = 0; songT = -0.6; combo = 0; maxCombo = 0; nP = nG = nM = 0; dance = 0; wobble = 0;
+  parts = []; pops = [];
+  $('start').classList.add('hide'); $('over').classList.add('hide');
+  hud();
+}
+function finish() {
+  if (state !== 'play') return;
+  state = 'over'; overAt = clock;
+  best = Math.max(best, score);
+  const total = Math.max(1, notes.length);
+  const acc = Math.round((nP + nG * 0.5) / total * 100);
+  $('final').textContent = score; $('bestv').textContent = best;
+  $('tally').textContent = 'Perfect ' + nP + ' · Good ' + nG + ' · Miss ' + nM + ' · Best combo ' + maxCombo;
+  $('ovTitle').textContent = acc >= 90 ? 'Bell legend!' : acc >= 70 ? 'Encore!' : acc >= 40 ? 'Nice jingle!' : 'Song over!';
+  $('ovMsg').textContent = 'Accuracy ' + acc + '%. ' + (acc >= 70 ? 'The snowman cannot stop dancing!' : 'Feel the beat and try again!');
+  $('over').classList.remove('hide');
+  hud();
+}
+function hud() {
+  scoreEl.textContent = score;
+  progEl.textContent = (state === 'play' ? Math.round(clamp(songT / SONG_END, 0, 1) * 100) : state === 'over' ? 100 : 0) + '%';
+}
+function judge(lane) {
+  pads[lane] = 1;
+  if (state !== 'play') return;
+  let bestN = null, bd = 1;
+  for (const n of notes) {
+    if (n.done || n.lane !== lane) continue;
+    const d = Math.abs(n.t - songT);
+    if (d < bd) { bd = d; bestN = n; }
+    if (n.t - songT > 0.3) break;
+  }
+  if (!bestN || bd > 0.16) { tone(220, 0.06, 'sine', 0.04); return; }
+  bestN.done = true;
+  const perfect = bd <= 0.075;
+  bestN.res = perfect ? 'p' : 'g';
+  combo++; maxCombo = Math.max(maxCombo, combo);
+  const pts = (perfect ? 100 : 50) + Math.min(combo, 50) * 2;
+  score += pts;
+  if (perfect) { nP++; dance = 1; } else nG++;
+  bell(bestN.f, 0, perfect ? 0.13 : 0.09);
+  pops.push({ x: laneX(lane), y: hitY - 50 * S, txt: perfect ? 'Perfect!' : 'Good', c: perfect ? '#ffe36b' : '#9ff0ff', life: 0.8 });
+  const n = perfect ? 22 : 12;
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = rnd(80, 280) * S; parts.push({ x: laneX(lane), y: hitY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120 * S, life: rnd(0.4, 0.8), c: i % 3 ? LANEC[lane] : '#fff6c0', s: rnd(2, 5) * S }); }
+  if (combo > 0 && combo % 10 === 0) pops.push({ x: W / 2, y: H * 0.32, txt: combo + ' combo!', c: '#ffffff', life: 1.2, big: true });
+  hud();
+}
+
+function update(dt) {
+  clock += dt;
+  for (let i = 0; i < 3; i++) pads[i] = Math.max(0, pads[i] - dt * 5);
+  dance = Math.max(0, dance - dt * 1.5); wobble = Math.max(0, wobble - dt * 2);
+  for (const f of flakes) { f.y += f.v * dt; if (f.y > H) { f.y = -3; f.x = Math.random() * W; } }
+  for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.vy += 500 * S * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) parts.splice(i, 1); }
+  for (let i = pops.length - 1; i >= 0; i--) { const q = pops[i]; q.y -= 40 * dt; q.life -= dt; if (q.life <= 0) pops.splice(i, 1); }
+  if (state !== 'play') return;
+  songT += dt;
+  while (evI < events.length && events[evI].t < songT + 0.12) {
+    const ev = events[evI++];
+    if (ev.t >= songT - 0.05) playEvent(ev, ev.t - songT);
+  }
+  for (const n of notes) {
+    if (!n.done && songT - n.t > 0.16) {
+      n.done = true; n.res = 'm'; nM++; combo = 0; wobble = 1;
+      pops.push({ x: laneX(n.lane), y: hitY - 40 * S, txt: 'Miss', c: '#ff9db0', life: 0.7 });
+      tone(180, 0.1, 'sine', 0.05);
+    }
+  }
+  if (songT >= SONG_END) { finish(); return; }
+  const p = Math.round(clamp(songT / SONG_END, 0, 1) * 100) + '%';
+  if (progEl.textContent !== p) progEl.textContent = p;
+}
+
+/* drawing */
+function rr(x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function beatPulse() { if (state !== 'play' || songT < 0) return 0.3 + 0.2 * Math.sin(clock * 3); const ph = (songT / BEAT) % 1; return Math.pow(1 - ph, 3); }
+function drawBg() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#0b0e2c'); g.addColorStop(1, '#22195a');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const bp = beatPulse();
+  for (let k = 0; k < 3; k++) {
+    ctx.strokeStyle = ['rgba(80,255,190,', 'rgba(120,170,255,', 'rgba(220,120,255,'][k] + (0.12 + bp * 0.12) + ')';
+    ctx.lineWidth = 26 * S;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 16) ctx.lineTo(x, H * (0.18 + k * 0.07) + Math.sin(x * 0.008 + clock * (0.6 + k * 0.2) + k) * 24 * S);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  for (const f of flakes) { ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); }
+  ctx.fillStyle = '#e9f0ff';
+  ctx.beginPath(); ctx.moveTo(0, H);
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, H - 26 * S - Math.sin(x * 0.01) * 8 * S);
+  ctx.lineTo(W, H); ctx.fill();
+}
+function drawSnowman() {
+  const portrait = W < laneW * 3 + 260 * S;
+  const x = portrait ? W / 2 : laneX(0) - laneW * 0.5 - 90 * S;
+  const base = portrait ? H * 0.42 : H - 30 * S;
+  const sc = (portrait ? 0.8 : 1.15) * S;
+  const bp = beatPulse();
+  const hop = state === 'play' ? bp * 10 * sc * (0.4 + dance) : Math.abs(Math.sin(clock * 2)) * 6 * sc;
+  ctx.save(); ctx.translate(x + Math.sin(wobble * 20) * wobble * 6, base - hop);
+  ctx.globalAlpha = portrait ? 0.55 : 1;
+  ctx.scale(sc, sc * (1 - bp * 0.05));
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(0, 4 + hop / sc, 42, 8, 0, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#f5f8ff';
+  ctx.beginPath(); ctx.arc(0, -36, 40, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -98, 30, 0, 6.283); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, -146, 23, 0, 6.283); ctx.fill();
+  const arm = dance > 0.1 ? -1.2 : Math.sin(clock * (state === 'play' ? Math.PI * 2 / BEAT / 2 : 3)) * 0.5 - 0.2;
+  ctx.strokeStyle = '#7a4a26'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  ctx.save(); ctx.translate(-26, -104); ctx.rotate(-0.4 + arm * 0.6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-44, -10); ctx.moveTo(-30, -7); ctx.lineTo(-40, -22); ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.translate(26, -104); ctx.rotate(0.4 - arm * 0.6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(44, -10); ctx.moveTo(30, -7); ctx.lineTo(40, -22); ctx.stroke(); ctx.restore();
+  ctx.fillStyle = '#d6243f'; rr(-28, -128, 56, 12, 6); ctx.fill();
+  ctx.save(); ctx.translate(16, -122); ctx.rotate(0.3 + Math.sin(clock * 6) * 0.15); rr(-6, 0, 12, 34, 5); ctx.fill(); ctx.restore();
+  ctx.fillStyle = '#2b2440'; rr(-20, -176, 40, 10, 4); ctx.fill(); rr(-14, -204, 28, 30, 5); ctx.fill();
+  ctx.fillStyle = '#4fe0a8'; ctx.fillRect(-14, -182, 28, 6);
+  ctx.fillStyle = '#2b2440';
+  if (dance > 0.3) { ctx.strokeStyle = '#2b2440'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(-8, -148, 5, Math.PI + 0.3, -0.3); ctx.arc(8, -148, 5, Math.PI + 0.3, -0.3); ctx.stroke(); }
+  else { ctx.beginPath(); ctx.arc(-8, -150, 3.5, 0, 6.283); ctx.arc(8, -150, 3.5, 0, 6.283); ctx.fill(); }
+  ctx.fillStyle = '#ff9a3c'; ctx.beginPath(); ctx.moveTo(0, -144); ctx.lineTo(18, -140); ctx.lineTo(0, -138); ctx.fill();
+  ctx.strokeStyle = '#2b2440'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(0, -138, 9, 0.3, Math.PI - 0.3); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,150,180,0.7)'; ctx.beginPath(); ctx.arc(-15, -140, 4, 0, 6.283); ctx.arc(15, -140, 4, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#2b2440'; [-104, -90, -46, -26].forEach((yy) => { ctx.beginPath(); ctx.arc(0, yy, 3.5, 0, 6.283); ctx.fill(); });
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+function drawBellNote(x, y, c, s) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(clock * 8 + x) * 0.18);
+  ctx.shadowColor = c; ctx.shadowBlur = 14 * s;
+  const g = ctx.createLinearGradient(-16 * s, 0, 16 * s, 0);
+  g.addColorStop(0, '#fff2a8'); g.addColorStop(1, '#e5a300');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.moveTo(-18 * s, 12 * s); ctx.quadraticCurveTo(-16 * s, -16 * s, 0, -16 * s); ctx.quadraticCurveTo(16 * s, -16 * s, 18 * s, 12 * s); ctx.closePath(); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#b97800'; ctx.beginPath(); ctx.arc(0, 15 * s, 4.5 * s, 0, 6.283); ctx.fill();
+  ctx.fillStyle = c; rr(-18 * s, 6 * s, 36 * s, 6 * s, 3 * s); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-7 * s, -17 * s, 7 * s, 4 * s, -0.4, 0, 6.283); ctx.ellipse(7 * s, -17 * s, 7 * s, 4 * s, 0.4, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#5a3a00'; ctx.beginPath(); ctx.arc(-5 * s, -4 * s, 1.8 * s, 0, 6.283); ctx.arc(5 * s, -4 * s, 1.8 * s, 0, 6.283); ctx.fill();
+  ctx.restore();
+}
+function drawLanes() {
+  const lx = laneX(0) - laneW / 2;
+  ctx.fillStyle = 'rgba(10,12,40,0.45)'; rr(lx, topY, laneW * 3, H - topY - 8, 18 * S); ctx.fill();
+  for (let i = 0; i < 3; i++) {
+    const x = laneX(i);
+    const g = ctx.createLinearGradient(0, topY, 0, hitY);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, LANEC[i] + '33');
+    ctx.fillStyle = g; ctx.fillRect(x - laneW / 2 + 3, topY, laneW - 6, hitY - topY);
+    if (pads[i] > 0) { ctx.fillStyle = LANEC[i] + '44'; ctx.fillRect(x - laneW / 2 + 3, topY, laneW - 6, hitY - topY); }
+  }
+  const bp = beatPulse();
+  ctx.strokeStyle = 'rgba(255,240,180,' + (0.5 + bp * 0.5) + ')'; ctx.lineWidth = 4; ctx.shadowColor = '#ffe08a'; ctx.shadowBlur = 16;
+  ctx.beginPath(); ctx.moveTo(lx + 6, hitY); ctx.lineTo(lx + laneW * 3 - 6, hitY); ctx.stroke(); ctx.shadowBlur = 0;
+  for (let i = 0; i < 3; i++) {
+    const x = laneX(i), r = laneW * 0.32 * (1 + pads[i] * 0.15);
+    ctx.strokeStyle = LANEC[i]; ctx.lineWidth = 5 * S; ctx.shadowColor = LANEC[i]; ctx.shadowBlur = 10 + pads[i] * 20;
+    ctx.beginPath(); ctx.arc(x, hitY, r, 0, 6.283); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#2a7d4a';
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + clock * 0.5; ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r, hitY + Math.sin(a) * r, 6 * S, 3.5 * S, a + 1.57, 0, 6.283); ctx.fill(); }
+    ctx.fillStyle = 'rgba(255,255,255,0.85)'; setFont(18 * S, 800); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(['A', 'S', 'D'][i], x, hitY);
+  }
+  if (state === 'play') {
+    const span = hitY - topY;
+    for (const n of notes) {
+      if (n.done && n.res !== 'm') continue;
+      const dtn = n.t - songT;
+      if (dtn > FALL * 1.05) break;
+      if (dtn < -0.4) continue;
+      const y = hitY - dtn / FALL * span;
+      if (y < topY - 20) continue;
+      ctx.globalAlpha = n.res === 'm' ? 0.35 : 1;
+      drawBellNote(laneX(n.lane), y, LANEC[n.lane], S);
+      ctx.globalAlpha = 1;
+    }
+    if (songT < INTRO * BAR - 0.5) {
+      const left = Math.ceil((INTRO * BAR - songT) / BEAT);
+      setFont(40 * S, 900); ctx.textAlign = 'center'; ctx.fillStyle = '#fff6c8';
+      ctx.fillText(left > 4 ? 'Get ready!' : String(left), W / 2, H * 0.3);
+    }
+  }
+}
+function draw() {
+  drawBg();
+  drawSnowman();
+  drawLanes();
+  for (const p of parts) { ctx.globalAlpha = clamp(p.life * 1.6, 0, 1); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const q of pops) {
+    ctx.globalAlpha = clamp(q.life * 2, 0, 1);
+    setFont((q.big ? 36 : 24) * S * (1 + Math.max(0, q.life - 0.6)), 900);
+    ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(10,10,40,0.75)'; ctx.strokeText(q.txt, q.x, q.y);
+    ctx.fillStyle = q.c; ctx.fillText(q.txt, q.x, q.y);
+  }
+  ctx.globalAlpha = 1;
+  if (state === 'play' && combo >= 3) {
+    setFont(22 * S, 900); ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.fillText('x' + combo, W / 2, topY + 26 * S);
+  }
+}
+
+let last = 0;
+function frame(ts) {
+  requestAnimationFrame(frame);
+  let dt = (ts - last) / 1000; last = ts;
+  if (!(dt > 0)) dt = 0.016;
+  dt = Math.min(dt, 0.05);
+  update(dt); draw();
+}
+
+/* input */
+function onButton(e) { return e.target && e.target.closest && e.target.closest('button'); }
+function laneFromX(x) { if (x < cx - laneW / 2) return 0; if (x > cx + laneW / 2) return 2; return 1; }
+window.addEventListener('pointerdown', (e) => {
+  initAudio();
+  if (onButton(e) || state !== 'play') return;
+  e.preventDefault();
+  judge(laneFromX(e.clientX));
+}, { passive: false });
+const KEYMAP = { ArrowLeft: 0, a: 0, A: 0, ArrowDown: 1, ArrowUp: 1, s: 1, S: 1, ArrowRight: 2, d: 2, D: 2 };
+window.addEventListener('keydown', (e) => {
+  initAudio();
+  if (e.repeat) return;
+  const k = e.key;
+  if (state !== 'play') { if ((k === ' ' || k === 'Enter') && clock - overAt > 1) { e.preventDefault(); startGame(); } return; }
+  if (k in KEYMAP) { e.preventDefault(); judge(KEYMAP[k]); }
+  else if (k === ' ') { e.preventDefault(); judge(1); }
+});
+$('go').addEventListener('click', startGame);
+$('again').addEventListener('click', startGame);
+window.addEventListener('resize', resize);
+resize();
+hud();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

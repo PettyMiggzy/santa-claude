@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hello from Snowman Sam</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;touch-action:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+body{background:linear-gradient(#0e1847 0%,#2a2f7a 55%,#6a5aa8 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+svg{position:fixed;left:0;top:0;width:100%;height:100%;display:block;cursor:pointer}
+#tip{position:fixed;top:max(14px,2.5vh);left:0;right:0;text-align:center;font-size:clamp(18px,4.6vmin,30px);font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.5);pointer-events:none;animation:glow 2.4s ease-in-out infinite}
+#msg{position:fixed;left:50%;bottom:calc(max(18px,3vh) + 70px);transform:translate(-50%,10px) scale(.9);width:min(88vw,380px);box-sizing:border-box;text-align:center;font-size:clamp(22px,5.6vmin,34px);font-weight:900;line-height:1.2;padding:14px 18px;border-radius:24px;background:rgba(255,255,255,.92);color:#b3202e;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transition:opacity .4s,transform .5s cubic-bezier(.2,1.6,.4,1);pointer-events:none}
+#msg.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#again{position:fixed;left:50%;bottom:max(14px,2.5vh);transform:translateX(-50%)}
+button{min-height:54px;padding:12px 30px;font-size:20px;font-weight:800;border:0;border-radius:999px;background:linear-gradient(#ffffff,#dfe9ff);color:#1d2a6b;box-shadow:0 6px 0 #8fa3d8,0 12px 24px rgba(0,0,0,.3);cursor:pointer;font-family:inherit}
+button:active{box-shadow:0 2px 0 #8fa3d8}
+@media (orientation:landscape) and (max-height:520px){#msg{left:auto;right:3vw;bottom:auto;top:50%;width:min(32vw,300px);transform:translate(0,-40%) scale(.9)}#msg.show{transform:translate(0,-50%) scale(1)}#again{left:3vw;transform:none}}
+@keyframes glow{0%,100%{opacity:.85}50%{opacity:1;text-shadow:0 0 16px rgba(255,240,180,.8)}}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes blink{0%,91%,100%{transform:scaleY(1)}94%{transform:scaleY(.1)}}
+@keyframes wave{0%{transform:rotate(0)}12%{transform:rotate(-40deg)}26%{transform:rotate(8deg)}40%{transform:rotate(-40deg)}54%{transform:rotate(8deg)}68%{transform:rotate(-34deg)}100%{transform:rotate(0)}}
+@keyframes hat{0%{transform:translateY(0) rotate(0)}14%{transform:translateY(-104px) rotate(-14deg)}22%{transform:translateY(-92px) rotate(-8deg)}78%{transform:translateY(-96px) rotate(-10deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes bird{0%,8%{transform:translateY(30px) scale(0)}20%{transform:translateY(-34px) scale(1.15)}28%{transform:translateY(-28px) scale(1)}50%{transform:translateY(-32px) scale(1) rotate(-6deg)}70%{transform:translateY(-28px) scale(1) rotate(6deg)}84%{transform:translateY(-30px) scale(1)}100%{transform:translateY(30px) scale(0)}}
+@keyframes flap{0%,100%{transform:rotate(0)}50%{transform:rotate(-40deg)}}
+@keyframes notes{0%{transform:translate(0,0);opacity:0}20%{opacity:1}100%{transform:translate(30px,-90px);opacity:0}}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1)}10%{transform:translateY(4px) scale(1.04,.96)}22%{transform:translateY(-14px) scale(.97,1.03)}34%{transform:translateY(0) scale(1)}}
+@keyframes cheek{0%,100%{opacity:.45}50%{opacity:.8}}
+#sm{animation:breathe 3.2s ease-in-out infinite}
+#eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+#arm{transform-origin:258px 262px}
+#hat{transform-box:fill-box;transform-origin:50% 100%}
+#bird{transform-box:fill-box;transform-origin:50% 100%;transform:translateY(30px) scale(0)}
+#wing{transform-box:fill-box;transform-origin:20% 30%}
+#notes{opacity:0}
+.cheek{animation:cheek 3s ease-in-out infinite}
+#scene.go #arm{animation:wave 2.4s ease-in-out}
+#scene.go #hat{animation:hat 2.6s cubic-bezier(.3,1.4,.5,1)}
+#scene.go #bird{animation:bird 2.6s ease-in-out}
+#scene.go #wing{animation:flap .18s linear infinite}
+#scene.go #notes{animation:notes 1.6s ease-out .5s 2}
+#scene.go #body{animation:hop 2.4s ease-out}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<svg id="scene" viewBox="0 0 400 520" preserveAspectRatio="xMidYMid meet" aria-label="A cheerful snowman">
+<ellipse cx="200" cy="500" rx="260" ry="60" fill="#eef4ff"/>
+<ellipse cx="200" cy="490" rx="150" ry="22" fill="#c9d6f2" opacity=".7"/>
+<g opacity=".9"><path d="M40 470 l18 -60 l18 60 z" fill="#1f6b4a"/><path d="M44 445 l14 -50 l14 50 z" fill="#2a8a5e"/><path d="M330 475 l22 -74 l22 74 z" fill="#1f6b4a"/><path d="M335 445 l17 -60 l17 60 z" fill="#2a8a5e"/><circle cx="352" cy="398" r="5" fill="#ffd65a"/></g>
+<g id="sm"><g id="body">
+<circle cx="200" cy="405" r="82" fill="#ffffff"/>
+<path d="M200 323 a82 82 0 0 1 0 164 a70 82 0 0 0 0 -164z" fill="#dfe8f8"/>
+<ellipse cx="170" cy="370" rx="22" ry="14" fill="#fff" opacity=".9"/>
+<g id="arm2"><path d="M146 262 L84 222" stroke="#6b4428" stroke-width="7" stroke-linecap="round"/><path d="M104 235 L92 208 M96 229 L74 230" stroke="#6b4428" stroke-width="5" stroke-linecap="round"/></g>
+<g id="arm"><path d="M254 262 L318 220" stroke="#6b4428" stroke-width="7" stroke-linecap="round"/><path d="M298 233 L312 206 M306 227 L330 230 M318 220 L330 206" stroke="#6b4428" stroke-width="5" stroke-linecap="round"/></g>
+<circle cx="200" cy="275" r="64" fill="#ffffff"/>
+<path d="M200 211 a64 64 0 0 1 0 128 a54 64 0 0 0 0 -128z" fill="#dfe8f8"/>
+<circle cx="200" cy="262" r="6" fill="#2b2b3a"/><circle cx="200" cy="288" r="6" fill="#2b2b3a"/><circle cx="200" cy="314" r="6" fill="#2b2b3a"/>
+<path d="M150 214 q50 26 100 0 l4 18 q-54 26 -108 0z" fill="#e8414d"/>
+<path d="M226 226 l12 52 l-20 4 l-6 -52z" fill="#e8414d"/>
+<path d="M160 220 l-3 14 M180 226 l-2 14 M200 228 l0 14 M220 226 l2 14 M240 220 l3 14 M222 246 l18 -4 M226 262 l16 -4" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/>
+<circle cx="200" cy="168" r="52" fill="#ffffff"/>
+<path d="M200 116 a52 52 0 0 1 0 104 a44 52 0 0 0 0 -104z" fill="#dfe8f8"/>
+<g id="eyes"><ellipse cx="182" cy="160" rx="7" ry="9" fill="#2b2b3a"/><ellipse cx="218" cy="160" rx="7" ry="9" fill="#2b2b3a"/><circle cx="184" cy="157" r="2.6" fill="#fff"/><circle cx="220" cy="157" r="2.6" fill="#fff"/></g>
+<circle class="cheek" cx="168" cy="182" r="9" fill="#ff8fa3"/><circle class="cheek" cx="232" cy="182" r="9" fill="#ff8fa3"/>
+<path d="M200 170 l40 8 l-40 8z" fill="#ff8a2a"/><path d="M200 170 l40 8 l-40 0z" fill="#ffad5c"/>
+<g fill="#2b2b3a"><circle cx="180" cy="196" r="3.4"/><circle cx="190" cy="202" r="3.4"/><circle cx="200" cy="204" r="3.4"/><circle cx="210" cy="202" r="3.4"/><circle cx="220" cy="196" r="3.4"/></g>
+<g id="bird"><ellipse cx="200" cy="112" rx="20" ry="16" fill="#5a8cff"/><ellipse cx="203" cy="118" rx="12" ry="9" fill="#ffb6a3"/><circle cx="192" cy="108" r="3.2" fill="#1b1b2a"/><circle cx="193" cy="107" r="1" fill="#fff"/><path d="M181 111 l-9 3 l9 3z" fill="#ffb02e"/><path id="wing" d="M206 106 q18 -6 18 10 q-10 2 -18 -4z" fill="#3a6ae0"/><path d="M218 116 l12 -2 l-8 8z" fill="#3a6ae0"/><g id="notes" fill="#ffe08a"><path d="M226 90 v-16 l10 -3 v14" stroke="#ffe08a" stroke-width="2.5" fill="none"/><circle cx="224" cy="91" r="3.5"/><circle cx="234" cy="88" r="3.5"/></g></g>
+<g id="hat"><ellipse cx="200" cy="126" rx="58" ry="11" fill="#222536"/><rect x="164" y="62" width="72" height="64" rx="8" fill="#2c3046"/><rect x="164" y="104" width="72" height="12" fill="#c81e35"/><circle cx="226" cy="110" r="5" fill="#ff3a50"/><circle cx="234" cy="106" r="4" fill="#ff3a50"/><path d="M214 104 q-10 -10 -18 -2 q8 2 18 2z" fill="#2fae6a"/><rect x="170" y="66" width="10" height="36" rx="5" fill="#fff" opacity=".12"/></g>
+</g></g>
+</svg>
+<div id="tip">Tap the snowman to say hello!</div>
+<div id="msg">Hello, friend!</div>
+<button id="again">👋 Wave again</button>
+<script>
+'use strict';
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const scene=document.getElementById('scene'),msg=document.getElementById('msg');
+let W=1,H=1,DPR=1,flakes=[],sparks=[],tAll=0,mi=0,tm=0,busyUntil=0;
+const MSGS=['Hello, friend! Stay warm and cozy! ❄','Wishing you a snowy, sparkly season! ✨','Happy holidays from me and my birdie pal! 🐦','Sending you the warmest hugs. I promise not to melt! 💙','May your days be merry, bright and full of cocoa! ☕'];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+let AC=null;
+function initAudio(){if(AC)return;try{const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C();}catch(e){AC=null}}
+function tone(f,d,type,vol,when,to){if(!AC)return;try{const t=AC.currentTime+(when||0);const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(0.15,vol||0.1),t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+0.05);}catch(e){}}
+function tweet(){const seq=[[2300,0.55,0.09],[2700,0.67,0.07],[2500,0.77,0.07],[3100,0.92,0.1],[2900,1.06,0.07],[3400,1.16,0.12],[2600,1.45,0.07],[3000,1.55,0.07],[3500,1.65,0.14]];for(const s of seq)tone(s[0],s[2],'sine',0.06,s[1],s[0]*1.35)}
+function hello(){tone(130,0.12,'sine',0.08,0,220);[523,659,784].forEach((f,i)=>tone(f,0.3,'triangle',0.05,0.05+i*0.09))}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=Math.max(1,window.innerWidth||1);H=Math.max(1,window.innerHeight||1);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);flakes=[];const n=Math.round(Math.min(140,W*H/7000));for(let i=0;i<n;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:rnd(1,3.4),s:rnd(18,55),w:Math.random()*6})}
+function burst(){const sc=Math.min(W/400,H/520);const x=W/2,y=H/2+(140-260)*sc;for(let i=0;i<34;i++){const a=Math.random()*Math.PI*2,s=rnd(80,260);sparks.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:0,max:rnd(0.7,1.3),r:rnd(2,5),c:['#ffe08a','#ffffff','#8ff0ff','#ff9ecb'][i%4]})}}
+function surprise(){initAudio();scene.classList.remove('go');void scene.getBoundingClientRect();scene.classList.add('go');msg.textContent=MSGS[mi%MSGS.length];mi++;msg.classList.remove('show');void msg.offsetWidth;msg.classList.add('show');hello();tweet();burst();clearTimeout(tm);tm=setTimeout(()=>scene.classList.remove('go'),2700)}
+function loop(t){const now=(t||0)/1000;const dt=Math.min(0.05,Math.max(0.001,now-tAll||0.016));tAll=now;ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';for(const f of flakes){f.y+=f.s*dt;f.x+=Math.sin(tAll+f.w)*12*dt;if(f.y>H+4){f.y=-4;f.x=Math.random()*W}ctx.globalAlpha=0.8;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,7);ctx.fill()}
+ for(const s of sparks){s.life+=dt;s.vy+=180*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;ctx.globalAlpha=Math.max(0,1-s.life/s.max);ctx.fillStyle=s.c;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.life*5);ctx.beginPath();for(let i=0;i<8;i++){const r=i%2?s.r*0.4:s.r*1.5,a=i*Math.PI/4;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.restore()}sparks=sparks.filter(s=>s.life<s.max);ctx.globalAlpha=1;requestAnimationFrame(loop)}
+window.addEventListener('resize',resize);
+window.addEventListener('pointerdown',e=>{if(e.target&&e.target.closest&&e.target.closest('button'))return;e.preventDefault();surprise()});
+window.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(!e.repeat)surprise()}});
+document.getElementById('again').addEventListener('click',e=>{e.currentTarget.blur();surprise()});
+resize();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
