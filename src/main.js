@@ -1,7 +1,6 @@
 import './style.css';
 import { SITE, link } from './config.js';
 import { initChat } from './chat.js';
-import { initAscii } from './ascii.js';
 import { initFx } from './fx.js';
 import { initSplash } from './splash.js';
 import { initLive } from './live.js';
@@ -147,39 +146,24 @@ try {
   console.error('holders failed', e);
 }
 
-// ── chat + ascii ────────────────────────────────────────
+// ── chat ────────────────────────────────────────────────
 initChat($('#talk'));
-initAscii($('[data-ascii]'), $('[data-ascii-count]'), { reduced });
 
-// ── 3D stage (three.js loads in its own chunk) ──────────
-const stageEl = $('[data-stage]');
-const loadEl = $('[data-load]');
-const pctEl = $('[data-load-pct]');
-$$('[data-clip]', stageEl).forEach((b) =>
-  b.addEventListener('click', () => window.dispatchEvent(new CustomEvent('santa:act', { detail: b.dataset.clip }))),
-);
+// Santa's portrait bobs while he talks
+const face = $('[data-face]');
+window.addEventListener('santa:talk', (e) => face?.classList.toggle('talking', !!e.detail));
 
-import('./stage.js')
-  .then(({ initStage }) =>
-    initStage(stageEl, {
-      reduced,
-      onProgress: (p) => {
-        pctEl.textContent = `${Math.round(p * 100)}%`;
-        window.dispatchEvent(new CustomEvent('santa:progress', { detail: p }));
-      },
-      onReady: () => {
-        stageEl.classList.add('ready');
-        window.dispatchEvent(new Event('santa:ready'));
-      },
-      onError: () => {
-        window.dispatchEvent(new Event('santa:3d-failed'));
-        loadEl.textContent = 'Santa is shy today: 3D needs WebGL';
-        $('[data-poster]').style.opacity = '1';
-        $('.clips', stageEl).hidden = true;
-      },
-    }),
-  )
-  .catch(() => {
-    loadEl.hidden = true;
-    window.dispatchEvent(new Event('santa:3d-failed'));
-  });
+// hero contract pill: copy the address once it exists, else jump to the token section
+const caPill = $('[data-ca-pill]');
+const caMini = $('[data-ca-mini]');
+if (ca) caMini.textContent = `${ca.slice(0, 4)}…${ca.slice(-4)} · copy`;
+caPill?.addEventListener('click', async () => {
+  if (!ca) return $('#token')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  try {
+    await navigator.clipboard.writeText(ca);
+    caMini.textContent = 'Copied ✓';
+  } catch {
+    $('#token')?.scrollIntoView();
+  }
+  setTimeout(() => (caMini.textContent = `${ca.slice(0, 4)}…${ca.slice(-4)} · copy`), 1800);
+});

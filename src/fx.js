@@ -4,8 +4,8 @@
 import { sfx } from './sound.js';
 import { createSleigh } from './sleigh.js';
 
-const CANE = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><defs><pattern id="s" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="5" height="5" fill="#fff"/><rect width="2.3" height="5" fill="#ff2e4d"/></pattern></defs><path d="M4 3v19.5l5.6-5.1 3.6 8.1 3.7-1.6-3.6-7.9 7.7-.3z" fill="none" stroke="#2ff5d4" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round"/><path d="M4 3v19.5l5.6-5.1 3.6 8.1 3.7-1.6-3.6-7.9 7.7-.3z" fill="url(#s)" stroke="#06121c" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
-const POINT = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><path d="M4 3v19.5l5.6-5.1 3.6 8.1 3.7-1.6-3.6-7.9 7.7-.3z" fill="none" stroke="#2ff5d4" stroke-opacity=".6" stroke-width="4.5" stroke-linejoin="round"/><path d="M4 3v19.5l5.6-5.1 3.6 8.1 3.7-1.6-3.6-7.9 7.7-.3z" fill="#2ff5d4" stroke="#06121c" stroke-width="1.5" stroke-linejoin="round"/><path d="M23 2l1.1 2.7L27 6l-2.9 1.1L23 10l-1.1-2.9L19 6l2.9-1.3z" fill="#fff"/></svg>`;
+const CANE = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><defs><pattern id="s" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="5" height="5" fill="#fff"/><rect width="2.3" height="5" fill="#ff2e4d"/></pattern></defs><path d="M4 3v19.5l5.6-5.1 3.6 8.1 3.7-1.6-3.6-7.9 7.7-.3z" fill="none" stroke="#ffc72c" stroke-opacity=".55" stroke-width="4" stroke-linejoin="round"/><path d="M4 3v19.5l5.6-5.1 3.6 8.1 3.7-1.6-3.6-7.9 7.7-.3z" fill="url(#s)" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const POINT = `<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><path d="M4 3v19.5l5.6-5.1 3.6 8.1 3.7-1.6-3.6-7.9 7.7-.3z" fill="none" stroke="#ffc72c" stroke-opacity=".6" stroke-width="4.5" stroke-linejoin="round"/><path d="M4 3v19.5l5.6-5.1 3.6 8.1 3.7-1.6-3.6-7.9 7.7-.3z" fill="#ffc72c" stroke="#141414" stroke-width="1.5" stroke-linejoin="round"/><path d="M23 2l1.1 2.7L27 6l-2.9 1.1L23 10l-1.1-2.9L19 6l2.9-1.3z" fill="#fff"/></svg>`;
 
 export function initFx({ reduced = false } = {}) {
   const fine = matchMedia('(pointer: fine)').matches;
@@ -108,7 +108,7 @@ export function initFx({ reduced = false } = {}) {
       life: 0,
       max: burst ? 0.9 + Math.random() * 0.5 : 0.6 + Math.random() * 0.4,
       s: burst ? 1.6 + Math.random() * 2.4 : 1 + Math.random() * 1.8,
-      c: Math.random() < 0.6 ? '#dffcff' : Math.random() < 0.7 ? '#2ff5d4' : '#ff5a72',
+      c: Math.random() < 0.6 ? '#ffffff' : Math.random() < 0.7 ? '#ffc72c' : '#ff3b3b',
       star: burst ? Math.random() < 0.6 : Math.random() < 0.35,
     });
     if (sparks.length > 400) sparks.splice(0, sparks.length - 400);

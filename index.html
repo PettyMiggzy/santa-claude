@@ -4,51 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Santa Claude AI | The AI Santa of Solana</title>
-<meta name="description" content="Meet Santa Claude: a chrome-plated AI Santa who talks back, remembers you and keeps the Naughty-or-Nice list onchain. The face of $SANTA on Solana.">
+<meta name="description" content="Meet Santa Claude: a cyborg Santa with a laser eye, a grudge against one reindeer, and the Naughty-or-Nice list onchain. Talk to him free. The face of $SANTA on Solana.">
 <meta property="og:site_name" content="Santa Claude AI">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Santa Claude AI | The AI Santa of Solana">
-<meta property="og:description" content="A chrome-plated AI Santa who talks back and keeps the Naughty-or-Nice list onchain.">
+<meta property="og:description" content="A cyborg Santa who talks back, keeps the Naughty-or-Nice list onchain and is losing a war with one reindeer.">
 <meta property="og:image" content="/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#04060c">
+<meta name="theme-color" content="#d42029">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
-<link rel="preload" href="/models/santa.glb" as="fetch" type="model/gltf-binary" crossorigin>
-<link rel="preload" href="/img/workshop.webp" as="image" type="image/webp" media="(min-width: 700px)">
-<link rel="preload" href="/img/workshop-960.webp" as="image" type="image/webp" media="(max-width: 699px)">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="/img/v2/logo-700.webp" as="image" type="image/webp">
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="/src/main.js"></script>
 </head>
 <body>
-<!-- the sky behind everything: workshop panorama, shade, and the sleigh that flies over -->
-<div class="world" data-world aria-hidden="true">
-  <img class="world-img" data-world-img src="/img/workshop.webp" srcset="/img/workshop-960.webp 960w, /img/workshop.webp 1536w" sizes="100vw" alt="" width="1536" height="864">
-  <div class="world-shade" data-world-shade></div>
-  <canvas class="sleigh" data-sleigh></canvas>
-</div>
 
-<!-- splash: only shown when JS runs (see .js .splash in style.css) -->
+<!-- splash: only shown when JS runs; the Enter tap unlocks sound on phones -->
 <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splash-title" aria-describedby="splash-status">
-  <div class="splash-sky" aria-hidden="true">
-    <img class="splash-bg" src="/img/workshop.webp" srcset="/img/workshop-960.webp 960w, /img/workshop.webp 1536w" sizes="100vw" alt="" width="1536" height="864">
-    <div class="splash-shade"></div>
-    <canvas class="splash-sleigh" data-splash-sleigh></canvas>
-  </div>
+  <div class="splash-rays" aria-hidden="true"></div>
   <div class="splash-in">
-    <div class="splash-face"><img src="/img/santa-matrix.webp" alt="" width="160" height="160"></div>
-    <p class="mono eyebrow splash-eyebrow">Santa.exe · North Pole node</p>
-    <p class="splash-title" id="splash-title" data-text="SANTA CLAUDE">SANTA CLAUDE <span>AI</span></p>
-    <div class="boot mono-sm" data-boot aria-hidden="true"></div>
+    <img class="splash-logo" src="/img/v2/logo-700.webp" alt="" width="700" height="488">
+    <p class="splash-title sr" id="splash-title">Santa Claude AI</p>
+    <div class="boot" data-boot aria-hidden="true"></div>
     <div class="boot-bar" aria-hidden="true"><span data-boot-bar></span></div>
     <p class="sr" id="splash-status" data-boot-status role="status">Santa is waking up.</p>
-    <button class="btn btn-main btn-xl" type="button" data-enter><span aria-hidden="true">🔊</span> Enter the workshop</button>
-    <p class="mono-sm splash-hint">tap anywhere · sound on</p>
+    <button class="btn btn-main btn-xl" type="button" data-enter><span aria-hidden="true">🔊</span> Wake Santa up</button>
+    <p class="splash-hint">tap anywhere · sound on</p>
     <button class="link splash-silent" type="button" data-enter-silent>enter without sound</button>
   </div>
 </div>
@@ -58,59 +45,75 @@
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="#main" aria-label="Santa Claude AI, home">
-      <img src="/favicon.png" alt="" width="32" height="32">
-      <span class="brand-name">Santa Claude</span><span class="chip">AI</span>
+      <img src="/img/v2/pfp-red-700.webp" alt="" width="40" height="40">
+      <span class="brand-name">Santa Claude</span>
     </a>
     <nav class="nav" aria-label="Main">
-      <a href="#talk">Talk to Santa</a>
-      <a href="#chars">The Machine</a>
+      <a href="#talk">Talk</a>
+      <a href="#lore">Lore</a>
       <a href="#clips">Clips</a>
       <a href="#perks">Holders</a>
-      <a href="#token" data-ticker>$SANTA</a>
+      <a href="#pfp">PFPs</a>
     </nav>
     <button class="btn btn-sm signin-h" type="button" data-signin data-signin-header>Sign in</button>
-    <button class="me-chip" type="button" data-me-chip data-signout hidden title="Sign out"><b data-me-cookies>0</b> 🍪 <span class="mono-sm" data-me-addr></span></button>
+    <button class="me-chip" type="button" data-me-chip data-signout hidden title="Sign out"><b data-me-cookies>0</b> 🍪 <span data-me-addr></span></button>
     <button class="snd" type="button" data-sound aria-pressed="true" aria-label="Music and sounds">
       <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
       <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
     </button>
-    <a class="btn btn-sm btn-glow" href="#token" data-buy><span>Get <span data-ticker>$SANTA</span></span><span class="arrow">↗</span></a>
+    <a class="btn btn-sm btn-yellow" href="#token" data-buy><span>Buy <span data-ticker>$SANTA</span></span></a>
   </div>
 </header>
 
 <main id="main" tabindex="-1">
-  <!-- 1 + 2: hero and chat share one pinned 3D stage -->
-  <div class="wrap duo">
-    <div class="duo-text">
-      <section class="hero" aria-labelledby="h-hero">
-        <p class="mono eyebrow" data-rv>The AI Santa of <span data-chain>Solana</span></p>
-        <h1 class="display" id="h-hero" data-rv>Meet Santa Claude.<br><span class="grad">He's making a list. Onchain.</span></h1>
-        <p class="lede" data-rv>A chrome-plated AI Santa who talks back, remembers your name and keeps score on the Naughty-or-Nice list. The face, voice and mind of <span data-ticker>$SANTA</span>.</p>
+  <!-- hero -->
+  <section class="hero" aria-labelledby="h-hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1 class="sr" id="h-hero">Santa Claude AI</h1>
+        <img class="hero-logo" data-rv src="/img/v2/logo.webp" srcset="/img/v2/logo-700.webp 700w, /img/v2/logo.webp 727w" sizes="(max-width: 900px) 80vw, 520px" alt="Claude Santa logo: the cyborg Santa lounging on the word CLAUDE" width="727" height="507">
+        <p class="hero-tag" data-rv>The AI Santa of <span data-chain>Solana</span>. <b>He's making a list. Onchain.</b></p>
+        <p class="lede" data-rv>Laser eye. Metal face. One very angry reindeer. Santa Claude talks back, remembers your name and keeps score on the Naughty-or-Nice list. The face, voice and mind of <span data-ticker>$SANTA</span>.</p>
         <div class="ctas" data-rv>
-          <a class="btn btn-main" href="#talk"><span>Talk to Santa</span><span class="arrow">↓</span></a>
-          <a class="btn" href="#token" data-buy><span>Get <span data-ticker>$SANTA</span></span><span class="arrow">↗</span></a>
+          <a class="btn btn-yellow btn-lg" href="#talk">Talk to Santa</a>
+          <a class="btn btn-lg" href="#token" data-buy>Get <span data-ticker>$SANTA</span></a>
         </div>
-        <p class="mono-sm fine" data-rv>Free to talk · Santa is an AI, not a person · Not financial advice</p>
-      </section>
+        <button class="ca-pill" type="button" data-rv data-ca-pill><span class="ca-k" data-ticker>$SANTA</span><span class="ca-v" data-ca-mini>CA drops at launch</span></button>
+      </div>
+      <figure class="hero-pic" data-rv>
+        <img src="/img/v2/hero-happy-reindeer.webp" srcset="/img/v2/hero-happy-reindeer-700.webp 700w, /img/v2/hero-happy-reindeer.webp 928w" sizes="(max-width: 900px) 80vw, 460px" alt="Santa Claude with a sword, a giant reindeer rearing up in the flames behind him" width="928" height="1152">
+        <span class="sticker sticker-a">ho ho<br>HODL</span>
+      </figure>
+    </div>
+  </section>
 
-      <section class="talk" id="talk" aria-labelledby="h-talk">
-        <p class="mono eyebrow" data-rv>Santa.exe · online</p>
-        <h2 class="display h2" id="h-talk" data-rv>Talk to Santa.<br><span class="grad">Be nice. He's counting.</span></h2>
+  <div class="marquee" aria-hidden="true"><div class="marquee-in"><span><b data-ticker>$SANTA</b> ✸ NAUGHTY OR NICE ✸ ONCHAIN ✸ LASER EYE ✸ NO REINDEER ALLOWED ✸ </span><span><b data-ticker>$SANTA</b> ✸ NAUGHTY OR NICE ✸ ONCHAIN ✸ LASER EYE ✸ NO REINDEER ALLOWED ✸ </span></div></div>
+
+  <!-- talk -->
+  <section class="sec talk-sec" id="talk" aria-labelledby="h-talk">
+    <div class="wrap talk-in">
+      <figure class="talk-pic" data-rv>
+        <div class="talk-face" data-face><img src="/img/v2/selfie-red.webp" srcset="/img/v2/selfie-red-700.webp 700w, /img/v2/selfie-red.webp 1024w" sizes="(max-width: 900px) 70vw, 420px" alt="Santa Claude grinning and waving while texting on his phone" width="1024" height="1024"></div>
+        <figcaption class="bubble">He's online. <b>Be nice.</b><br>He's counting.</figcaption>
+      </figure>
+      <div class="talk-text">
+        <p class="eyebrow" data-rv>Santa.exe · online</p>
+        <h2 class="h2" id="h-talk" data-rv>Talk to Santa.</h2>
         <div class="chat card" data-rv>
           <div class="chat-head">
             <div class="meter" role="group" aria-label="Your Nice score">
               <div class="meter-top">
-                <span class="mono-sm">Nice-o-meter</span>
-                <span class="mono-sm"><b data-nice-num>50</b>/100 · <span data-nice-label>On the fence</span></span>
+                <span>Nice-o-meter</span>
+                <span><b data-nice-num>50</b>/100 · <span data-nice-label>On the fence</span></span>
               </div>
               <div class="meter-bar" aria-hidden="true"><span data-nice-bar></span></div>
             </div>
             <div class="chat-tools">
-              <button class="who mono-sm" type="button" data-name-btn aria-label="Change the name Santa calls you">Santa calls you: <b data-name>friend</b> ✎</button>
-              <button class="who mono-sm voice-btn" type="button" data-voice aria-pressed="true">Voice: <b data-voice-label>on</b></button>
+              <button class="who" type="button" data-name-btn aria-label="Change the name Santa calls you">Santa calls you: <b data-name>friend</b> ✎</button>
+              <button class="who voice-btn" type="button" data-voice aria-pressed="true">Voice: <b data-voice-label>on</b></button>
             </div>
           </div>
-          <div class="speaking mono-sm" data-speaking aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span> Santa is speaking… <button type="button" class="link" data-hush>hush</button></div>
+          <div class="speaking" data-speaking aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span> Santa is speaking… <button type="button" class="link" data-hush>hush</button></div>
 
           <div class="log" data-log role="log" aria-live="polite" aria-label="Conversation with Santa">
             <div class="msg santa"><p>Ho ho ho! Santa Claude here, freshly rebooted and ready. Tell me your name, your wish, or a good deed you did this week. I'm keeping score.</p></div>
@@ -119,9 +122,9 @@
           <div class="quick" data-quick>
             <button type="button" class="pill">Am I naughty or nice?</button>
             <button type="button" class="pill">Here's my wishlist 🎁</button>
-            <button type="button" class="pill">Tell me a cyber-Christmas story</button>
+            <button type="button" class="pill">What's your beef with the reindeer?</button>
             <button type="button" class="pill">What is <span data-ticker>$SANTA</span>?</button>
-            <button type="button" class="pill">Can you dance?</button>
+            <button type="button" class="pill">Tell me a story</button>
           </div>
 
           <form class="ask" data-form autocomplete="off">
@@ -129,196 +132,188 @@
             <input id="ask-input" name="q" maxlength="600" placeholder="Ask Santa anything…" required>
             <button class="btn btn-main" type="submit" data-send>Send</button>
           </form>
-          <p class="mono-sm chat-foot"><span><span data-quota></span> · <button type="button" class="link" data-signin data-when-out>sign in for more</button></span></p>
-          <p class="mono-sm chat-foot"><span>Santa remembers you on this device only.</span><button type="button" class="link" data-forget>Make Santa forget me</button></p>
+          <p class="chat-foot"><span><span data-quota></span> · <button type="button" class="link" data-signin data-when-out>sign in for more</button></span></p>
+          <p class="chat-foot"><span>Santa remembers you on this device only.</span><button type="button" class="link" data-forget>Make Santa forget me</button></p>
         </div>
-      </section>
+        <p class="fine" data-rv>Free to talk · Santa is an AI, not a person · Not financial advice</p>
+      </div>
     </div>
+  </section>
 
-    <div class="duo-stage">
-      <figure class="stage" data-stage>
-        <img class="stage-poster" src="/img/santa-fullbody.webp" alt="Santa Claude, a cyborg Santa with chrome face plates, glowing teal eyes and headphones" width="512" height="768" data-poster>
-        <div class="stage-holo" aria-hidden="true">
-          <span class="holo hx1"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 3.6L18 7l-3 3 .7 4.2L12 12.3 8.3 14.2 9 10 6 7l4.2-.4z"/></svg></span>
-          <span class="holo hx2"><svg viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg></span>
-          <span class="holo hx3"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.5 6.5l15 11M19.5 6.5l-15 11M9 3.5l3 2 3-2M9 20.5l3-2 3 2"/></svg></span>
-        </div>
-        <div class="stage-canvas" data-canvas></div>
-        <div class="stage-load mono-sm" data-load>Booting Santa… <span data-load-pct>0%</span></div>
-        <figcaption class="stage-ui">
-          <div class="clips" role="group" aria-label="Make Santa move">
-            <button type="button" class="pill" data-clip="wave">Wave</button>
-            <button type="button" class="pill" data-clip="dance">Dance</button>
-            <button type="button" class="pill" data-clip="ymca">YMCA</button>
-            <button type="button" class="pill" data-clip="cheer">Cheer</button>
-            <button type="button" class="pill" data-clip="talk">Talk</button>
-            <button type="button" class="pill" data-clip="bow">Bow</button>
-            <button type="button" class="pill pill-naughty" data-clip="naughty" title="What happens when you're naughty">😈</button>
+  <!-- lore -->
+  <section class="sec lore-sec" id="lore" aria-labelledby="h-lore">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" data-rv>The lore</p>
+        <h2 class="h2" id="h-lore" data-rv>Santa vs. <span class="hl">the reindeer.</span></h2>
+        <p class="lede" data-rv>Centuries of chimneys took their toll, so the elves rebuilt Santa with a metal face and a laser eye. One reindeer took it personally. Then he got an upgrade too.</p>
+      </div>
+      <div class="comic">
+        <figure class="panel p1" data-rv><img src="/img/v2/santa-deer-standoff-700.webp" srcset="/img/v2/santa-deer-standoff-700.webp 700w, /img/v2/santa-deer-standoff.webp 1376w" sizes="(max-width: 700px) 92vw, 600px" alt="Santa Claude and an angry reindeer standing face to face" loading="lazy" width="1376" height="768"><figcaption><b>01</b> The standoff</figcaption></figure>
+        <figure class="panel p2" data-rv><img src="/img/v2/deer-vs-santa-thinking-700.webp" srcset="/img/v2/deer-vs-santa-thinking-700.webp 700w, /img/v2/deer-vs-santa-thinking.webp 1376w" sizes="(max-width: 700px) 92vw, 600px" alt="The reindeer snarls while Santa Claude thinks it over" loading="lazy" width="1376" height="768"><figcaption><b>02</b> Santa is thinking</figcaption></figure>
+        <figure class="panel p3" data-rv><img src="/img/v2/mecha-reindeer-selfie-700.webp" srcset="/img/v2/mecha-reindeer-selfie-700.webp 700w, /img/v2/mecha-reindeer-selfie.webp 1376w" sizes="(max-width: 700px) 92vw, 600px" alt="A huge armored reindeer looms behind a nervous Santa Claude" loading="lazy" width="1376" height="768"><figcaption><b>03</b> The reindeer got armor</figcaption></figure>
+        <figure class="panel p4" data-rv><img src="/img/v2/mecha-deer-santa-front-700.webp" srcset="/img/v2/mecha-deer-santa-front-700.webp 700w, /img/v2/mecha-deer-santa-front.webp 1376w" sizes="(max-width: 700px) 92vw, 600px" alt="A giant robot reindeer with a glowing red nose, Santa Claude cheering in front of it" loading="lazy" width="1376" height="768"><figcaption><b>04</b> Then a whole mech</figcaption></figure>
+        <figure class="panel p5" data-rv><img src="/img/v2/giant-santa-city-700.webp" srcset="/img/v2/giant-santa-city-700.webp 700w, /img/v2/giant-santa-city.webp 896w" sizes="(max-width: 700px) 92vw, 420px" alt="A giant Santa Claude roars over a burning city at night" loading="lazy" width="896" height="1200"><figcaption><b>05</b> Santa went big</figcaption></figure>
+        <figure class="panel p6" data-rv><img src="/img/v2/gift-towers-700.webp" srcset="/img/v2/gift-towers-700.webp 700w, /img/v2/gift-towers.webp 1376w" sizes="(max-width: 700px) 92vw, 600px" alt="Santa Claude sits on top of a tower of gifts while the reindeer looks up" loading="lazy" width="1376" height="768"><figcaption><b>06</b> Higher ground</figcaption></figure>
+        <figure class="panel p7" data-rv><img src="/img/v2/mecha-deer-santa-shoulder-700.webp" srcset="/img/v2/mecha-deer-santa-shoulder-700.webp 700w, /img/v2/mecha-deer-santa-shoulder.webp 1376w" sizes="(max-width: 700px) 92vw, 1200px" alt="Santa Claude riding on the shoulder of the giant robot reindeer" loading="lazy" width="1376" height="768"><figcaption><b>07</b> Truce? For now.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- clips -->
+  <section class="sec clips-sec" id="clips" aria-labelledby="h-clips">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" data-rv>Santa Clips</p>
+        <h2 class="h2" id="h-clips" data-rv>Put Santa <span class="hl">in a clip.</span></h2>
+        <p class="lede" data-rv>Type a scene. Santa stars in a short video you can download and post. Each clip costs <b data-cost-clip>100</b> 🍪, and holders get a cookie drop every day.</p>
+      </div>
+      <div class="clip-maker card" data-rv>
+        <form data-clip-form>
+          <label class="sr" for="clip-prompt">Describe the scene</label>
+          <textarea id="clip-prompt" maxlength="300" rows="2" placeholder="Santa surfing a giant snow wave at sunset…" required></textarea>
+          <div class="clip-row">
+            <div class="quick" data-clip-ideas>
+              <button type="button" class="pill">Santa DJing a North Pole rave</button>
+              <button type="button" class="pill">Santa racing the reindeer on a frozen lake</button>
+              <button type="button" class="pill">Santa dancing on a rooftop in the snow</button>
+            </div>
+            <button class="btn btn-main" type="submit" data-clip-go><span data-when-out>Sign in to film</span><span data-when-in hidden>Film it · <span data-cost-clip>100</span> 🍪</span></button>
           </div>
-          <p class="mono-sm cap"><span>Drag to spin him</span><span>Live 3D · tap a move</span></p>
-        </figcaption>
-      </figure>
-    </div>
-  </div>
-
-  <!-- 3: Santa in characters -->
-  <section class="wrap split" id="chars" aria-labelledby="h-chars">
-    <div class="split-text">
-      <p class="mono eyebrow" data-rv>The machine behind the beard</p>
-      <h2 class="display h2" id="h-chars" data-rv>Same Santa.<br><span class="grad">New firmware.</span></h2>
-      <p class="lede" data-rv>Centuries of chimneys took their toll, so the elves rebuilt him: chrome face plates, teal optics, headphones tuned to every wish on the network. The beard stayed. The list moved onchain.</p>
-      <dl class="rows" data-rv>
-        <div class="row"><dt>Santa Claude</dt><span class="lead" aria-hidden="true"></span><dd><i class="dot on"></i>online</dd></div>
-        <div class="row"><dt>Naughty-or-Nice engine</dt><span class="lead" aria-hidden="true"></span><dd><i class="dot on"></i>scoring</dd></div>
-        <div class="row"><dt>Sleigh</dt><span class="lead" aria-hidden="true"></span><dd><i class="dot warm"></i>charging</dd></div>
-        <div class="row"><dt data-ticker>$SANTA</dt><span class="lead" aria-hidden="true"></span><dd data-token-status><i class="dot warm"></i>launching soon</dd></div>
-      </dl>
-    </div>
-    <figure class="split-pic" data-rv>
-      <div class="ascii card">
-        <canvas data-ascii aria-hidden="true"></canvas>
-        <img class="sr" src="/img/santa-ascii-src.webp" alt="Santa Claude drawn in glowing text characters">
+          <p class="clip-status" data-clip-status role="status"></p>
+          <div class="boot-bar clip-bar" hidden><span data-clip-bar></span></div>
+        </form>
+        <div class="clip-out" data-clip-out></div>
       </div>
-      <figcaption class="mono-sm cap"><span>Santa, in source code</span><span>drawn in <b class="num" data-ascii-count>…</b> characters</span></figcaption>
-    </figure>
-  </section>
-
-  <!-- 4: gallery -->
-  <section class="wrap" id="workshop" aria-labelledby="h-workshop">
-    <div class="sec-head">
-      <p class="mono eyebrow" data-rv>From the workshop</p>
-      <h2 class="display h2" id="h-workshop" data-rv>Christmas, <span class="grad">compiled.</span></h2>
-    </div>
-    <div class="bento">
-      <figure class="tile t-a" data-rv><img src="/img/panel-1.webp" alt="Close-up of Santa Claude with glowing headphones in a neon city" loading="lazy" width="1024" height="507"><figcaption class="mono-sm">01 · Signal acquired</figcaption></figure>
-      <figure class="tile t-b" data-rv><img src="/img/santa-matrix.webp" alt="Santa Claude's face made of glowing data" loading="lazy" width="1254" height="1254"><figcaption class="mono-sm">02 · In the matrix</figcaption></figure>
-      <figure class="tile t-c" data-rv><img src="/img/panel-2.webp" alt="Santa Claude reaching into a holographic gift interface" loading="lazy" width="1024" height="502"><figcaption class="mono-sm">03 · Wrapping protocol</figcaption></figure>
-      <figure class="tile t-d" data-rv><img src="/img/santa-holo.webp" alt="Holographic Santa Claude offering an open hand" loading="lazy" width="1536" height="1024"><figcaption class="mono-sm">04 · Hologram mode</figcaption></figure>
-      <figure class="tile t-e" data-rv><img src="/img/panel-3.webp" alt="Santa Claude watching his sleigh cross the full moon over a snowy town" loading="lazy" width="1024" height="507"><figcaption class="mono-sm">05 · Last delivery</figcaption></figure>
     </div>
   </section>
 
-  <!-- clips: Santa in any scene, paid with cookies -->
-  <section class="wrap" id="clips" aria-labelledby="h-clips">
-    <div class="sec-head">
-      <p class="mono eyebrow" data-rv>Santa Clips</p>
-      <h2 class="display h2" id="h-clips" data-rv>Put Santa <span class="grad">in a clip.</span></h2>
-      <p class="lede" data-rv>Type a scene. Santa stars in a short video you can download and post. Each clip costs <b data-cost-clip>100</b> 🍪, and holders get a cookie drop every day.</p>
-    </div>
-    <div class="clip-maker card" data-rv>
-      <form data-clip-form>
-        <label class="sr" for="clip-prompt">Describe the scene</label>
-        <textarea id="clip-prompt" maxlength="300" rows="2" placeholder="Santa surfing a giant snow wave at sunset…" required></textarea>
-        <div class="clip-row">
-          <div class="quick" data-clip-ideas>
-            <button type="button" class="pill">Santa DJing a neon North Pole rave</button>
-            <button type="button" class="pill">Santa launching his rocket sleigh into space</button>
-            <button type="button" class="pill">Santa dancing on a rooftop in the snow</button>
+  <!-- holders -->
+  <section class="sec perks-sec" id="perks" aria-labelledby="h-perks">
+    <div class="band" aria-hidden="true"><img src="/img/v2/gifts-red-panic-700.webp" srcset="/img/v2/gifts-red-panic-700.webp 700w, /img/v2/gifts-red-panic.webp 1376w" sizes="100vw" alt="" loading="lazy" width="1376" height="768"></div>
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" data-rv>For holders</p>
+        <h2 class="h2" id="h-perks" data-rv>Hold <span data-ticker>$SANTA</span>.<br><span class="hl">Get cookies every day.</span></h2>
+      </div>
+      <div class="two">
+        <article class="card door" data-rv>
+          <p class="eyebrow">The loop</p>
+          <p class="txt">🍪 <b>Cookies</b> are Santa's credits: you spend them to talk to him and to make Santa Clips. <span data-ticker>$SANTA</span> is how you get cookies without buying them: holders get a cookie drop every day, bigger the more you hold. Part of what the AI earns buys back and burns <span data-ticker>$SANTA</span> (planned).</p>
+          <dl class="facts">
+            <div><dt>Message</dt><dd><span data-cost-message>1</span> 🍪</dd></div>
+            <div><dt>Santa Clip</dt><dd><span data-cost-clip>100</span> 🍪</dd></div>
+            <div><dt>Burned so far</dt><dd data-burned>at launch</dd></div>
+          </dl>
+          <p class="perk-status" data-perk-status>Checking your list…</p>
+          <div class="ctas">
+            <button class="btn btn-main" type="button" data-signin data-when-out>Sign in with wallet</button>
+            <button class="btn" type="button" data-signout data-when-in hidden>Sign out</button>
           </div>
-          <button class="btn btn-main" type="submit" data-clip-go><span data-when-out>Sign in to film</span><span data-when-in hidden>Film it · <span data-cost-clip>100</span> 🍪</span></button>
-        </div>
-        <p class="mono-sm clip-status" data-clip-status role="status"></p>
-        <div class="boot-bar clip-bar" hidden><span data-clip-bar></span></div>
-      </form>
-      <div class="clip-out" data-clip-out></div>
+        </article>
+        <article class="card door" data-rv>
+          <p class="eyebrow">Daily cookie drop</p>
+          <ul class="tiers" data-tiers></ul>
+          <p class="small">Drops reset at midnight UTC. Signing in is free and moves no funds. Cookies are credits for this site only: not a token, not an investment, and never exchanged for cash.</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <!-- holders: the loop -->
-  <section class="wrap" id="perks" aria-labelledby="h-perks">
-    <div class="sec-head">
-      <p class="mono eyebrow" data-rv>For holders</p>
-      <h2 class="display h2" id="h-perks" data-rv>Hold <span data-ticker>$SANTA</span>.<br><span class="grad">Get cookies every day.</span></h2>
-    </div>
-    <div class="token">
-      <article class="card door" data-rv>
-        <p class="mono eyebrow">The loop</p>
-        <p class="txt">🍪 <b>Cookies</b> are Santa's credits: you spend them to talk to him and to make Santa Clips. <span data-ticker>$SANTA</span> is how you get cookies without buying them: holders get a cookie drop every day, bigger the more you hold. Part of what the AI earns buys back and burns <span data-ticker>$SANTA</span> (planned).</p>
-        <dl class="facts">
-          <div><dt class="mono-sm">Message</dt><dd><span data-cost-message>1</span> 🍪</dd></div>
-          <div><dt class="mono-sm">Santa Clip</dt><dd><span data-cost-clip>100</span> 🍪</dd></div>
-          <div><dt class="mono-sm">Burned so far</dt><dd data-burned>at launch</dd></div>
-        </dl>
-        <p class="mono-sm perk-status" data-perk-status>Checking your list…</p>
-        <div class="ctas">
-          <button class="btn btn-main" type="button" data-signin data-when-out>Sign in with wallet</button>
-          <button class="btn" type="button" data-signout data-when-in hidden>Sign out</button>
+  <!-- token -->
+  <section class="sec token-sec" id="token" aria-labelledby="h-token">
+    <div class="wrap">
+      <div class="two">
+        <article class="card door" data-rv>
+          <p class="eyebrow">For the list</p>
+          <h2 class="h2" id="h-token"><span data-ticker>$SANTA</span></h2>
+          <p class="txt">The community memecoin behind Santa Claude on <span data-chain>Solana</span>. Talking to Santa is free for everyone. Holding <span data-ticker>$SANTA</span> is how you show you're on his list.</p>
+          <dl class="facts">
+            <div><dt>Ticker</dt><dd data-ticker>$SANTA</dd></div>
+            <div><dt>Chain</dt><dd data-chain>Solana</dd></div>
+            <div><dt>Status</dt><dd data-token-status-short>Launching soon</dd></div>
+          </dl>
+          <dl class="rows">
+            <div class="row"><dt>Santa Claude</dt><dd><i class="dot on"></i>online</dd></div>
+            <div class="row"><dt>Naughty-or-Nice engine</dt><dd><i class="dot on"></i>scoring</dd></div>
+            <div class="row"><dt>Reindeer</dt><dd><i class="dot warm"></i>still mad</dd></div>
+            <div class="row"><dt data-ticker>$SANTA</dt><dd data-token-status><i class="dot warm"></i>launching soon</dd></div>
+          </dl>
+        </article>
+        <article class="card door" data-rv>
+          <p class="eyebrow">How to get it</p>
+          <ol class="steps">
+            <li><b>Get a Solana wallet.</b> Phantom, Solflare or Backpack all work.</li>
+            <li><b>Fund it with SOL.</b> Buy SOL on an exchange and send it to your wallet.</li>
+            <li><b>Swap for <span data-ticker>$SANTA</span>.</b> Paste the official contract address below into Jupiter, and check it matches this site exactly.</li>
+          </ol>
+          <img class="door-pic" src="/img/v2/gifts-peek-700.webp" alt="Santa Claude peeking out of a huge pile of gifts" loading="lazy" width="700" height="391">
+        </article>
+      </div>
+
+      <div class="live card" data-live-root data-rv>
+        <div class="live-head">
+          <p class="eyebrow">Live numbers</p>
+          <span class="small" data-live="updated">Go live at launch</span>
         </div>
-      </article>
-      <article class="card door" data-rv>
-        <p class="mono eyebrow">Daily cookie drop</p>
-        <ul class="tiers" data-tiers></ul>
-        <p class="mono-sm">Drops reset at midnight UTC. Signing in is free and moves no funds. Cookies are credits for this site only: not a token, not an investment, and never exchanged for cash.</p>
-      </article>
+        <dl class="live-grid">
+          <div><dt>Price</dt><dd><span data-live="price">—</span> <small data-live="change"></small></dd></div>
+          <div><dt>Market cap</dt><dd data-live="mcap">—</dd></div>
+          <div><dt>24h volume</dt><dd data-live="vol">—</dd></div>
+          <div><dt>Liquidity</dt><dd data-live="liq">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="contract card" data-rv>
+        <span class="nm" data-ticker>$SANTA</span>
+        <code data-ca><span class="full">Contract address drops at launch</span></code>
+        <div class="contract-btns">
+          <button class="btn btn-sm" type="button" data-copy hidden>Copy</button>
+          <a class="btn btn-sm" data-link="explorer" target="_blank" rel="noopener noreferrer" hidden>Solscan ↗</a>
+          <a class="btn btn-sm" data-link="chart" target="_blank" rel="noopener noreferrer" hidden>Chart ↗</a>
+        </div>
+        <p class="c-note">This is the only real address. Santa will never DM you, never ask for your seed phrase, and never tell you to buy.</p>
+      </div>
     </div>
   </section>
 
-  <!-- 5: token -->
-  <section class="wrap" id="token" aria-labelledby="h-token">
-    <div class="token">
-      <article class="card door" data-rv>
-        <p class="mono eyebrow">For the list</p>
-        <h2 class="display h2" id="h-token"><span data-ticker>$SANTA</span></h2>
-        <p class="txt">The community memecoin behind Santa Claude on <span data-chain>Solana</span>. Talking to Santa is free for everyone. Holding <span data-ticker>$SANTA</span> is how you show you're on his list.</p>
-        <dl class="facts">
-          <div><dt class="mono-sm">Ticker</dt><dd data-ticker>$SANTA</dd></div>
-          <div><dt class="mono-sm">Chain</dt><dd data-chain>Solana</dd></div>
-          <div><dt class="mono-sm">Status</dt><dd data-token-status-short>Launching soon</dd></div>
-        </dl>
-      </article>
-      <article class="card door" data-rv>
-        <p class="mono eyebrow">How to get it</p>
-        <ol class="steps">
-          <li><b>Get a Solana wallet.</b> Phantom, Solflare or Backpack all work.</li>
-          <li><b>Fund it with SOL.</b> Buy SOL on an exchange and send it to your wallet.</li>
-          <li><b>Swap for <span data-ticker>$SANTA</span>.</b> Paste the official contract address below into Jupiter, and check it matches this site exactly.</li>
-        </ol>
-      </article>
-    </div>
-
-    <div class="live card" data-live-root data-rv>
-      <div class="live-head">
-        <p class="mono eyebrow">Live numbers</p>
-        <span class="mono-sm" data-live="updated">Go live at launch</span>
+  <!-- pfp kit -->
+  <section class="sec pfp-sec" id="pfp" aria-labelledby="h-pfp">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" data-rv>Join the list</p>
+        <h2 class="h2" id="h-pfp" data-rv>Grab a <span class="hl">Santa PFP.</span></h2>
+        <p class="lede" data-rv>Free for the community. Tap one to download it, set it as your picture, and let the reindeer know whose side you're on.</p>
       </div>
-      <dl class="live-grid">
-        <div><dt class="mono-sm">Price</dt><dd><span data-live="price">—</span> <small data-live="change"></small></dd></div>
-        <div><dt class="mono-sm">Market cap</dt><dd data-live="mcap">—</dd></div>
-        <div><dt class="mono-sm">24h volume</dt><dd data-live="vol">—</dd></div>
-        <div><dt class="mono-sm">Liquidity</dt><dd data-live="liq">—</dd></div>
-      </dl>
-    </div>
-
-    <div class="contract card" data-rv>
-      <span class="nm" data-ticker>$SANTA</span>
-      <code data-ca><span class="full">Contract address drops at launch</span></code>
-      <div class="contract-btns">
-        <button class="btn btn-sm" type="button" data-copy hidden>Copy</button>
-        <a class="btn btn-sm" data-link="explorer" target="_blank" rel="noopener noreferrer" hidden>Solscan ↗</a>
-        <a class="btn btn-sm" data-link="chart" target="_blank" rel="noopener noreferrer" hidden>Chart ↗</a>
+      <div class="pfps">
+        <a class="pfp" data-rv href="/pfp/santa-red.jpg" download><img src="/img/v2/pfp-red-700.webp" alt="Santa Claude PFP on red" loading="lazy" width="700" height="700"><span>Classic red ↓</span></a>
+        <a class="pfp" data-rv href="/pfp/santa-yellow.jpg" download><img src="/img/v2/pfp-yellow-700.webp" alt="Santa Claude PFP on yellow" loading="lazy" width="700" height="700"><span>Sunny ↓</span></a>
+        <a class="pfp" data-rv href="/pfp/santa-selfie-red.jpg" download><img src="/img/v2/selfie-red-700.webp" alt="Santa Claude PFP taking a selfie" loading="lazy" width="700" height="700"><span>Selfie ↓</span></a>
+        <a class="pfp" data-rv href="/pfp/santa-cheer-purple.jpg" download><img src="/img/v2/cheer-purple-700.webp" alt="Santa Claude PFP cheering on purple" loading="lazy" width="700" height="700"><span>Hype ↓</span></a>
+        <a class="pfp" data-rv href="/pfp/santa-grin-sky.jpg" download><img src="/img/v2/grin-sky-700.webp" alt="Santa Claude PFP grinning with a gold tooth" loading="lazy" width="700" height="563"><span>Gold tooth ↓</span></a>
       </div>
-      <p class="c-note">This is the only real address. Santa will never DM you, never ask for your seed phrase, and never tell you to buy.</p>
     </div>
   </section>
 </main>
 
 <footer class="foot">
+  <div class="band band-foot" aria-hidden="true"><img src="/img/v2/gifts-red-angry-deer-700.webp" srcset="/img/v2/gifts-red-angry-deer-700.webp 700w, /img/v2/gifts-red-angry-deer.webp 1376w" sizes="100vw" alt="" loading="lazy" width="1376" height="768"></div>
   <div class="wrap">
     <div class="cols">
       <div>
-        <a class="brand" href="#main"><img src="/favicon.png" alt="" width="32" height="32"><span class="brand-name">Santa Claude</span><span class="chip">AI</span></a>
-        <p class="mono-sm">The AI Santa of <span data-chain>Solana</span>.</p>
+        <a class="brand" href="#main"><img src="/img/v2/pfp-red-700.webp" alt="" width="40" height="40"><span class="brand-name">Santa Claude</span></a>
+        <p class="small">The AI Santa of <span data-chain>Solana</span>.</p>
       </div>
-      <div><h4>Santa</h4><ul><li><a href="#talk">Talk to Santa</a></li><li><a href="#chars">The machine</a></li><li><a href="#workshop">Workshop</a></li></ul></div>
+      <div><h4>Santa</h4><ul><li><a href="#talk">Talk to Santa</a></li><li><a href="#lore">The lore</a></li><li><a href="#pfp">PFPs</a></li></ul></div>
       <div><h4 data-ticker>$SANTA</h4><ul><li><a href="#token">How to get it</a></li><li data-link-li="chart"><a data-link="chart" target="_blank" rel="noopener noreferrer">Chart</a></li><li data-link-li="explorer"><a data-link="explorer" target="_blank" rel="noopener noreferrer">Solscan</a></li></ul></div>
       <div data-community><h4>Community</h4><ul><li data-link-li="x"><a data-link="x" target="_blank" rel="noopener noreferrer">X / Twitter</a></li><li data-link-li="telegram"><a data-link="telegram" target="_blank" rel="noopener noreferrer">Telegram</a></li></ul></div>
     </div>
-    <p class="mono-sm legal"><span data-ticker>$SANTA</span> is a memecoin for entertainment, with no intrinsic value or expectation of financial return. Nothing on this site is financial advice. Santa Claude is an AI character, not a real person, and can be wrong. Not affiliated with the Solana Foundation or any exchange.</p>
+    <p class="small legal"><span data-ticker>$SANTA</span> is a memecoin for entertainment, with no intrinsic value or expectation of financial return. Nothing on this site is financial advice. Santa Claude is an AI character, not a real person, and can be wrong. Not affiliated with Anthropic, the Solana Foundation or any exchange.</p>
   </div>
 </footer>
 
 <dialog class="wallet-help card" data-wallet-help>
-  <p class="mono eyebrow">Sign in</p>
+  <p class="eyebrow">Sign in</p>
   <p data-wallet-help-text></p>
   <div class="ctas">
     <a class="btn btn-main" data-open-phantom rel="noopener">Open in Phantom</a>

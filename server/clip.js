@@ -13,7 +13,7 @@ const base = (env) => env.VENICE_BASE_URL || 'https://api.venice.ai/api/v1';
 const auth = (env) => ({ authorization: `Bearer ${env.VENICE_API_KEY}`, 'content-type': 'application/json' });
 
 function videoPrompt(user) {
-  return `The cyborg Santa Claus from the image (chrome robotic face plates, glowing teal eyes, white beard, red Santa suit, headphones): ${user}. Keep his look exactly. Festive, cinematic, family friendly, smooth natural motion.`;
+  return `The cyborg Santa Claus from the image (cartoon style with thick outlines: grey metal face, one glowing red laser eye and one white starburst eye, big white beard, red Santa hat, red hoodie under a dark blazer): ${user}. Keep his look exactly. Festive, cinematic, family friendly, smooth natural motion.`;
 }
 
 async function refund(env, kv, job, id) {

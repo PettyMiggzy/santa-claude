@@ -1,14 +1,14 @@
 // The splash: night sky over the workshop, the sleigh crossing the moon, a boot
 // log tied to the real 3D download, and the Enter button that unlocks sound.
 import { unlock, setPrefs, start, sfx, speak, tryAutoplay, getPrefs } from './sound.js';
-import { createSleigh } from './sleigh.js';
 
 const LINES = [
   ['booting santa.exe', ''],
   ['loading naughty_list.sol', 'ok'],
   ['waking 9 reindeer', 'ok'],
   ['tuning ho_ho_ho.wav', 'ok'],
-  ['rendering 3D santa', 'model'],
+  ['sharpening the laser eye', 'ok'],
+  ['locating that reindeer', 'ok'],
 ];
 
 export function initSplash({ reduced = false, fx } = {}) {
@@ -24,15 +24,12 @@ export function initSplash({ reduced = false, fx } = {}) {
   const silentBtn = el.querySelector('[data-enter-silent]');
 
   let modelP = 0;
-  let modelReady = false;
+  let modelReady = true; // no 3D model to wait for any more
   let typedLines = 0;
   let modelLine = null;
   let entered = false;
 
   // the animated sleigh team looping across the splash sky
-  const sleighCv = el.querySelector('[data-splash-sleigh]');
-  const sleigh = sleighCv && !reduced ? createSleigh(sleighCv, { width: () => Math.min(window.innerWidth * 0.68, 760) }) : null;
-  sleigh?.loop({ top: () => Math.max(24, window.innerHeight * 0.06) });
 
   const progress = () => {
     const p = (typedLines / LINES.length) * 0.45 + (modelReady ? 1 : modelP) * 0.55;
@@ -111,7 +108,6 @@ export function initSplash({ reduced = false, fx } = {}) {
     el.classList.add('out');
     setTimeout(
       () => {
-        sleigh?.destroy();
         el.remove();
         root.classList.remove('splashing');
         window.dispatchEvent(new Event('santa:entered'));
@@ -123,7 +119,6 @@ export function initSplash({ reduced = false, fx } = {}) {
       // instant recorded "Ho ho ho!", then the welcome, in Santa's real voice
       speak({ line: 'hohoho' }).then(() => setTimeout(() => speak({ line: 'welcome' }), 250));
     }
-    setTimeout(() => fx?.flyover({ sound: withSound }), 1600);
   }
 
   enterBtn.addEventListener('click', (e) => {
