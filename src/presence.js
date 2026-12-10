@@ -9,7 +9,7 @@ const FRAG = `
 precision highp float;
 uniform vec2 uRes; uniform float uTime; uniform vec2 uC; uniform float uS; uniform float uPx;
 uniform vec2 uLook; uniform float uEnergy; uniform float uThink; uniform float uListen;
-uniform float uMood; uniform float uBlink; uniform float uSpin; uniform float uWake; uniform float uFlare;
+uniform float uMood; uniform float uBlink; uniform float uSpin; uniform sampler2D uStar; uniform float uTexOn; uniform float uWake; uniform float uFlare;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), f.x), mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), f.x), f.y); }
@@ -75,10 +75,24 @@ void main(){
   starC = mix(starC, vec3(1.0, 0.1, 0.06), uFlare * 0.8);
   float si = (0.25 + 0.75*open);
   float lift = 1.0 + 0.55*uEnergy + 0.2*uThink + 0.8*uFlare;
-  col = mix(col, starC * (0.9 + 0.25*uEnergy), shape * si);
-  col += starC * exp(-max(ray, 0.0) * 9.0) * 0.18 * lift * si;
+  // the painted star (Venice art): turned by uSpin, and each direction stretches with the same breath / ripple / talk
+  // wave, so it moves like a living thing instead of a stamp
+  vec2 sp = mat2(cos(rot), -sin(rot), sin(rot), cos(rot)) * s;
+  float ta = atan(sp.y, sp.x);
+  float wv = 0.035*sin(t*1.3 + ta*3.0)
+           + uThink * 0.20 * (0.5 + 0.5*sin(ta*2.0 - t*5.0))
+           + uEnergy * 0.22 * (0.5 + 0.5*sin(t*10.0 + ta*5.0))
+           + 0.06*uListen;
+  vec2 tuv = 0.5 + sp / (1.0 + wv) * 0.494;
+  float inside = step(0.0, tuv.x) * step(tuv.x, 1.0) * step(0.0, tuv.y) * step(tuv.y, 1.0);
+  vec3 tex = texture2D(uStar, vec2(tuv.x, 1.0 - tuv.y)).rgb * inside;
+  vec3 tint = mix(vec3(1.3, 0.42, 0.32), vec3(1.0), nice);
+  tint = mix(tint, vec3(1.4, 0.25, 0.2), uFlare * 0.8);
+  vec3 painted = col + tex * tint * 1.35 * si * (0.95 + 0.35*uEnergy);
+  vec3 drawn = mix(col, starC * (0.9 + 0.25*uEnergy), shape * si) + starC * exp(-max(ray, 0.0) * 9.0) * 0.18 * lift * si;
+  col = mix(drawn, painted, uTexOn);
   col += starC * exp(-sr * 1.6) * 0.10 * lift * uWake;
-  col += vec3(1.0, 0.95, 0.88) * exp(-sr*sr*90.0) * (0.55 + 0.6*uEnergy) * si;
+  col += vec3(1.0, 0.95, 0.88) * exp(-sr*sr*90.0) * (0.55 + 0.6*uEnergy) * si * (1.0 - 0.6*uTexOn);
 
   // finish: soft tone map, vignette, film grain
   col = 1.0 - exp(-col * 1.25);
@@ -175,6 +189,22 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
     return null;
   }
   const full = program(gl, VERT_FULL, FRAG);
+  // the painted star texture; until it loads the drawn star stands in
+  let texOn = 0;
+  const starTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, starTex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, 1, 1, 0, gl.RGB, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0]));
+  const starImg = new Image();
+  starImg.onload = () => {
+    gl.bindTexture(gl.TEXTURE_2D, starTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, starImg);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    texOn = 1;
+  };
+  starImg.src = '/img/v2/star-eye.webp';
   const pts = program(gl, VERT_PTS, FRAG_PTS);
   const quad = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quad);
@@ -366,6 +396,9 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
     if (u.uBlink) gl.uniform1f(u.uBlink, blinkNow);
     spin += dt * (0.06 + 0.9 * S.think + 0.3 * S.energy);
     gl.uniform1f(u.uSpin, spin);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, starTex);
+    if (u.uStar) gl.uniform1i(u.uStar, 0);
+    if (u.uTexOn) gl.uniform1f(u.uTexOn, texOn);
     gl.uniform1f(u.uWake, S.wake);
     gl.uniform1f(u.uFlare, S.flare);
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
