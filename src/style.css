@@ -235,6 +235,24 @@ button { font: inherit; color: inherit; }
   .comic .p5 { aspect-ratio: 3 / 4; }
 }
 
+
+/* reboot: naughty still + naughty-to-nice video */
+.reboot { display: grid; grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: center; margin: 0 0 34px; }
+.reboot-pic { position: relative; margin: 0; border: 4px solid var(--white); border-radius: 18px; overflow: hidden; background: #000; }
+.reboot-pic img, .reboot-pic video { width: 100%; height: auto; display: block; }
+.reboot-still { transform: rotate(-2deg); }
+.reboot-vid { transform: rotate(1.5deg); box-shadow: 0 0 0 4px var(--red); }
+.reboot-pic figcaption { position: absolute; left: 10px; top: 10px; padding: 5px 11px; border: var(--line); border-radius: 10px; font: 400 0.98rem/1 var(--font-display); text-transform: uppercase; background: var(--ink); color: var(--white); }
+.reboot-vid figcaption { background: var(--yellow); color: var(--ink); }
+.reboot-line { font: 400 clamp(1.5rem, 2.6vw, 2.1rem)/1.1 var(--font-display); text-transform: uppercase; margin: 0 0 12px; }
+.reboot-line .naughty { color: var(--red); font-weight: 400; }
+.reboot-line .nice { color: var(--yellow); font-weight: 400; }
+.reboot-text p:last-child { color: #e8ddd0; margin: 0; }
+@media (max-width: 820px) {
+  .reboot { grid-template-columns: 1fr 1fr; align-items: start; }
+  .reboot-text { grid-column: 1 / -1; grid-row: 1; }
+}
+
 /* clips */
 .clips-sec { background: var(--yellow); border-bottom: var(--line); }
 .clips-sec .hl { color: var(--red); }

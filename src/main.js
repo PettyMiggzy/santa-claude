@@ -167,3 +167,21 @@ caPill?.addEventListener('click', async () => {
   }
   setTimeout(() => (caMini.textContent = `${ca.slice(0, 4)}…${ca.slice(-4)} · copy`), 1800);
 });
+
+// naughty-to-nice clip: plays (muted) only while on screen
+const vid = document.querySelector('[data-reboot-video]');
+if (vid) {
+  const cap = vid.parentElement.querySelector('figcaption');
+  vid.addEventListener('playing', () => (cap.textContent = 'Nice mode'), { once: true });
+  if (reduced || !('IntersectionObserver' in window)) {
+    vid.controls = true;
+    cap.textContent = 'Nice mode';
+  } else {
+    new IntersectionObserver((es) => {
+      for (const e of es) {
+        if (e.isIntersecting) vid.play().catch(() => { vid.controls = true; cap.textContent = 'Nice mode'; });
+        else vid.pause();
+      }
+    }, { threshold: 0.35 }).observe(vid);
+  }
+}
