@@ -67,7 +67,11 @@
   <!-- hero: the AI lives here. The eyes are drawn on the canvas; the chat sits under them. -->
   <section class="hero" id="talk" aria-labelledby="h-hero">
     <canvas class="presence" data-presence aria-hidden="true"></canvas>
-    <div class="flyby" data-flyby aria-hidden="true"><img src="/img/v2/sleigh-ai.webp" alt="" width="1400" height="601" decoding="async"></div>
+    <div class="flyby" data-flyby aria-hidden="true"><div class="fb-in">
+      <svg class="fb-reins" viewBox="0 0 100 45" preserveAspectRatio="none"><path d="M27 14 C 45 22, 55 30, 68.5 29"/><path d="M37 15.5 C 50 22, 58 28, 68.5 29.6"/></svg>
+      <img class="fb-deer" data-src="/img/v2/flyby-deer.webp" alt="" width="560" height="337" decoding="async">
+      <img class="fb-sleigh" data-src="/img/v2/flyby-sleigh.webp" alt="" width="400" height="354" decoding="async">
+    </div></div>
     <div class="hero-in">
       <p class="status" aria-hidden="true"><i class="pulse"></i><span data-status>santa.claude · online</span></p>
       <div class="stage" data-stage aria-hidden="true"></div>
