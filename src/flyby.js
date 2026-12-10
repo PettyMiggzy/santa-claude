@@ -10,7 +10,7 @@ export function initFlyby(el, { reduced = false } = {}) {
     if (r.bottom < 0 || r.top > innerHeight) return; // off screen: skip this one
     busy = true;
     const w = el.offsetWidth || 500;
-    const h = w * (606 / 1400);
+    const h = w * (601 / 1400);
     const head = document.querySelector('.top')?.offsetHeight || 64;
     const y0 = head + 6 + r.height * Math.random() * 0.06;
     const dur = 9000 + Math.random() * 3000;
