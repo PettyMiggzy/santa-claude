@@ -1,0 +1,203 @@
+// Santa's Workshop on the homepage: the wish box, the live build and the Workshop Wall.
+import { SITE } from './config.js';
+import { sfx, unlock } from './sound.js';
+import { signIn, onMe } from './holders.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+const think = (on) => window.dispatchEvent(new CustomEvent('santa:think', { detail: on }));
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+const LINES = [
+  'Santa reads your wish twice…',
+  'Elves are sawing the pieces…',
+  'Painting it in workshop colours…',
+  'Adding a little sparkle…',
+  'Testing it on the reindeer…',
+  'Wrapping it up…',
+];
+
+export function initWorkshop() {
+  const root = $('#workshop');
+  if (!root) return;
+  const form = $('[data-ws-form]', root);
+  const input = $('#ws-wish', root);
+  const vip = $('[data-ws-vip]', root);
+  const btn = $('[data-ws-btn]', root);
+  const status = $('[data-ws-status]', root);
+  const quotaEl = $('[data-ws-quota]', root);
+  const barWrap = $('[data-ws-barwrap]', root);
+  const bar = $('[data-ws-bar]', root);
+  const out = $('[data-ws-out]', root);
+  const pay = $('[data-ws-pay]', root);
+  let q = null;
+  let busy = false;
+
+  $('[data-ws-ideas]', root)?.addEventListener('click', (e) => {
+    const b = e.target.closest('.pill');
+    if (b) (input.value = b.textContent.trim()), input.focus();
+  });
+
+  async function loadQuota() {
+    try {
+      q = await (await fetch('/api/wish?quota=1', { credentials: 'same-origin' })).json();
+    } catch {
+      return;
+    }
+    $('[data-ws-price]', root).textContent = fmt(q.price);
+    let t;
+    if (q.free > 0) t = 'Your first build is free.';
+    else if (!q.signedIn) t = `Free try used. Sign in and hold ${SITE.ticker} for builds every day.`;
+    else t = `Builds left today: ${Math.max(0, q.daily - q.usedToday)}${q.credits ? ` + ${q.credits} extra` : ''}. A VIP build uses ${q.vipCost}.`;
+    quotaEl.textContent = t;
+    pay.hidden = !(q.signedIn && q.payOpen);
+    if (q.payOpen) $('[data-ws-wallet]', root).textContent = q.wallet;
+  }
+  onMe(() => loadQuota());
+  loadQuota();
+
+  $('[data-ws-copy]', root)?.addEventListener('click', async (e) => {
+    try {
+      await navigator.clipboard.writeText(q?.wallet || '');
+      e.target.textContent = 'Copied ✓';
+    } catch {
+      /* the address is on screen */
+    }
+  });
+
+  $('[data-ws-payform]', root)?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const tx = $('#ws-tx', root).value.trim();
+    if (!tx) return;
+    setStatus('Santa is checking the payment…');
+    const r = await fetch('/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pay: tx }) });
+    const j = await r.json().catch(() => ({}));
+    setStatus(r.ok ? `Added ${j.added} build${j.added > 1 ? 's' : ''}. Ho ho ho!` : j.error || 'That payment did not check out.');
+    if (r.ok) ($('#ws-tx', root).value = ''), sfx('bells'), loadQuota();
+  });
+
+  function setStatus(text, progress) {
+    status.textContent = text;
+    barWrap.hidden = progress == null;
+    if (progress != null) bar.style.width = `${Math.round(progress * 100)}%`;
+  }
+
+  function show(id, title) {
+    out.hidden = false;
+    out.innerHTML = `
+      <div class="ws-result">
+        <div class="ws-frame"><iframe title="${esc(title)}" src="/api/w?id=${id}&raw=1" sandbox="allow-scripts allow-pointer-lock" referrerpolicy="no-referrer"></iframe></div>
+        <div class="ws-result-bar">
+          <b>${esc(title)}</b>
+          <span class="ws-result-btns">
+            <a class="btn btn-sm btn-main" href="/w/${id}" target="_blank" rel="noopener">Open its page ↗</a>
+            <button type="button" class="btn btn-sm" data-ws-share>Share</button>
+          </span>
+        </div>
+      </div>`;
+    $('[data-ws-share]', out).addEventListener('click', async (e) => {
+      const url = `${location.origin}/w/${id}`;
+      const text = `${title} · Built by Santa Claude, hold ${SITE.ticker} to make yours.`;
+      try {
+        if (navigator.share) return await navigator.share({ title, text, url });
+      } catch {
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        e.target.textContent = 'Link copied ✓';
+      } catch {
+        prompt('Copy this link', url);
+      }
+    });
+    out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (busy) return;
+    unlock();
+    const wish = input.value.trim();
+    if (wish.length < 4) return setStatus('Tell Santa a little more about your wish.');
+    busy = true;
+    btn.disabled = true;
+    think(true);
+    setStatus('Santa is reading your wish…', 0.03);
+    let line = 0;
+    const started = Date.now();
+    const expect = vip.checked ? 45_000 : 120_000; // roughly how long each kind takes
+    const tick = setInterval(() => {
+      const p = Math.min(0.95, (Date.now() - started) / expect);
+      setStatus(LINES[Math.min(LINES.length - 1, Math.floor(p * LINES.length))], p);
+      line++;
+    }, 2500);
+    try {
+      const r = await fetch('/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wish, vip: vip.checked }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        if (j.code === 'free_used' || j.code === 'signin_vip') {
+          setStatus(j.error);
+          if (!q?.signedIn && confirm(`${j.error}\n\nSign in now?`)) signIn();
+          return;
+        }
+        throw new Error(j.error || 'Santa dropped his hammer. Try again.');
+      }
+      loadQuota();
+      for (;;) {
+        await new Promise((res) => setTimeout(res, 3000));
+        const s = await (await fetch(`/api/wish?id=${j.id}`)).json().catch(() => ({}));
+        if (s.status === 'done') {
+          sfx('bells');
+          setStatus(`Done! “${s.title}” is on the Workshop Wall.`);
+          show(j.id, s.title);
+          loadWall();
+          break;
+        }
+        if (s.status === 'failed') throw new Error('That one fell apart on the workbench. Try again or change your wish a little.');
+        if (Date.now() - started > 330_000) throw new Error('Santa is taking too long. Check the Workshop Wall in a minute.');
+      }
+    } catch (err) {
+      setStatus(err.message || 'Something went wrong.');
+    } finally {
+      clearInterval(tick);
+      think(false);
+      busy = false;
+      btn.disabled = false;
+    }
+  });
+
+  // ── the wall ──
+  const grid = $('[data-ws-grid]', root);
+  let sort = 'new';
+  async function loadWall() {
+    let j;
+    try {
+      j = await (await fetch(`/api/wall?sort=${sort}`)).json();
+    } catch {
+      return;
+    }
+    if (!j.builds?.length) {
+      grid.innerHTML = '<p class="ws-empty">Nothing on the wall yet. Be the first wish!</p>';
+      return;
+    }
+    grid.innerHTML = j.builds
+      .map(
+        (b) => `
+      <a class="ws-tile" href="/w/${b.id}">
+        <span class="ws-tile-art" aria-hidden="true"><span class="ws-tile-scr"><i>${esc(b.title)}</i></span></span>
+        <span class="ws-tile-t">“${esc(b.wish)}”</span>
+        <span class="ws-tile-m">▶ ${fmt(b.plays)} play${b.plays === 1 ? '' : 's'}${b.vip ? ' · VIP' : ''}</span>
+      </a>`,
+      )
+      .join('');
+  }
+  $$('[data-ws-sort]', root).forEach((b) =>
+    b.addEventListener('click', () => {
+      sort = b.dataset.wsSort;
+      $$('[data-ws-sort]', root).forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      loadWall();
+    }),
+  );
+  loadWall();
+}

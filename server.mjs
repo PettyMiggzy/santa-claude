@@ -10,6 +10,8 @@ import { handleChat } from './server/santa.js';
 import { handleSpeak } from './server/speak.js';
 import { handleAuth, handleMe } from './server/routes.js';
 import { handleClip } from './server/clip.js';
+import { handleWish, handleWall } from './server/workshop.js';
+import { handleBuildPage } from './server/wpage.js';
 import { nodeHandler } from './server/node-adapter.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
@@ -36,6 +38,9 @@ const speak = nodeHandler((req) => handleSpeak(req, process.env));
 const auth = nodeHandler((req) => handleAuth(req, process.env));
 const me = nodeHandler((req) => handleMe(req, process.env));
 const clip = nodeHandler((req) => handleClip(req, process.env));
+const wish = nodeHandler((req) => handleWish(req, process.env));
+const wall = nodeHandler((req) => handleWall(req, process.env));
+const wpage = nodeHandler((req) => handleBuildPage(req, process.env));
 
 async function serveStatic(req, res) {
   let rel = decodeURIComponent(new URL(req.url, 'http://x').pathname);
@@ -73,6 +78,14 @@ http
     if (req.url.startsWith('/api/auth')) return auth(req, res);
     if (req.url.startsWith('/api/me')) return me(req, res);
     if (req.url.startsWith('/api/clip')) return clip(req, res);
+    if (req.url.startsWith('/api/wish')) return wish(req, res);
+    if (req.url.startsWith('/api/wall')) return wall(req, res);
+    if (req.url.startsWith('/api/w?') || req.url.startsWith('/api/w/')) return wpage(req, res);
+    const wm = req.url.match(/^\/w\/([a-z2-9]{10})\/?(\?.*)?$/);
+    if (wm) {
+      req.url = `/api/w?id=${wm[1]}`;
+      return wpage(req, res);
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
     serveStatic(req, res).catch(() => res.writeHead(500).end());
   })

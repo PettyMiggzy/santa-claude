@@ -9,6 +9,7 @@ import { initTree } from './tree.js';
 import { initWhisper } from './whisper.js';
 import { initLive } from './live.js';
 import { initHolders } from './holders.js';
+import { initWorkshop } from './workshop.js';
 import { getPrefs, setPrefs, onPrefs, unlock, start } from './sound.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -175,6 +176,11 @@ try {
   initHolders();
 } catch (e) {
   console.error('holders failed', e);
+}
+try {
+  initWorkshop();
+} catch (e) {
+  console.error('workshop failed', e);
 }
 
 // ── chat ────────────────────────────────────────────────

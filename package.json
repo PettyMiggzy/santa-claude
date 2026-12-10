@@ -19,6 +19,9 @@
   },
   "homepage": "https://github.com/PettyMiggzy/santa-claude#readme",
   "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@vercel/functions": "^3.13.0",
+    "satori": "^0.64.3",
     "three": "^0.170.0"
   },
   "devDependencies": {

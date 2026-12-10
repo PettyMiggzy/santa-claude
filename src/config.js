@@ -35,6 +35,21 @@ export const SITE = {
       { name: 'North Pole VIP', emoji: '🎅', min: 10_000_000, cookies: 2000 },
     ],
     cost: { message: 1, clip: 100 },
+
+    // Santa's Workshop: a visitor's wish becomes one small HTML game or card.
+    workshop: {
+      freeTries: 1, // per visitor, no wallet needed
+      dailyBuilds: [
+        // builds a day by $SANTA held (signed in); the first tier that fits wins
+        { min: 0, builds: 0 },
+        { min: 100_000, builds: 1 },
+        { min: 1_000_000, builds: 3 },
+        { min: 10_000_000, builds: 10 },
+      ],
+      vipCost: 3, // a VIP build uses this many builds (it runs on the stronger model)
+      extraBuildPrice: 1_000_000, // $SANTA per extra build, sent to projectWallet
+      projectWallet: '', // paste the project's Solana wallet here; extra builds stay off while empty
+    },
     initialSupply: 1_000_000_000, // for the "burned so far" counter
   },
 };

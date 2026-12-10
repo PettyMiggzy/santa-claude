@@ -64,3 +64,24 @@ export async function tokenSupply(env, mint) {
   const res = await rpc(env, 'getTokenSupply', [mint]);
   return Number(res?.value?.uiAmount) || 0;
 }
+
+/** A confirmed transaction (jsonParsed), or null. */
+export async function getTx(env, signature) {
+  return rpc(env, 'getTransaction', [signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
+}
+
+/**
+ * Did `from` send at least `amount` of `mint` to `to` in this transaction? Reads the token balance changes, so it
+ * works for any transfer instruction. Returns the amount received (UI units) or 0.
+ */
+export function tokenReceived(tx, { mint, to, from }) {
+  if (!tx || tx.meta?.err) return 0;
+  const keys = tx.transaction?.message?.accountKeys || [];
+  const signer = keys.some((k) => (k.pubkey || k) === from && k.signer !== false);
+  if (!signer) return 0;
+  const bal = (list, owner) =>
+    (list || []).filter((b) => b.mint === mint && b.owner === owner).reduce((s, b) => s + (Number(b.uiTokenAmount?.uiAmount) || 0), 0);
+  const got = bal(tx.meta.postTokenBalances, to) - bal(tx.meta.preTokenBalances, to);
+  const sent = bal(tx.meta.preTokenBalances, from) - bal(tx.meta.postTokenBalances, from);
+  return Math.max(0, Math.min(got, sent));
+}

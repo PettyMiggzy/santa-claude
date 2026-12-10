@@ -38,8 +38,27 @@ export function store(env = {}) {
         await call([ttl ? ['SET', k, JSON.stringify(v), 'EX', ttl] : ['SET', k, JSON.stringify(v)]]);
       },
       async incr(k, by, ttl) {
-        const [v] = await call([['INCRBY', k, by], ['EXPIRE', k, ttl]]);
+        const [v] = await call(ttl ? [['INCRBY', k, by], ['EXPIRE', k, ttl]] : [['INCRBY', k, by]]);
         return Number(v);
+      },
+      // set only if missing (true when this call set it)
+      async claim(k, v, ttl) {
+        const [r] = await call([ttl ? ['SET', k, JSON.stringify(v), 'NX', 'EX', ttl] : ['SET', k, JSON.stringify(v), 'NX']]);
+        return r === 'OK';
+      },
+      async push(k, v, max) {
+        await call([['LPUSH', k, v], ['LTRIM', k, 0, max - 1]]);
+      },
+      async list(k, n) {
+        const [v] = await call([['LRANGE', k, 0, n - 1]]);
+        return v || [];
+      },
+      async zincr(k, by, member) {
+        await call([['ZINCRBY', k, by, member]]);
+      },
+      async ztop(k, n) {
+        const [v] = await call([['ZREVRANGE', k, 0, n - 1]]);
+        return v || [];
       },
     };
   }
@@ -54,8 +73,28 @@ export function store(env = {}) {
     },
     async incr(k, by, ttl) {
       const v = (Number(memGet(k)) || 0) + by;
-      mem.set(k, { v, exp: Date.now() + ttl * 1000 });
+      mem.set(k, { v, exp: ttl ? Date.now() + ttl * 1000 : 0 });
       return v;
+    },
+    async claim(k, v, ttl) {
+      if (memGet(k) != null) return false;
+      mem.set(k, { v, exp: ttl ? Date.now() + ttl * 1000 : 0 });
+      return true;
+    },
+    async push(k, v, max) {
+      const l = [v, ...(memGet(k) || [])].slice(0, max);
+      mem.set(k, { v: l, exp: 0 });
+    },
+    async list(k, n) {
+      return (memGet(k) || []).slice(0, n);
+    },
+    async zincr(k, by, member) {
+      const z = memGet(k) || {};
+      z[member] = (z[member] || 0) + by;
+      mem.set(k, { v: z, exp: 0 });
+    },
+    async ztop(k, n) {
+      return Object.entries(memGet(k) || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map((e) => e[0]);
     },
   };
 }

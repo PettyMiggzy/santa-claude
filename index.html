@@ -48,6 +48,7 @@
     </a>
     <nav class="nav" aria-label="Main">
       <a href="#talk">Talk</a>
+      <a href="#workshop">Workshop</a>
       <a href="#lore">Lore</a>
       <a href="#clips">Clips</a>
       <a href="#perks">Holders</a>
@@ -118,6 +119,55 @@
   </section>
 
   <div class="marquee" aria-hidden="true"><div class="marquee-in"><span><b data-ticker>$SANTA</b> ✸ naughty or nice ✸ onchain ✸ let it snow ✸ no reindeer allowed ✸ </span><span><b data-ticker>$SANTA</b> ✸ naughty or nice ✸ onchain ✸ let it snow ✸ no reindeer allowed ✸ </span></div></div>
+
+  <!-- Santa's Workshop: a wish becomes a little game or card -->
+  <section class="sec ws-sec" id="workshop" aria-labelledby="h-ws">
+    <div class="wrap">
+      <div class="sec-head">
+        <p class="eyebrow" data-rv>Santa's Workshop</p>
+        <h2 class="h2" id="h-ws" data-rv>Make a wish. <span class="hl">Santa builds it.</span></h2>
+        <p class="lede" data-rv>Type a little game or a card you want. Santa builds it on the spot, gives it its own page and puts it on the Workshop Wall. Your first try is free.</p>
+      </div>
+      <div class="ws-maker card" data-rv>
+        <form data-ws-form>
+          <label class="sr" for="ws-wish">Your wish</label>
+          <textarea id="ws-wish" maxlength="240" rows="2" placeholder="A snowball-dodging penguin game…" required></textarea>
+          <div class="clip-row">
+            <div class="quick" data-ws-ideas>
+              <button type="button" class="pill">Catch falling presents with the sleigh</button>
+              <button type="button" class="pill">A birthday card for my dog that throws confetti</button>
+              <button type="button" class="pill">Help a penguin hop across melting ice</button>
+            </div>
+            <div class="ws-go">
+              <label class="ws-vip" title="VIP builds use Santa's best tools and take more of your daily builds"><input type="checkbox" data-ws-vip> <span>VIP build</span></label>
+              <button class="btn btn-main" type="submit" data-ws-btn>🎁 Build it</button>
+            </div>
+          </div>
+          <p class="ws-quota" data-ws-quota></p>
+          <p class="clip-status" data-ws-status role="status"></p>
+          <div class="boot-bar clip-bar" hidden data-ws-barwrap><span data-ws-bar></span></div>
+        </form>
+        <div class="ws-pay" data-ws-pay hidden>
+          <p>Extra builds are <b data-ws-price>1,000,000</b> <span data-ticker>$SANTA</span> each. Send them from your signed-in wallet to the workshop wallet, then paste the transaction ID.</p>
+          <p class="ws-wallet"><code data-ws-wallet></code> <button type="button" class="btn btn-sm" data-ws-copy>Copy</button></p>
+          <form class="ws-payform" data-ws-payform><label class="sr" for="ws-tx">Transaction ID</label><input id="ws-tx" placeholder="Transaction ID" autocomplete="off" spellcheck="false"><button class="btn btn-sm btn-main" type="submit">Add builds</button></form>
+        </div>
+        <div class="ws-out" data-ws-out hidden></div>
+      </div>
+
+      <div class="ws-wall">
+        <div class="ws-wall-head">
+          <h3 class="h3">The Workshop Wall</h3>
+          <div class="ws-tabs" role="tablist" aria-label="Sort the wall">
+            <button type="button" role="tab" class="pill" aria-selected="true" data-ws-sort="new">Newest</button>
+            <button type="button" role="tab" class="pill" aria-selected="false" data-ws-sort="top">Most played</button>
+          </div>
+        </div>
+        <div class="ws-grid" data-ws-grid><p class="ws-empty">Nothing on the wall yet. Be the first wish!</p></div>
+      </div>
+      <p class="ws-fine">Builds are made by AI and checked to stay family friendly. Every build runs in a sealed box: it can't reach the internet, your wallet or this site.</p>
+    </div>
+  </section>
 
   <!-- lore -->
   <section class="sec lore-sec" id="lore" aria-labelledby="h-lore">
