@@ -5,7 +5,7 @@ import { unlock, setPrefs, start, sfx, speak, tryAutoplay, getPrefs } from './so
 const LINES = [
   ['booting santa.claude', ''],
   ['loading memory: naughty_list.sol', 'ok'],
-  ['calibrating laser eye', 'ok'],
+  ['lighting the star', 'ok'],
   ['warming up the voice', 'ok'],
   ['locating that reindeer', 'ok'],
   ['opening eyes', 'ok'],

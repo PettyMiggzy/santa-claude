@@ -1,8 +1,8 @@
-// Santa Claude's presence: the AI itself, living in the hero. Two eyes of light
-// (his red laser eye and his white starburst eye) in a dark winter sky, with snow
-// and stardust around them. They wake up, blink, follow you, lean in while you
-// type, spin while he thinks, pulse with his voice and flare red when you're naughty.
-// One WebGL canvas (a full-screen shader for the eyes + points for the particles).
+// Santa Claude's presence: the AI itself, living in the hero. One star of light
+// (his starburst eye) in a dark winter sky, with stardust and snow around it.
+// It wakes up, blinks, follows you, leans in while you type, spins while he
+// thinks, stretches with his voice and flushes red when you're naughty.
+// One WebGL canvas (a full-screen shader for the star + points for the particles).
 import { voiceLevel } from './sound.js';
 
 const FRAG = `
@@ -25,46 +25,58 @@ void main(){
   float band = smoothstep(0.42, 0.95, au) * exp(-pow(p.y - 0.9, 2.0) * 0.35);
   col += warm * band * 0.11 * (0.45 + 0.55*uWake);
   col += vec3(0.25, 0.35, 0.6) * smoothstep(0.55, 1.0, fbm(p*0.7 - t*0.01)) * 0.035;
-  // breath of light behind the eyes
-  float d0 = length(p * vec2(0.55, 1.0));
+  // breath of light behind the star
+  float d0 = length(p * vec2(0.8, 1.0));
   col += warm * exp(-d0*d0*1.1) * (0.07 + 0.10*uEnergy + 0.05*uListen) * uWake;
 
   float open = clamp((1.0 - uBlink) * uWake, 0.0, 1.0);
-  float oy = max(open, 0.035);
-  vec2 look = uLook * vec2(0.10, 0.07);
+  float oy = max(open, 0.04);
 
-  // ── laser eye (viewer's left) ──
-  vec2 q = p - (vec2(-0.62, 0.0) + look);
-  vec2 qs = vec2(q.x, q.y / oy);
-  float r = length(qs);
-  float li = (0.75 + 0.7*uEnergy + 1.4*uFlare + 0.45*max(-uMood, 0.0)) * (0.25 + 0.75*open);
-  float core = 1.0 - smoothstep(0.07 - uPx, 0.07 + uPx, r);
-  float ring = (1.0 - smoothstep(0.165 - uPx, 0.165 + uPx, r)) * smoothstep(0.11, 0.15, r) * 0.22;
-  float glow = exp(-r*10.0)*0.95 + exp(-r*3.0)*0.22;
-  float streak = exp(-abs(q.y)*70.0) * exp(-abs(q.x)*(2.4 - 1.5*uFlare)) * (0.35 + 0.9*uFlare);
-  vec3 red = vec3(1.0, 0.11, 0.09);
-  col += red * (glow + ring) * li + red * streak * li * 0.7 + vec3(1.0, 0.86, 0.82) * core * li;
-
-  // ── starburst eye (viewer's right) ──
-  vec2 s = p - (vec2(0.62, 0.0) + look);
+  // ── the star: Santa Claude's one eye ──
+  // it leans toward whatever it's watching, tilts with it, and its rays
+  // stretch and jitter while he speaks
+  vec2 s = p - uLook * vec2(0.34, 0.24);
+  float tilt = -uLook.x * 0.22;
+  s = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * s;
   s.y /= oy;
+  s /= 1.0 + 0.06*uEnergy;
   float sr = length(s);
   float a = atan(s.y, s.x);
-  float N = 12.0;
-  float rot = t*0.12 + uThink * t * 1.8;
+  const float N = 12.0;
+  float rot = t*0.05 + uThink * t * 1.6;
   float k = (a + rot) * N / 6.2831853;
-  float id = floor(k + 0.5);
-  float fk = k - id;
-  float len = 0.15 + 0.08*hash(vec2(mod(id, N), 3.0))
-            + 0.035*sin(t*1.4 + id*2.1) * (0.4 + uThink)
-            + 0.14*uEnergy * hash(vec2(mod(id, N), floor(t*9.0)))
-            + 0.03*uListen;
-  float dperp = sr * sin(abs(fk) * 6.2831853 / N);
-  float hw = 0.026 * clamp(1.0 - sr/len, 0.0, 1.0) + 0.0015;
-  float ray = (1.0 - smoothstep(hw - uPx, hw + uPx, dperp)) * step(sr, len);
-  vec3 starC = mix(vec3(1.0, 0.32, 0.22), vec3(1.0, 0.94, 0.84), nice);
-  float si = (0.85 + 0.8*uEnergy + 0.25*uThink) * (0.25 + 0.75*open);
-  col += starC * (ray*1.15 + exp(-sr*8.0)*0.55 + exp(-sr*2.6)*0.16) * si + vec3(1.0) * exp(-sr*16.0) * 0.9 * si;
+  float id0 = floor(k + 0.5);
+  float ray = 1e3;
+  for (int j = -1; j <= 1; j++) {
+    float id = id0 + float(j);
+    float idm = mod(id, N);
+    float ang = id * 6.2831853 / N - rot + (hash(vec2(idm, 7.0)) - 0.5) * 0.12;
+    vec2 d = vec2(cos(ang), sin(ang));
+    float x = dot(s, d);
+    float y = dot(s, vec2(-d.y, d.x));
+    float len = 0.56 + 0.30*hash(vec2(idm, 3.0))
+              + 0.05*sin(t*1.3 + idm*2.1) * (0.5 + uThink)
+              + 0.34*uEnergy * hash(vec2(idm, floor(t*10.0)))
+              + 0.06*uListen;
+    float r0 = 0.10;
+    float h = clamp((x - r0) / (len - r0), 0.0, 1.0);
+    float w = mix(0.075, 0.042, h);
+    ray = min(ray, length(vec2(x - (r0 + h*(len - r0)), y)) - w);
+  }
+  float aa = uPx * 1.5;
+  float body = 1.0 - smoothstep(-aa, aa, ray);
+  float hub = 1.0 - smoothstep(0.17 - aa, 0.17 + aa, sr);
+  float shape = max(body, hub);
+  vec3 coral = vec3(0.85, 0.47, 0.34);
+  vec3 hot = vec3(1.0, 0.13, 0.08);
+  vec3 starC = mix(hot, coral, nice);
+  starC = mix(starC, vec3(1.0, 0.1, 0.06), uFlare * 0.8);
+  float si = (0.25 + 0.75*open);
+  float lift = 1.0 + 0.55*uEnergy + 0.2*uThink + 0.8*uFlare;
+  col = mix(col, starC * (0.9 + 0.25*uEnergy), shape * si);
+  col += starC * exp(-max(ray, 0.0) * 9.0) * 0.18 * lift * si;
+  col += starC * exp(-sr * 1.6) * 0.10 * lift * uWake;
+  col += vec3(1.0, 0.95, 0.88) * exp(-sr*sr*90.0) * (0.55 + 0.6*uEnergy) * si;
 
   // finish: soft tone map, vignette, film grain
   col = 1.0 - exp(-col * 1.25);
@@ -80,7 +92,7 @@ const VERT_PTS = `
 precision highp float;
 attribute vec4 aSeed;
 uniform vec2 uRes; uniform float uTime; uniform vec2 uC; uniform float uS; uniform float uDpr;
-uniform vec2 uPtr; uniform float uEnergy; uniform float uThink; uniform float uListen; uniform float uMood; uniform float uWake;
+uniform vec2 uPtr; uniform float uSnow; uniform float uEnergy; uniform float uThink; uniform float uListen; uniform float uMood; uniform float uWake;
 varying float vA; varying vec3 vCol;
 void main(){
   float t = uTime;
@@ -106,7 +118,9 @@ void main(){
     vec2 dc = pos - uC;
     pos += dc / (length(dc) + 1.0) * uEnergy * 18.0 * uDpr * z;
     size = (0.8 + 2.6*z*z) * uDpr;
-    alpha = 0.12 + 0.55*z;
+    // only some flakes fall at a time: a light dusting, then now and then a real snowfall
+    float share = (aSeed.w - 0.3) / 0.7;
+    alpha = (0.12 + 0.55*z) * smoothstep(share, share + 0.08, uSnow);
     vCol = vec3(0.92, 0.94, 1.0);
   }
   vA = alpha;
@@ -186,6 +200,10 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
   let awake = !document.getElementById('splash'); // asleep behind the splash until it lifts
   let wakeAt = awake ? -10 : null;
   let nextBlink = 2.5;
+  // snow comes and goes: mostly a few flakes, then a snowfall for ~25s every minute or two
+  let snow = 0.12;
+  let snowUntil = 0;
+  let nextSnow = 14 + Math.random() * 20;
   let blinkT = -1;
 
   let W = 0;
@@ -206,7 +224,7 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
     const a = anchor.getBoundingClientRect();
     const x = (a.left + a.width / 2 - c.left) * dpr;
     const y = (c.bottom - (a.top + a.height / 2)) * dpr; // GL y is up
-    const sc = Math.min(a.width * 0.25, a.height * 0.5, 230) * dpr;
+    const sc = Math.min(a.width * 0.32, a.height * 0.5, 210) * dpr;
     return [x, y, sc];
   }
   size();
@@ -323,6 +341,11 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
       }
     }
     const blinkNow = S.blink;
+    if (t > nextSnow) {
+      snowUntil = t + 22 + Math.random() * 10;
+      nextSnow = snowUntil + 50 + Math.random() * 50;
+    }
+    snow = lerp(snow, t < snowUntil ? 1 : 0.12, 1 - Math.exp(-dt * 0.35));
 
     gl.viewport(0, 0, W, H);
     gl.disable(gl.BLEND);
@@ -358,6 +381,7 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
     gl.uniform1f(v.uS, S.sc);
     gl.uniform1f(v.uDpr, dpr);
     gl.uniform2f(v.uPtr, ptr[0], ptr[1]);
+    gl.uniform1f(v.uSnow, reduced ? 0.15 : snow);
     gl.uniform1f(v.uEnergy, S.energy);
     gl.uniform1f(v.uThink, S.think);
     gl.uniform1f(v.uListen, S.listen);

@@ -1,4 +1,4 @@
-// Sessions (sign in with a Solana wallet), holder tiers and daily cookies 🍪.
+// Sessions (sign in with a Solana wallet), holder tiers and the daily $SANTA allowance ✸.
 import { SITE } from '../src/config.js';
 import { store } from './store.js';
 import { isAddress, verifySignature, tokenBalance, tokenSupply } from './solana.js';

@@ -1,4 +1,4 @@
-// Santa Clips: a short AI video of Santa in any scene, paid with cookies 🍪.
+// Santa Clips: a short AI video of Santa in any scene, paid from the daily $SANTA allowance ✸.
 //   POST /api/clip { prompt }      -> { id, left }       (signed-in wallets with enough cookies)
 //   GET  /api/clip?id=             -> { status, progress }
 //   GET  /api/clip?id=&file=1      -> the mp4
@@ -41,7 +41,7 @@ export async function handleClip(request, env = {}) {
     if (prompt.length < 3) return json(400, { error: 'Tell Santa what to do in the clip.' });
 
     const paid = await spend(env, request, SITE.perks.cost.clip);
-    if (!paid.ok) return json(402, { error: `A clip costs ${SITE.perks.cost.clip} 🍪. Hold more $SANTA for a bigger daily drop.`, code: paid.reason });
+    if (!paid.ok) return json(402, { error: `A clip uses ${SITE.perks.cost.clip} ✸. Hold more ${SITE.ticker} for a bigger daily allowance.`, code: paid.reason });
 
     let res;
     try {
@@ -58,13 +58,13 @@ export async function handleClip(request, env = {}) {
       });
     } catch {
       await paid.refund();
-      return json(502, { error: "Santa's camera crew couldn't be reached. Cookies refunded." });
+      return json(502, { error: "Santa's camera crew couldn't be reached. Your allowance is back." });
     }
     const out = await res.json().catch(() => ({}));
     if (!res.ok || !out.queue_id) {
       await paid.refund();
       console.error('video queue error', res.status, JSON.stringify(out).slice(0, 200));
-      return json(res.status === 422 ? 422 : 502, { error: res.status === 422 ? "Santa can't film that one. Cookies refunded." : 'Clip studio is busy. Cookies refunded.' });
+      return json(res.status === 422 ? 422 : 502, { error: res.status === 422 ? "Santa can't film that one. Your allowance is back." : 'Clip studio is busy. Your allowance is back.' });
     }
     const id = out.queue_id;
     await kv.set(`clip:${id}`, { owner, prompt, day: today(), created: Date.now(), dl: out.download_url || null }, 86400);
@@ -93,7 +93,7 @@ export async function handleClip(request, env = {}) {
   if (!r.ok) {
     if ([404, 422, 500].includes(r.status)) {
       await refund(env, kv, job, id);
-      return json(200, { status: 'failed', error: 'That clip failed. Your cookies are back.' });
+      return json(200, { status: 'failed', error: 'That clip failed. Your allowance is back.' });
     }
     return json(200, { status: 'processing', progress: 0 });
   }

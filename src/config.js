@@ -24,7 +24,7 @@ export const SITE = {
     telegram: '', // e.g. 'https://t.me/santaclaudeai'
   },
 
-  // 🍪 Cookies: Santa's AI credits. Daily allowance, resets 00:00 UTC.
+  // ✸ Allowance: Santa's time, unlocked by holding $SANTA. Daily allowance, resets 00:00 UTC.
   perks: {
     freeMessagesPerDay: 10, // no wallet
     walletCookiesPerDay: 25, // signed in, not holding (yet)

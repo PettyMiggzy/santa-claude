@@ -1,4 +1,4 @@
-// Holders: wallet sign-in, cookies 🍪, tiers, burn counter, and Santa Clips.
+// Holders: wallet sign-in, daily $SANTA allowance ✸, tiers, burn counter, and Santa Clips.
 import { SITE } from './config.js';
 import { sfx, unlock } from './sound.js';
 
@@ -93,8 +93,8 @@ export function initHolders() {
   if (tiersEl) {
     const rows = [
       { emoji: '🌨️', name: 'Visitor', need: 'no wallet', daily: `${P.freeMessagesPerDay} messages` },
-      { emoji: '🔑', name: 'Wallet', need: 'signed in', daily: `${P.walletCookiesPerDay} 🍪` },
-      ...P.tiers.map((t) => ({ emoji: t.emoji, name: t.name, need: `${fmt(t.min)} ${SITE.ticker}`, daily: `${fmt(t.cookies)} 🍪` })),
+      { emoji: '🔑', name: 'Wallet', need: 'signed in', daily: `${P.walletCookiesPerDay} ✸` },
+      ...P.tiers.map((t) => ({ emoji: t.emoji, name: t.name, need: `${fmt(t.min)} ${SITE.ticker}`, daily: `${fmt(t.cookies)} ✸` })),
     ];
     tiersEl.innerHTML = '';
     for (const r of rows) {
@@ -133,7 +133,7 @@ export function initHolders() {
     const st = $('[data-perk-status]');
     if (st) {
       st.textContent = m.signedIn
-        ? `${short(m.address)} · ${m.tier ? `${m.tier} · ` : ''}${fmt(m.holding || 0)} ${SITE.ticker} · ${fmt(m.left)}/${fmt(m.allowance)} 🍪 left today`
+        ? `${short(m.address)} · ${m.tier ? `${m.tier} · ` : ''}${fmt(m.holding || 0)} ${SITE.ticker} · ${fmt(m.left)}/${fmt(m.allowance)} ✸ left today`
         : `Not signed in · ${m.left}/${m.allowance} free messages left today`;
     }
     $$('[data-tiers] li').forEach((li) => li.classList.toggle('on', li.dataset.tier === (m.tier || (m.signedIn ? 'Wallet' : 'Visitor'))));
@@ -142,7 +142,7 @@ export function initHolders() {
     const burnEl = $('[data-burned]');
     if (burnEl) burnEl.textContent = m.burn ? `${fmt(m.burn.burned)} ${SITE.ticker}` : 'at launch';
     const q = $('[data-quota]');
-    if (q) q.textContent = m.signedIn ? `${fmt(m.left)} 🍪 left today` : `${m.left} free messages left today`;
+    if (q) q.textContent = m.signedIn ? `${fmt(m.left)} ✸ left today` : `${m.left} free messages left today`;
   });
 
   initClips();

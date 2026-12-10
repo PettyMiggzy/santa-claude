@@ -12,7 +12,7 @@ import { SITE, link } from '../src/config.js';
 import { signText } from './sign.js';
 import { spend } from './perks.js';
 
-export const DEFAULT_MODEL = 'deepseek-v4-1-flash-1017';
+export const DEFAULT_MODEL = 'mistral-small-3-2-24b-instruct'; // cheapest model that stays in character
 
 // Abuse limits. In-memory, so they are per server instance: good enough to stop
 // a casual spammer. Also set a spend limit on the Venice key itself.
@@ -135,13 +135,13 @@ export async function handleChat(request, env = {}) {
   const niceNum = Number(body?.nice);
   const nice = Number.isFinite(niceNum) ? Math.max(0, Math.min(100, Math.round(niceNum))) : 50;
 
-  // daily limit: free messages per IP, or 1 cookie per message for signed-in wallets
+  // daily limit: free messages per IP, or 1 ✸ per message for signed-in wallets
   const paid = await spend(env, request, SITE.perks.cost.message);
   if (!paid.ok) {
     const error =
       paid.reason === 'free'
-        ? "That's all the free messages for today! Sign in with your wallet for more, and hold $SANTA for a daily cookie drop."
-        : "You're out of cookies for today 🍪 They refill at midnight UTC. Holding more $SANTA means a bigger daily drop.";
+        ? "That's all the free messages for today! Sign in with your wallet for more, and hold $SANTA for a bigger daily allowance."
+        : "That's your $SANTA allowance for today ✸ It refills at midnight UTC. A bigger bag means a bigger allowance.";
     return json(402, { error: error.replace('$SANTA', SITE.ticker), code: paid.reason });
   }
 

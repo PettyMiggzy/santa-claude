@@ -3,6 +3,10 @@ import { SITE, link } from './config.js';
 import { initChat } from './chat.js';
 import { initPresence } from './presence.js';
 import { initSplash } from './splash.js';
+import { initCuts } from './cuts.js';
+import { initFlyby } from './flyby.js';
+import { initTree } from './tree.js';
+import { initWhisper } from './whisper.js';
 import { initLive } from './live.js';
 import { initHolders } from './holders.js';
 import { getPrefs, setPrefs, onPrefs, unlock, start } from './sound.js';
@@ -69,7 +73,34 @@ if (ca) {
   caEl.classList.add('empty');
 }
 
-// ── Santa's presence (the eyes) + splash ────────────────
+try {
+  initFlyby($('[data-flyby]'), { reduced });
+} catch (e) {
+  console.error('flyby failed', e);
+}
+try {
+  const tree = $('[data-tree]');
+  initTree(tree, { reduced });
+  const cap = $('[data-wish-cap]');
+  const WISHES = ['Wish sent. He read it. He is pretending he didn\'t.', 'Logged on the Nice list ✸', 'Santa says: noted. The reindeer says: no.', 'Your wish is in the sleigh queue ✸', 'One more and the star gets brighter.'];
+  let wi = 0;
+  tree?.addEventListener('wish', () => cap && (cap.textContent = WISHES[wi++ % WISHES.length]));
+  tree?.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), tree.dispatchEvent(new MouseEvent('click', { clientX: tree.getBoundingClientRect().left + tree.clientWidth / 2, clientY: tree.getBoundingClientRect().top + tree.clientHeight / 2 }))));
+} catch (e) {
+  console.error('tree failed', e);
+}
+try {
+  initWhisper({ hero: $('#talk'), input: $('#ask-input'), reduced });
+} catch (e) {
+  console.error('whisper failed', e);
+}
+try {
+  initCuts();
+} catch (e) {
+  console.error('cuts failed', e);
+}
+
+// ── Santa's presence (the star) + splash ────────────────
 try {
   initPresence($('[data-presence]'), { anchor: $('[data-stage]'), input: $('#ask-input'), reduced });
 } catch (e) {
@@ -151,7 +182,7 @@ initChat($('#talk'));
 
 // the status line says what the AI is doing right now
 const statusEl = $('[data-status]');
-const IDLE = ['santa.claude · online', 'scanning the naughty list', 'reindeer threat level: elevated', 'laser eye: calibrated', 'listening for good deeds'];
+const IDLE = ['santa.claude · online', 'scanning the naughty list', 'reindeer threat level: elevated', 'snow forecast: likely', 'listening for good deeds'];
 let idleI = 0;
 let mode = 'idle';
 const setStatus = (m, text) => {

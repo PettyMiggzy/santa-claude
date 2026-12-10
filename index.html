@@ -54,7 +54,7 @@
       <a href="#pfp">PFPs</a>
     </nav>
     <button class="btn btn-sm signin-h" type="button" data-signin data-signin-header>Sign in</button>
-    <button class="me-chip" type="button" data-me-chip data-signout hidden title="Sign out"><b data-me-cookies>0</b> 🍪 <span data-me-addr></span></button>
+    <button class="me-chip" type="button" data-me-chip data-signout hidden title="Sign out"><b data-me-cookies>0</b> ✸ <span data-me-addr></span></button>
     <button class="snd" type="button" data-sound aria-pressed="true" aria-label="Music and sounds">
       <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
       <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
@@ -67,6 +67,7 @@
   <!-- hero: the AI lives here. The eyes are drawn on the canvas; the chat sits under them. -->
   <section class="hero" id="talk" aria-labelledby="h-hero">
     <canvas class="presence" data-presence aria-hidden="true"></canvas>
+    <div class="flyby" data-flyby aria-hidden="true"><img src="/img/v2/sleigh-neon.webp" alt="" width="1400" height="450" decoding="async"></div>
     <div class="hero-in">
       <p class="status" aria-hidden="true"><i class="pulse"></i><span data-status>santa.claude · online</span></p>
       <div class="stage" data-stage aria-hidden="true"></div>
@@ -112,7 +113,7 @@
     </div>
   </section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee-in"><span><b data-ticker>$SANTA</b> ✸ naughty or nice ✸ onchain ✸ laser eye ✸ no reindeer allowed ✸ </span><span><b data-ticker>$SANTA</b> ✸ naughty or nice ✸ onchain ✸ laser eye ✸ no reindeer allowed ✸ </span></div></div>
+  <div class="marquee" aria-hidden="true"><div class="marquee-in"><span><b data-ticker>$SANTA</b> ✸ naughty or nice ✸ onchain ✸ let it snow ✸ no reindeer allowed ✸ </span><span><b data-ticker>$SANTA</b> ✸ naughty or nice ✸ onchain ✸ let it snow ✸ no reindeer allowed ✸ </span></div></div>
 
   <!-- lore -->
   <section class="sec lore-sec" id="lore" aria-labelledby="h-lore">
@@ -152,7 +153,7 @@
       <div class="sec-head">
         <p class="eyebrow" data-rv>Santa Clips</p>
         <h2 class="h2" id="h-clips" data-rv>Put Santa <span class="hl">in a clip.</span></h2>
-        <p class="lede" data-rv>Type a scene. Santa stars in a short video you can download and post. Each clip costs <b data-cost-clip>100</b> 🍪, and holders get a cookie drop every day.</p>
+        <p class="lede" data-rv>Type a scene. Santa stars in a short video you can download and post. Each clip uses <b data-cost-clip>100</b> ✸ of your daily <span data-ticker>$SANTA</span> allowance. The more you hold, the more you film.</p>
       </div>
       <div class="clip-maker card" data-rv>
         <form data-clip-form>
@@ -164,7 +165,7 @@
               <button type="button" class="pill">Santa racing the reindeer on a frozen lake</button>
               <button type="button" class="pill">Santa dancing on a rooftop in the snow</button>
             </div>
-            <button class="btn btn-main" type="submit" data-clip-go><span data-when-out>Sign in to film</span><span data-when-in hidden>Film it · <span data-cost-clip>100</span> 🍪</span></button>
+            <button class="btn btn-main" type="submit" data-clip-go><span data-when-out>Sign in to film</span><span data-when-in hidden>Film it · <span data-cost-clip>100</span> ✸</span></button>
           </div>
           <p class="clip-status" data-clip-status role="status"></p>
           <div class="boot-bar clip-bar" hidden><span data-clip-bar></span></div>
@@ -176,19 +177,24 @@
 
   <!-- holders -->
   <section class="sec perks-sec" id="perks" aria-labelledby="h-perks">
-    <div class="band" aria-hidden="true"><img src="/img/v2/gifts-red-panic-700.webp" srcset="/img/v2/gifts-red-panic-700.webp 700w, /img/v2/gifts-red-panic.webp 1376w" sizes="100vw" alt="" loading="lazy" width="1376" height="768"></div>
     <div class="wrap">
-      <div class="sec-head">
-        <p class="eyebrow" data-rv>For holders</p>
-        <h2 class="h2" id="h-perks" data-rv>Hold <span data-ticker>$SANTA</span>.<br><span class="hl">Get cookies every day.</span></h2>
+      <div class="perks-top">
+        <div class="sec-head">
+          <p class="eyebrow" data-rv>For holders</p>
+          <h2 class="h2" id="h-perks" data-rv>Hold <span data-ticker>$SANTA</span>.<br><span class="hl">Santa works for you.</span></h2>
+        </div>
+        <figure class="tree" data-rv>
+          <canvas data-tree role="button" tabindex="0" aria-label="The holders' tree. Tap to make a wish."></canvas>
+          <figcaption data-wish-cap>Tap the tree to make a wish</figcaption>
+        </figure>
       </div>
       <div class="two">
         <article class="card door" data-rv>
           <p class="eyebrow">The loop</p>
-          <p class="txt">🍪 <b>Cookies</b> are Santa's credits: you spend them to talk to him and to make Santa Clips. <span data-ticker>$SANTA</span> is how you get cookies without buying them: holders get a cookie drop every day, bigger the more you hold. Part of what the AI earns buys back and burns <span data-ticker>$SANTA</span> (planned).</p>
+          <p class="txt">Your <span data-ticker>$SANTA</span> bag is your key. Hold it and you get a daily allowance of Santa's time ✸ for chatting and filming Santa Clips, bigger the more you hold. Your coins never leave your wallet. Paying for extra clips in <span data-ticker>$SANTA</span> comes at launch, and part of what the AI earns buys back and burns <span data-ticker>$SANTA</span> (planned).</p>
           <dl class="facts">
-            <div><dt>Message</dt><dd><span data-cost-message>1</span> 🍪</dd></div>
-            <div><dt>Santa Clip</dt><dd><span data-cost-clip>100</span> 🍪</dd></div>
+            <div><dt>Message</dt><dd><span data-cost-message>1</span> ✸</dd></div>
+            <div><dt>Santa Clip</dt><dd><span data-cost-clip>100</span> ✸</dd></div>
             <div><dt>Burned so far</dt><dd data-burned>at launch</dd></div>
           </dl>
           <p class="perk-status" data-perk-status>Checking your list…</p>
@@ -198,9 +204,9 @@
           </div>
         </article>
         <article class="card door" data-rv>
-          <p class="eyebrow">Daily cookie drop</p>
+          <p class="eyebrow">Daily allowance by bag size</p>
           <ul class="tiers" data-tiers></ul>
-          <p class="small">Drops reset at midnight UTC. Signing in is free and moves no funds. Cookies are credits for this site only: not a token, not an investment, and never exchanged for cash.</p>
+          <p class="small">Allowances reset at midnight UTC. Signing in is free and moves no funds. ✸ is site usage unlocked by holding, not a separate token, and it can't be cashed out.</p>
         </article>
       </div>
     </div>
@@ -277,6 +283,32 @@
         <a class="pfp" data-rv href="/pfp/santa-selfie-red.jpg" download><img src="/img/v2/selfie-red-700.webp" alt="Santa Claude PFP taking a selfie" loading="lazy" width="700" height="700"><span>Selfie ↓</span></a>
         <a class="pfp" data-rv href="/pfp/santa-cheer-purple.jpg" download><img src="/img/v2/cheer-purple-700.webp" alt="Santa Claude PFP cheering on purple" loading="lazy" width="700" height="700"><span>Hype ↓</span></a>
         <a class="pfp" data-rv href="/pfp/santa-grin-sky.jpg" download><img src="/img/v2/grin-sky-700.webp" alt="Santa Claude PFP grinning with a gold tooth" loading="lazy" width="700" height="563"><span>Gold tooth ↓</span></a>
+      </div>
+      <div class="cuts-head">
+        <h3 class="h3" data-rv>Cut-outs. <span class="dim">Pick a background, tap to download.</span></h3>
+        <div class="bgs" role="radiogroup" aria-label="PFP background">
+          <button type="button" class="bg on" data-bg="#c8102e" style="--c:#c8102e" aria-label="Red" role="radio" aria-checked="true"></button>
+          <button type="button" class="bg" data-bg="#f2b705" style="--c:#f2b705" aria-label="Gold" role="radio" aria-checked="false"></button>
+          <button type="button" class="bg" data-bg="#0f1830" style="--c:#0f1830" aria-label="Midnight" role="radio" aria-checked="false"></button>
+          <button type="button" class="bg" data-bg="#1f8a5b" style="--c:#1f8a5b" aria-label="Pine" role="radio" aria-checked="false"></button>
+          <button type="button" class="bg" data-bg="#6d3df5" style="--c:#6d3df5" aria-label="Purple" role="radio" aria-checked="false"></button>
+          <button type="button" class="bg" data-bg="#7fd3ff" style="--c:#7fd3ff" aria-label="Ice" role="radio" aria-checked="false"></button>
+          <button type="button" class="bg bg-none" data-bg="none" aria-label="No background (transparent PNG)" role="radio" aria-checked="false"></button>
+        </div>
+      </div>
+      <div class="cuts" data-cuts>
+        <button class="cut" type="button" data-cut="coin" aria-label="Download Coin flex PFP"><img src="/img/v2/cut/coin-400.webp" alt="Santa Claude PFP: coin flex" loading="lazy" width="400" height="400"><span>Coin flex</span></button>
+        <button class="cut" type="button" data-cut="chain" aria-label="Download Gold chain PFP"><img src="/img/v2/cut/chain-400.webp" alt="Santa Claude PFP: gold chain" loading="lazy" width="400" height="400"><span>Gold chain</span></button>
+        <button class="cut" type="button" data-cut="shades" aria-label="Download Shades PFP"><img src="/img/v2/cut/shades-400.webp" alt="Santa Claude PFP: shades" loading="lazy" width="400" height="400"><span>Shades</span></button>
+        <button class="cut" type="button" data-cut="laptop" aria-label="Download At the keys PFP"><img src="/img/v2/cut/laptop-400.webp" alt="Santa Claude PFP: at the keys" loading="lazy" width="400" height="400"><span>At the keys</span></button>
+        <button class="cut" type="button" data-cut="list" aria-label="Download The list PFP"><img src="/img/v2/cut/list-400.webp" alt="Santa Claude PFP: the list" loading="lazy" width="400" height="400"><span>The list</span></button>
+        <button class="cut" type="button" data-cut="goggles" aria-label="Download Sleigh pilot PFP"><img src="/img/v2/cut/goggles-400.webp" alt="Santa Claude PFP: sleigh pilot" loading="lazy" width="400" height="400"><span>Sleigh pilot</span></button>
+        <button class="cut" type="button" data-cut="gift" aria-label="Download Gift PFP"><img src="/img/v2/cut/gift-400.webp" alt="Santa Claude PFP: gift" loading="lazy" width="400" height="400"><span>Gift</span></button>
+        <button class="cut" type="button" data-cut="cocoa" aria-label="Download Cocoa PFP"><img src="/img/v2/cut/cocoa-400.webp" alt="Santa Claude PFP: cocoa" loading="lazy" width="400" height="400"><span>Cocoa</span></button>
+        <button class="cut" type="button" data-cut="snowball" aria-label="Download Snowball PFP"><img src="/img/v2/cut/snowball-400.webp" alt="Santa Claude PFP: snowball" loading="lazy" width="400" height="400"><span>Snowball</span></button>
+        <button class="cut" type="button" data-cut="peace" aria-label="Download Peace PFP"><img src="/img/v2/cut/peace-400.webp" alt="Santa Claude PFP: peace" loading="lazy" width="400" height="400"><span>Peace</span></button>
+        <button class="cut" type="button" data-cut="thumbs" aria-label="Download Thumbs up PFP"><img src="/img/v2/cut/thumbs-400.webp" alt="Santa Claude PFP: thumbs up" loading="lazy" width="400" height="400"><span>Thumbs up</span></button>
+        <button class="cut" type="button" data-cut="reindeer" aria-label="Download Him again PFP"><img src="/img/v2/cut/reindeer-400.webp" alt="Santa Claude PFP: him again" loading="lazy" width="400" height="400"><span>Him again</span></button>
       </div>
     </div>
   </section>
