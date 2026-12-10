@@ -9,7 +9,7 @@ const FRAG = `
 precision highp float;
 uniform vec2 uRes; uniform float uTime; uniform vec2 uC; uniform float uS; uniform float uPx;
 uniform vec2 uLook; uniform float uEnergy; uniform float uThink; uniform float uListen;
-uniform float uMood; uniform float uBlink; uniform float uWake; uniform float uFlare;
+uniform float uMood; uniform float uBlink; uniform float uSpin; uniform float uWake; uniform float uFlare;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
   return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), f.x), mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), f.x), f.y); }
@@ -29,8 +29,8 @@ void main(){
   float d0 = length(p * vec2(0.8, 1.0));
   col += warm * exp(-d0*d0*1.1) * (0.07 + 0.10*uEnergy + 0.05*uListen) * uWake;
 
-  float open = clamp((1.0 - uBlink) * uWake, 0.0, 1.0);
-  float oy = max(open, 0.04);
+  float open = clamp(uWake, 0.0, 1.0);
+  float grow = mix(0.14, 1.0, open);   // waking: the star unfolds from a small spark (no blinking)
 
   // ── the star: Santa Claude's one eye ──
   // it leans toward whatever it's watching, tilts with it, and its rays
@@ -38,12 +38,13 @@ void main(){
   vec2 s = p - uLook * vec2(0.34, 0.24);
   float tilt = -uLook.x * 0.22;
   s = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * s;
-  s.y /= oy;
+  s /= grow;
+  s *= 1.0 + 0.03*sin(t*1.6) * (1.0 - uThink);   // idle: a slow breath
   s /= 1.0 + 0.06*uEnergy;
   float sr = length(s);
   float a = atan(s.y, s.x);
   const float N = 12.0;
-  float rot = t*0.05 + uThink * t * 1.6;
+  float rot = uSpin;   // turned in JS: a slow drift, faster and smooth while thinking
   float k = (a + rot) * N / 6.2831853;
   float id0 = floor(k + 0.5);
   float ray = 1e3;
@@ -55,8 +56,9 @@ void main(){
     float x = dot(s, d);
     float y = dot(s, vec2(-d.y, d.x));
     float len = 0.56 + 0.30*hash(vec2(idm, 3.0))
-              + 0.05*sin(t*1.3 + idm*2.1) * (0.5 + uThink)
-              + 0.34*uEnergy * hash(vec2(idm, floor(t*10.0)))
+              + 0.04*sin(t*1.3 + idm*2.1)
+              + uThink * 0.18 * (0.5 + 0.5*sin(idm * 6.2831853 / N * 2.0 - t*5.0))   // thinking: a ripple runs round the rays
+              + uEnergy * 0.24 * (0.5 + 0.5*sin(t*10.0 + idm*1.9))
               + 0.06*uListen;
     float r0 = 0.10;
     float h = clamp((x - r0) / (len - r0), 0.0, 1.0);
@@ -204,7 +206,7 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
   let snow = 0.12;
   let snowUntil = 0;
   let nextSnow = 14 + Math.random() * 20;
-  let blinkT = -1;
+  let blinkT = -1, spin = 0;
 
   let W = 0;
   let H = 0;
@@ -329,7 +331,7 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
       S.wake = 0.08 + 0.03 * Math.sin(t * 0.9); // asleep: a sliver of light
     }
     if (S.wake >= 1 && !reduced) {
-      if (blinkT < 0 && t > nextBlink) blinkT = 0;
+      if (false && blinkT < 0 && t > nextBlink) blinkT = 0;   // no blinking: the star breathes and ripples instead
       if (blinkT >= 0) {
         blinkT += dt;
         const ph = blinkT / 0.16;
@@ -361,7 +363,9 @@ export function initPresence(canvas, { anchor, input, reduced = false } = {}) {
     gl.uniform1f(u.uThink, S.think);
     gl.uniform1f(u.uListen, S.listen);
     gl.uniform1f(u.uMood, S.mood);
-    gl.uniform1f(u.uBlink, blinkNow);
+    if (u.uBlink) gl.uniform1f(u.uBlink, blinkNow);
+    spin += dt * (0.06 + 0.9 * S.think + 0.3 * S.energy);
+    gl.uniform1f(u.uSpin, spin);
     gl.uniform1f(u.uWake, S.wake);
     gl.uniform1f(u.uFlare, S.flare);
     gl.bindBuffer(gl.ARRAY_BUFFER, quad);
