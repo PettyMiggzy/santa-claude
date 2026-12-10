@@ -13,30 +13,28 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#d42029">
+<meta name="theme-color" content="#06070b">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="preload" href="/img/v2/logo-700.webp" as="image" type="image/webp">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <script>document.documentElement.classList.add('js')</script>
 <script type="module" src="/src/main.js"></script>
 </head>
 <body>
 
-<!-- splash: only shown when JS runs; the Enter tap unlocks sound on phones -->
+<!-- splash: only shown when JS runs; the tap unlocks sound on phones. Santa's eyes sleep behind it. -->
 <div class="splash" id="splash" role="dialog" aria-modal="true" aria-labelledby="splash-title" aria-describedby="splash-status">
-  <div class="splash-rays" aria-hidden="true"></div>
   <div class="splash-in">
-    <img class="splash-logo" src="/img/v2/logo-700.webp" alt="" width="700" height="488">
-    <p class="splash-title sr" id="splash-title">Santa Claude AI</p>
+    <p class="splash-mark" id="splash-title">Santa <em>Claude</em></p>
+    <p class="splash-sub">north pole · model online</p>
     <div class="boot" data-boot aria-hidden="true"></div>
     <div class="boot-bar" aria-hidden="true"><span data-boot-bar></span></div>
-    <p class="sr" id="splash-status" data-boot-status role="status">Santa is waking up.</p>
-    <button class="btn btn-main btn-xl" type="button" data-enter><span aria-hidden="true">🔊</span> Wake Santa up</button>
-    <p class="splash-hint">tap anywhere · sound on</p>
-    <button class="link splash-silent" type="button" data-enter-silent>enter without sound</button>
+    <p class="sr" data-boot-status role="status" id="splash-status">Santa is waking up.</p>
+    <button class="btn btn-main btn-xl" type="button" data-enter>Wake him up</button>
+    <p class="splash-hint">sound on · tap anywhere</p>
+    <button class="link splash-silent" type="button" data-enter-silent>enter quietly</button>
   </div>
 </div>
 
@@ -61,84 +59,60 @@
       <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
       <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
     </button>
-    <a class="btn btn-sm btn-yellow" href="#token" data-buy><span>Buy <span data-ticker>$SANTA</span></span></a>
+    <a class="btn btn-sm btn-main" href="#token" data-buy><span>Buy <span data-ticker>$SANTA</span></span></a>
   </div>
 </header>
 
 <main id="main" tabindex="-1">
-  <!-- hero -->
-  <section class="hero" aria-labelledby="h-hero">
-    <div class="wrap hero-in">
-      <div class="hero-text">
-        <h1 class="sr" id="h-hero">Santa Claude AI</h1>
-        <img class="hero-logo" data-rv src="/img/v2/logo.webp" srcset="/img/v2/logo-700.webp 700w, /img/v2/logo.webp 727w" sizes="(max-width: 900px) 80vw, 520px" alt="Claude Santa logo: the cyborg Santa lounging on the word CLAUDE" width="727" height="507">
-        <p class="hero-tag" data-rv>The AI Santa of <span data-chain>Solana</span>. <b>He's making a list. Onchain.</b></p>
-        <p class="lede" data-rv>Laser eye. Metal face. One very angry reindeer. Santa Claude talks back, remembers your name and keeps score on the Naughty-or-Nice list. The face, voice and mind of <span data-ticker>$SANTA</span>.</p>
-        <div class="ctas" data-rv>
-          <a class="btn btn-yellow btn-lg" href="#talk">Talk to Santa</a>
-          <a class="btn btn-lg" href="#token" data-buy>Get <span data-ticker>$SANTA</span></a>
-        </div>
-        <button class="ca-pill" type="button" data-rv data-ca-pill><span class="ca-k" data-ticker>$SANTA</span><span class="ca-v" data-ca-mini>CA drops at launch</span></button>
+  <!-- hero: the AI lives here. The eyes are drawn on the canvas; the chat sits under them. -->
+  <section class="hero" id="talk" aria-labelledby="h-hero">
+    <canvas class="presence" data-presence aria-hidden="true"></canvas>
+    <div class="hero-in">
+      <p class="status" aria-hidden="true"><i class="pulse"></i><span data-status>santa.claude · online</span></p>
+      <div class="stage" data-stage aria-hidden="true"></div>
+      <div class="hero-copy">
+        <h1 class="hero-title" id="h-hero">Santa <em>Claude</em></h1>
+        <p class="hero-tag">The AI Santa of <span data-chain>Solana</span>. He's making a list. <b>Onchain.</b></p>
       </div>
-      <figure class="hero-pic" data-rv>
-        <img src="/img/v2/hero-happy-reindeer.webp" srcset="/img/v2/hero-happy-reindeer-700.webp 700w, /img/v2/hero-happy-reindeer.webp 928w" sizes="(max-width: 900px) 80vw, 460px" alt="Santa Claude with a sword, a giant reindeer rearing up in the flames behind him" width="928" height="1152">
-        <span class="sticker sticker-a">ho ho<br>HODL</span>
-      </figure>
-    </div>
-  </section>
 
-  <div class="marquee" aria-hidden="true"><div class="marquee-in"><span><b data-ticker>$SANTA</b> ✸ NAUGHTY OR NICE ✸ ONCHAIN ✸ LASER EYE ✸ NO REINDEER ALLOWED ✸ </span><span><b data-ticker>$SANTA</b> ✸ NAUGHTY OR NICE ✸ ONCHAIN ✸ LASER EYE ✸ NO REINDEER ALLOWED ✸ </span></div></div>
-
-  <!-- talk -->
-  <section class="sec talk-sec" id="talk" aria-labelledby="h-talk">
-    <div class="wrap talk-in">
-      <figure class="talk-pic" data-rv>
-        <div class="talk-face" data-face><img src="/img/v2/selfie-red.webp" srcset="/img/v2/selfie-red-700.webp 700w, /img/v2/selfie-red.webp 1024w" sizes="(max-width: 900px) 70vw, 420px" alt="Santa Claude grinning and waving while texting on his phone" width="1024" height="1024"></div>
-        <figcaption class="bubble">He's online. <b>Be nice.</b><br>He's counting.</figcaption>
-      </figure>
-      <div class="talk-text">
-        <p class="eyebrow" data-rv>Santa.exe · online</p>
-        <h2 class="h2" id="h-talk" data-rv>Talk to Santa.</h2>
-        <div class="chat card" data-rv>
-          <div class="chat-head">
-            <div class="meter" role="group" aria-label="Your Nice score">
-              <div class="meter-top">
-                <span>Nice-o-meter</span>
-                <span><b data-nice-num>50</b>/100 · <span data-nice-label>On the fence</span></span>
-              </div>
-              <div class="meter-bar" aria-hidden="true"><span data-nice-bar></span></div>
-            </div>
-            <div class="chat-tools">
-              <button class="who" type="button" data-name-btn aria-label="Change the name Santa calls you">Santa calls you: <b data-name>friend</b> ✎</button>
-              <button class="who voice-btn" type="button" data-voice aria-pressed="true">Voice: <b data-voice-label>on</b></button>
-            </div>
-          </div>
-          <div class="speaking" data-speaking aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span> Santa is speaking… <button type="button" class="link" data-hush>hush</button></div>
-
-          <div class="log" data-log role="log" aria-live="polite" aria-label="Conversation with Santa">
-            <div class="msg santa"><p>Ho ho ho! Santa Claude here, freshly rebooted and ready. Tell me your name, your wish, or a good deed you did this week. I'm keeping score.</p></div>
-          </div>
-
-          <div class="quick" data-quick>
-            <button type="button" class="pill">Am I naughty or nice?</button>
-            <button type="button" class="pill">Here's my wishlist 🎁</button>
-            <button type="button" class="pill">What's your beef with the reindeer?</button>
-            <button type="button" class="pill">What is <span data-ticker>$SANTA</span>?</button>
-            <button type="button" class="pill">Tell me a story</button>
-          </div>
-
-          <form class="ask" data-form autocomplete="off">
-            <label class="sr" for="ask-input">Message Santa</label>
-            <input id="ask-input" name="q" maxlength="600" placeholder="Ask Santa anything…" required>
-            <button class="btn btn-main" type="submit" data-send>Send</button>
-          </form>
-          <p class="chat-foot"><span><span data-quota></span> · <button type="button" class="link" data-signin data-when-out>sign in for more</button></span></p>
-          <p class="chat-foot"><span>Santa remembers you on this device only.</span><button type="button" class="link" data-forget>Make Santa forget me</button></p>
+      <div class="convo">
+        <div class="speaking" data-speaking aria-hidden="true"><span class="bars"><i></i><i></i><i></i><i></i><i></i></span> speaking <button type="button" class="link" data-hush>hush</button></div>
+        <div class="log" data-log role="log" aria-live="polite" aria-label="Conversation with Santa">
+          <div class="msg santa"><p>Ho ho ho. I'm awake. Tell me your name, your wish, or a good deed you did this week. I'm keeping score.</p></div>
         </div>
-        <p class="fine" data-rv>Free to talk · Santa is an AI, not a person · Not financial advice</p>
+        <div class="quick" data-quick>
+          <button type="button" class="pill">Am I naughty or nice?</button>
+          <button type="button" class="pill">What's your beef with the reindeer?</button>
+          <button type="button" class="pill">What is <span data-ticker>$SANTA</span>?</button>
+          <button type="button" class="pill">Tell me a story</button>
+        </div>
+        <form class="ask" data-form autocomplete="off">
+          <label class="sr" for="ask-input">Message Santa</label>
+          <input id="ask-input" name="q" maxlength="600" placeholder="Talk to Santa Claude…" required enterkeyhint="send">
+          <button class="send" type="submit" data-send aria-label="Send">Send</button>
+        </form>
+        <div class="hud">
+          <div class="meter" role="group" aria-label="Your Nice score">
+            <span class="meter-k">nice</span>
+            <span class="meter-bar" aria-hidden="true"><span data-nice-bar></span></span>
+            <span class="meter-v"><b data-nice-num>50</b> · <span data-nice-label>On the fence</span></span>
+          </div>
+          <div class="chat-tools">
+            <button class="who" type="button" data-name-btn aria-label="Change the name Santa calls you">calls you <b data-name>friend</b></button>
+            <button class="who voice-btn" type="button" data-voice aria-pressed="true">voice <b data-voice-label>on</b></button>
+          </div>
+        </div>
+        <p class="chat-foot"><span><span data-quota></span> · <button type="button" class="link" data-signin data-when-out>sign in for more</button></span><button type="button" class="link" data-forget>forget me</button></p>
+      </div>
+
+      <div class="hero-foot">
+        <button class="ca-pill" type="button" data-ca-pill><span class="ca-k" data-ticker>$SANTA</span><span class="ca-v" data-ca-mini>CA drops at launch</span></button>
+        <a class="scroll-cue" href="#lore">the lore ↓</a>
       </div>
     </div>
   </section>
+
+  <div class="marquee" aria-hidden="true"><div class="marquee-in"><span><b data-ticker>$SANTA</b> ✸ naughty or nice ✸ onchain ✸ laser eye ✸ no reindeer allowed ✸ </span><span><b data-ticker>$SANTA</b> ✸ naughty or nice ✸ onchain ✸ laser eye ✸ no reindeer allowed ✸ </span></div></div>
 
   <!-- lore -->
   <section class="sec lore-sec" id="lore" aria-labelledby="h-lore">

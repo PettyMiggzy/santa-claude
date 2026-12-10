@@ -3,12 +3,12 @@
 import { unlock, setPrefs, start, sfx, speak, tryAutoplay, getPrefs } from './sound.js';
 
 const LINES = [
-  ['booting santa.exe', ''],
-  ['loading naughty_list.sol', 'ok'],
-  ['waking 9 reindeer', 'ok'],
-  ['tuning ho_ho_ho.wav', 'ok'],
-  ['sharpening the laser eye', 'ok'],
+  ['booting santa.claude', ''],
+  ['loading memory: naughty_list.sol', 'ok'],
+  ['calibrating laser eye', 'ok'],
+  ['warming up the voice', 'ok'],
   ['locating that reindeer', 'ok'],
+  ['opening eyes', 'ok'],
 ];
 
 export function initSplash({ reduced = false, fx } = {}) {

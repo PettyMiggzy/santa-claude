@@ -1,7 +1,7 @@
 import './style.css';
 import { SITE, link } from './config.js';
 import { initChat } from './chat.js';
-import { initFx } from './fx.js';
+import { initPresence } from './presence.js';
 import { initSplash } from './splash.js';
 import { initLive } from './live.js';
 import { initHolders } from './holders.js';
@@ -69,15 +69,15 @@ if (ca) {
   caEl.classList.add('empty');
 }
 
-// ── atmosphere + splash ─────────────────────────────────
-let fx = null;
+// ── Santa's presence (the eyes) + splash ────────────────
 try {
-  fx = initFx({ reduced });
+  initPresence($('[data-presence]'), { anchor: $('[data-stage]'), input: $('#ask-input'), reduced });
 } catch (e) {
-  console.error('fx failed', e);
+  console.error('presence failed', e);
+  $('[data-presence]')?.classList.add('no-gl');
 }
 try {
-  initSplash({ reduced, fx });
+  initSplash({ reduced });
 } catch (e) {
   // never leave visitors stuck behind a broken splash
   console.error('splash failed', e);
@@ -149,9 +149,32 @@ try {
 // ── chat ────────────────────────────────────────────────
 initChat($('#talk'));
 
-// Santa's portrait bobs while he talks
-const face = $('[data-face]');
-window.addEventListener('santa:talk', (e) => face?.classList.toggle('talking', !!e.detail));
+// the status line says what the AI is doing right now
+const statusEl = $('[data-status]');
+const IDLE = ['santa.claude · online', 'scanning the naughty list', 'reindeer threat level: elevated', 'laser eye: calibrated', 'listening for good deeds'];
+let idleI = 0;
+let mode = 'idle';
+const setStatus = (m, text) => {
+  mode = m;
+  if (statusEl) statusEl.textContent = text;
+};
+setInterval(() => {
+  if (mode === 'idle') setStatus('idle', IDLE[(idleI = (idleI + 1) % IDLE.length)]);
+}, 4200);
+const askInput = $('#ask-input');
+let keyTimer = 0;
+askInput?.addEventListener('input', () => {
+  if (mode === 'think' || mode === 'talk') return;
+  setStatus('listen', 'listening…');
+  clearTimeout(keyTimer);
+  keyTimer = setTimeout(() => mode === 'listen' && setStatus('idle', IDLE[0]), 1600);
+});
+window.addEventListener('santa:think', (e) => (e.detail ? setStatus('think', 'thinking…') : mode === 'think' && setStatus('talk', 'speaking')));
+window.addEventListener('santa:talk', (e) => {
+  if (e.detail) mode !== 'think' && setStatus('talk', 'speaking');
+  else setStatus('idle', IDLE[0]);
+});
+window.addEventListener('santa:act', (e) => e.detail === 'naughty' && setStatus('naughty', 'naughty mode engaged'));
 
 // hero contract pill: copy the address once it exists, else jump to the token section
 const caPill = $('[data-ca-pill]');
@@ -185,3 +208,9 @@ if (vid) {
     }, { threshold: 0.35 }).observe(vid);
   }
 }
+
+// header glass once you scroll past the top
+const topBar = $('.top');
+const onScroll = () => topBar?.classList.toggle('scrolled', scrollY > 24);
+addEventListener('scroll', onScroll, { passive: true });
+onScroll();

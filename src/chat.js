@@ -3,7 +3,7 @@ import { speak, stopSpeaking, sfx, getPrefs, setPrefs, onPrefs, unlock, voiceLev
 
 const STORE = 'santa-claude:v1';
 const MAX_SAVED = 40;
-const GREETING = "Ho ho ho! Santa Claude here, freshly rebooted and ready. Tell me your name, your wish, or a good deed you did this week. I'm keeping score.";
+const GREETING = "Ho ho ho. I'm awake. Tell me your name, your wish, or a good deed you did this week. I'm keeping score.";
 
 const TAG_RE = /\[\[\s*nice\s*:\s*([+-]?\d+)\s*\]\]/i;
 const SIG_RE = /\[\[sig:([A-Za-z0-9_-]{32})\]\]$/;
@@ -46,6 +46,7 @@ function clean(text) {
 
 const act = (kind) => window.dispatchEvent(new CustomEvent('santa:act', { detail: kind }));
 const talk = (on) => window.dispatchEvent(new CustomEvent('santa:talk', { detail: on }));
+const think = (on) => window.dispatchEvent(new CustomEvent('santa:think', { detail: on }));
 
 export function initChat(root) {
   const log = root.querySelector('[data-log]');
@@ -103,6 +104,8 @@ export function initChat(root) {
     niceLbl.textContent = niceLabel(n);
     niceBar.style.width = `${Math.max(3, n)}%`;
     nameEl.textContent = state.name || 'friend';
+    root.classList.toggle('chatting', state.messages.length > 0);
+    window.dispatchEvent(new CustomEvent('santa:nice', { detail: n }));
   }
 
   function addReplay(div, msg) {
@@ -171,6 +174,7 @@ export function initChat(root) {
     const p = el.querySelector('p');
     p.innerHTML = '<span class="typing" aria-label="Santa is typing"><span></span><span></span><span></span></span>';
     talk(true);
+    think(true);
 
     let raw = '';
     try {
@@ -202,6 +206,8 @@ export function initChat(root) {
         if (done) break;
         raw += dec.decode(value, { stream: true });
         const shown = clean(raw);
+        think(false);
+        window.dispatchEvent(new Event('santa:token'));
         if (shown) {
           p.textContent = shown;
           log.scrollTop = log.scrollHeight;
@@ -217,6 +223,8 @@ export function initChat(root) {
 
       const m = signed.match(TAG_RE);
       const delta = m ? Math.max(-3, Math.min(3, parseInt(m[1], 10))) : 0;
+      think(false);
+      if (delta) window.dispatchEvent(new CustomEvent('santa:mood', { detail: delta }));
       if (delta) {
         state.nice = Math.max(0, Math.min(100, state.nice + delta * 3));
         const pill = document.createElement('span');
@@ -247,6 +255,7 @@ export function initChat(root) {
         talk(false);
       }
     } catch (err) {
+      think(false);
       talk(false);
       el.classList.add('err');
       p.textContent = err.message || 'Santa could not reach the workshop.';
