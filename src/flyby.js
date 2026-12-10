@@ -10,15 +10,16 @@ export function initFlyby(el, { reduced = false } = {}) {
     if (r.bottom < 0 || r.top > innerHeight) return; // off screen: skip this one
     busy = true;
     const w = el.offsetWidth || 500;
-    const h = w * (450 / 1400);
-    const y0 = r.height * (0.1 + Math.random() * 0.12);
+    const h = w * (606 / 1400);
+    const head = document.querySelector('.top')?.offsetHeight || 64;
+    const y0 = head + 6 + r.height * Math.random() * 0.06;
     const dur = 9000 + Math.random() * 3000;
     const t0 = performance.now();
     let lastSpark = 0;
     function step(now) {
       const k = Math.min(1, (now - t0) / dur);
       const x = r.width + 40 - k * (r.width + w + 80);
-      const y = y0 - Math.sin(k * Math.PI) * h * 0.55 + Math.sin(now / 260) * 5;
+      const y = y0 + Math.sin(k * Math.PI) * h * 0.18 + Math.sin(now / 260) * 4;
       const tilt = Math.cos(k * Math.PI) * -3 + Math.sin(now / 400) * 1.2;
       const fade = Math.min(1, k * 10, (1 - k) * 10);
       el.style.opacity = String(0.9 * fade);
@@ -27,8 +28,8 @@ export function initFlyby(el, { reduced = false } = {}) {
         lastSpark = now;
         const s = document.createElement('i');
         s.className = 'spark';
-        s.style.left = `${62 + Math.random() * 30}%`;
-        s.style.top = `${40 + Math.random() * 30}%`;
+        s.style.left = `${80 + Math.random() * 18}%`;
+        s.style.top = `${45 + Math.random() * 35}%`;
         s.style.setProperty('--dx', `${30 + Math.random() * 60}px`);
         s.style.setProperty('--dy', `${10 + Math.random() * 40}px`);
         el.appendChild(s);
