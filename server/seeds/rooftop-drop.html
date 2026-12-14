@@ -515,11 +515,15 @@
       document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       buildHud(); hud.style.visibility = 'hidden';
       // a preview of the scene sits behind the title screen
-      S = {}; K.state = S;
-      try { if (G.init) G.init(S); } catch (e) { report(e); S = null; }
-      timers = []; tweens = []; parts = []; music(null);
+      // (on the next tick, so data the toy declares below its K.game call already exists)
       titleScreen();
-      if (G.autostart) start();
+      setTimeout(function () {
+        if (phase !== 'title') return;
+        S = {}; K.state = S;
+        try { if (G.init) G.init(S); } catch (e) { report(e); S = null; }
+        timers = []; tweens = []; parts = []; music(null);
+      }, 0);
+      if (G.autostart) setTimeout(start, 0);
       requestAnimationFrame(frame);
     },
   });

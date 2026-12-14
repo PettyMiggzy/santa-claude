@@ -28,7 +28,7 @@
     '.k-go{margin-top:22px;border:0;cursor:pointer;font:900 22px ui-rounded,"Nunito",system-ui,sans-serif;color:#3a1600;background:linear-gradient(#ffe08a,#ffb53d);padding:16px 40px;border-radius:999px;box-shadow:0 6px 0 #b8621b,0 14px 30px rgba(0,0,0,.4);animation:kpulse 1.6s ease-in-out infinite;min-height:56px}' +
     '.k-go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8621b}' +
     '.k-new{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#ff4d6d;font-weight:900;font-size:14px;animation:kpulse 1s infinite}' +
-    '.k-banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-weight:900;font-size:clamp(30px,8vw,54px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.5);animation:kban 1.6s ease forwards;pointer-events:none}' +
+    '.k-banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-weight:900;font-size:clamp(30px,8vw,54px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.5);-webkit-text-stroke:2px rgba(40,10,30,.55);paint-order:stroke fill;animation:kban 1.6s ease forwards;pointer-events:none}' +
     '.k-banner small{display:block;font-size:.42em;font-weight:700;opacity:.9;margin-top:4px}' +
     '@keyframes kfade{from{opacity:0}to{opacity:1}}@keyframes kbob{50%{transform:translateY(-10px) rotate(-4deg)}}' +
     '@keyframes kpulse{50%{transform:scale(1.06)}}@keyframes kban{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}';
@@ -216,14 +216,14 @@
   // ── juice ────────────────────────────────────────────
   function burst(x, y, o) {
     o = o || {};
-    var n = o.n || 16;
+    var n = M.min(o.n || 16, M.max(0, 600 - parts.length)); // a cap keeps big bursts from stalling phones
     for (var i = 0; i < n; i++) {
       var a = o.angle != null ? o.angle + rand(-(o.spread || 0.6), o.spread || 0.6) : rand(0, M.PI * 2);
       var sp = rand(0.35, 1) * (o.speed || 260);
       parts.push({ x: x, y: y, vx: M.cos(a) * sp, vy: M.sin(a) * sp, life: 0, max: rand(0.5, 1) * (o.life || 0.8), size: rand(0.6, 1.2) * (o.size || 7), color: Array.isArray(o.color) ? pick(o.color) : o.color || pick(['#ffd27a', '#ff6b6b', '#7dffb2', '#8fd3ff', '#ffffff']), g: o.gravity == null ? 500 : o.gravity, emoji: o.emoji ? (Array.isArray(o.emoji) ? pick(o.emoji) : o.emoji) : null, rot: rand(0, 6), vr: rand(-8, 8), shape: o.shape || 'circle' });
     }
   }
-  function confetti(n) { for (var i = 0; i < (n || 80); i++) parts.push({ x: rand(0, W), y: rand(-80, -10), vx: rand(-60, 60), vy: rand(80, 260), life: 0, max: rand(2, 3.5), size: rand(5, 10), color: pick(['#ff4d6d', '#ffd27a', '#7dffb2', '#8fd3ff', '#c99bff', '#fff']), g: 60, rot: rand(0, 6), vr: rand(-10, 10), shape: 'rect' }); }
+  function confetti(n) { n = M.min(n || 80, M.max(0, 600 - parts.length)); for (var i = 0; i < n; i++) parts.push({ x: rand(0, W), y: rand(-80, -10), vx: rand(-60, 60), vy: rand(80, 260), life: 0, max: rand(2, 3.5), size: rand(5, 10), color: pick(['#ff4d6d', '#ffd27a', '#7dffb2', '#8fd3ff', '#c99bff', '#fff']), g: 60, rot: rand(0, 6), vr: rand(-10, 10), shape: 'rect' }); }
   function float(text, x, y, color, size) { floats.push({ text: String(text), x: x, y: y, life: 0, color: color || '#fff', size: size || 30 }); }
   function shake(a) { shakeA = M.max(shakeA, a == null ? 10 : a); }
   function flash(c, a) { flashC = c || '#fff'; flashA = a == null ? 0.5 : a; }
@@ -368,7 +368,7 @@
     K.state = S;
     buildHud(); hud.style.visibility = 'visible';
     if (G.music !== 'none') music(G.music || 'jolly');
-    if (G.init) G.init(S);
+    try { if (G.init) G.init(S); } catch (e) { report(e); }
     updHud();
   }
   function end(win, msg) {

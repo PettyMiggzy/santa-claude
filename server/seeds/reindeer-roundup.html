@@ -515,11 +515,15 @@
       document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       buildHud(); hud.style.visibility = 'hidden';
       // a preview of the scene sits behind the title screen
-      S = {}; K.state = S;
-      try { if (G.init) G.init(S); } catch (e) { report(e); S = null; }
-      timers = []; tweens = []; parts = []; music(null);
+      // (on the next tick, so data the toy declares below its K.game call already exists)
       titleScreen();
-      if (G.autostart) start();
+      setTimeout(function () {
+        if (phase !== 'title') return;
+        S = {}; K.state = S;
+        try { if (G.init) G.init(S); } catch (e) { report(e); S = null; }
+        timers = []; tweens = []; parts = []; music(null);
+      }, 0);
+      if (G.autostart) setTimeout(start, 0);
       requestAnimationFrame(frame);
     },
   });
@@ -988,6 +992,12 @@ function placeBarn(s, gap, fixedY) {
     if (ok || i === 79) { B.x = x; B.y = y; break; }
   }
   B.placed = true;
+  // a crowded field: clear the barn's plot rather than overlap it
+  const inPlot = (x, y, pad) => Math.abs(x - B.x) < BARN_W / 2 + pad && y > B.y - BARN_H - pad && y < B.y + BARN_H / 2 + 100;
+  s.trees = s.trees.filter((t) => !inPlot(t.x, t.y, 30));
+  s.drifts = s.drifts.filter((d) => !inPlot(d.x, d.y, d.rx * 0.6));
+  s.fences = s.fences.filter((f) => !inPlot(f.x0, f.y0, 20) && !inPlot(f.x1, f.y1, 20) && !inPlot((f.x0 + f.x1) / 2, (f.y0 + f.y1) / 2, 20));
+  s.gates = s.gates.filter((g) => !inPlot(g.x, g.y, g.len + 10));
   // nothing may hide in the barn's yard
   s.strays = s.strays.filter((st) => !(Math.abs(st.x - B.x) < BARN_W / 2 + 20 && st.y > B.y - BARN_H && st.y < B.y + BARN_H));
 }

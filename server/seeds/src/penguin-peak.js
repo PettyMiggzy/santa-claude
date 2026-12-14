@@ -28,7 +28,7 @@ K.game({
   loseIcon: '🧊',
   music: 'bright',
   snow: 36,
-  how: 'Bounce up the peak before the freezing fog catches you! Hold the left or right side (or ←/→, A/D) to steer; the sides wrap around. Grab 10 fish 🐟 for Rocket Flippers, cocoa ☕ pushes the fog back.',
+  how: 'Bounce up the peak before the freezing fog catches you! Hold the left or right side, drag, or use ←/→ to steer; the sides wrap around. Grab 10 fish 🐟 for Rocket Flippers, cocoa ☕ pushes the fog back.',
 
   init(s) {
     s.title = K.phase === 'title';
@@ -50,12 +50,22 @@ K.game({
     if (!s.title) { s.p.vy = -PP.JUMP; K.sfx('jump'); }
   },
 
+  tap(s) { s.dragMode = false; },
+  drag(s, x) { if (Math.abs(x - K.ptr.sx) > 24) s.dragMode = true; },
+
   update(s, dt) {
     const p = s.p;
     if (p.dead) return;
     // steering: arrows / A D or a finger held on a screen half. Gusts lean on the penguin.
-    const dir = K.dirX();
-    p.vx = K.lerp(p.vx, dir * PP.VX + s.wind, 1 - Math.pow(0.0006, dt));
+    let dir = K.dirX(), tvx = dir * PP.VX;
+    if (K.ptr.down && s.dragMode && !K.key('left') && !K.key('right')) {
+      // dragging: the penguin chases the finger (the short way round the wrap)
+      let dx = K.ptr.x - p.x;
+      if (dx > K.W / 2) dx -= K.W; else if (dx < -K.W / 2) dx += K.W;
+      tvx = K.clamp(dx * 7, -PP.VX, PP.VX);
+      dir = Math.abs(dx) > 8 ? Math.sign(dx) : 0;
+    }
+    p.vx = K.lerp(p.vx, tvx + s.wind, 1 - Math.pow(0.0006, dt));
     if (dir) p.face = dir;
     p.tilt = K.lerp(p.tilt, K.clamp(p.vx / 1400, -0.35, 0.35), dt * 10);
     if (p.boost > 0) {
