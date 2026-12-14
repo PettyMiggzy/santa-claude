@@ -284,6 +284,7 @@ const STARTERS = [
 ];
 // Santa's picks: the flagship toys, hand-made on the Elf Kit (source in server/seeds/src/, pages built by scripts/build-seeds.mjs).
 const PICKS = [
+  { id: 'bcwhb48vi4', file: 'present-packer.html', title: 'Present Packer', icon: '🎁', wish: 'a block puzzle where i pack wrapped presents of different shapes into santa\'s sleigh crate' },
   { id: 'mkqa56v362', file: 'sled-slalom.html', title: 'Sled Slalom', icon: '🛷', wish: 'a sledding game where you steer between flags down a snowy hill' },
   { id: 'upfwjpsdpy', file: 'bauble-burst.html', title: 'Bauble Burst', icon: '🔮', wish: 'a bubble shooter game where you pop christmas baubles hanging from a garland' },
   { id: '5vtmbk7my7', file: 'rooftop-drop.html', title: 'Rooftop Drop', icon: '🎁', wish: 'fly the sleigh over a sleeping town and drop presents down the chimneys' },
