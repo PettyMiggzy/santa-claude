@@ -284,6 +284,7 @@ const STARTERS = [
 ];
 // Santa's picks: the flagship toys, hand-made on the Elf Kit (source in server/seeds/src/, pages built by scripts/build-seeds.mjs).
 const PICKS = [
+  { id: 'wmgfnmmdut', file: 'twice-as-cosy.html', title: 'Twice as Cosy', icon: '🔍', wish: 'spot the differences between two cosy winter pictures' },
   { id: 'n6bzax9jbr', file: 'star-on-top.html', title: 'Star on Top', icon: '⭐', wish: 'merge two matching ornaments into bigger ones until i make the star for the top of the tree' },
   { id: 'ic43us6qwj', file: 'snowman-choir.html', title: 'Snowman Choir', icon: '☃️', wish: 'a choir of singing snowmen i play by dragging, with carols to sing along to' },
   { id: 'bcwhb48vi4', file: 'present-packer.html', title: 'Present Packer', icon: '🎁', wish: 'a block puzzle where i pack wrapped presents of different shapes into santa\'s sleigh crate' },
