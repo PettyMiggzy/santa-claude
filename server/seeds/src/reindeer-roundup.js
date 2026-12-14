@@ -70,7 +70,7 @@ K.game({
     // snow drifts bog you down
     let inD = false;
     for (const d of s.drifts) if (inDrift(d, L.x, L.y)) { inD = true; break; }
-    if (inD && !s.inDrift) { K.sfx('whoosh'); K.float('Deep snow!', L.x, L.y - 36, '#bfe0ff', 20); }
+    if (inD && !s.inDrift) { K.sfx('whoosh'); K.float('Deep snow!', L.x, L.y - 36, '#6f9fe0', 20); }
     s.inDrift = inD;
     const pace = K.ramp(150, 205, 240) + K.level * 4 + Math.min(s.herd.length, 24) * 1.6;
     const sp = pace * (inD ? 0.5 : 1);
@@ -104,7 +104,7 @@ K.game({
         if (s.herd.length) return deliver(s);
         if (s.nope <= 0) {
           s.nope = 1; L.a += Math.PI; K.sfx('click');
-          K.float('Fetch some reindeer first!', doorX, doorY - 70, '#fff', 22);
+          K.float('Fetch some reindeer first!', doorX, doorY - 70, '#ffe08a', 22);
         }
       } else if (L.x > B.x - BARN_W / 2 - r + 4 && L.x < B.x + BARN_W / 2 + r - 4 && L.y > B.y - BARN_H / 2 - 40 && L.y < B.y + BARN_H / 2 + r - 6) {
         // the barn wall just bumps you back out
@@ -428,7 +428,7 @@ function addTree(s) {
   K.tween(t, { size: K.rand(66, 82) }, 0.6, 'elastic');
 }
 function addDrift(s) {
-  const p = freeSpot(s, 50, 140);
+  const p = freeSpot(s, 50, 200);
   if (p) s.drifts.push({ x: p.x, y: p.y, rx: K.rand(60, 90), ry: K.rand(36, 52) });
 }
 function addFence(s) {

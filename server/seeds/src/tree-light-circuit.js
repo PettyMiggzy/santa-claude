@@ -104,7 +104,7 @@ function inTree(N, x, y) {
 }
 
 // a random spanning tree grown from the trunk, so every board has a solution
-function genBoard(N, frost) {
+function genBoard(N) {
   const cells = [];
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (inTree(N, x, y)) cells.push(y * N + x);
   const has = new Set(cells);
@@ -138,9 +138,6 @@ function genBoard(N, frost) {
     if (rotMask(t.base, t.r) === t.base && t.base !== 15 && Math.random() < 0.8) t.r = (t.r + 1) % 4;
     t.va = t.r * Math.PI / 2;
   }
-  // frost a few tiles that are not right next to the battery
-  const cands = K.shuffle(tiles.filter((t) => t.y * N + t.x !== root && rotMask(t.base, t.r) !== t.base));
-  for (let i = 0; i < Math.min(frost, cands.length); i++) cands[i].frozen = true;
   return { tiles, grid, root: grid[root] };
 }
 
@@ -154,15 +151,20 @@ function loadBoard(s, bi, quiet) {
   const b = BOARDS[bi];
   s.bi = bi;
   s.N = b.n;
-  const g = genBoard(b.n, b.frost);
+  const g = genBoard(b.n);
   s.tiles = g.tiles; s.grid = g.grid; s.root = g.root;
-  s.cs = Math.floor(Math.min(92, 470 / b.n));
+  // frost tiles that are still wrong and well away from anything already powered
+  relight(s, true);
+  const near = (t) => s.tiles.some((o) => o.lit && Math.abs(o.x - t.x) + Math.abs(o.y - t.y) <= 1);
+  const cands = K.shuffle(s.tiles.filter((t) => !near(t) && tapsNeeded(t) > 0));
+  for (let i = 0; i < Math.min(b.frost, cands.length); i++) cands[i].frozen = true;
+  s.cs = Math.floor(Math.min(96, 480 / b.n));
   s.bx = (K.W - s.cs * b.n) / 2;
-  s.by = 205 + (560 - s.cs * b.n) / 2;
+  s.by = 752 - s.cs * b.n;
   s.par = s.tiles.reduce((a, t) => a + tapsNeeded(t), 0);
   s.moves = 0;
   s.bulbs = s.tiles.filter((t) => t.bulb).length;
-  s.limit = Math.round(14 + s.par * 2.6 + b.frost * 2);
+  s.limit = Math.round(12 + s.par * 2.2 + b.frost * 2);
   s.charge = s.limit;
   s.elapsed = 0;
   s.tickT = 0;
@@ -306,12 +308,12 @@ function fizzle(s) {
 function drawTown(s, ctx) {
   for (let i = 0; i < 7; i++) {
     const x = K.left + ((i * 131) % (K.right - K.left + 60)) - 30, h = 90 + (i * 53) % 70;
-    K.rr(x, 760 - h, 90, h + 40, 6, '#18204d');
+    K.rr(x, 800 - h, 90, h + 40, 6, '#18204d');
     ctx.fillStyle = '#18204d';
-    ctx.beginPath(); ctx.moveTo(x - 8, 762 - h); ctx.lineTo(x + 45, 720 - h); ctx.lineTo(x + 98, 762 - h); ctx.fill();
-    K.rr(x + 30, 790 - h, 26, 26, 3, (i % 2) ? 'rgba(255,214,120,.55)' : 'rgba(255,214,120,.2)');
+    ctx.beginPath(); ctx.moveTo(x - 8, 802 - h); ctx.lineTo(x + 45, 760 - h); ctx.lineTo(x + 98, 802 - h); ctx.fill();
+    K.rr(x + 30, 830 - h, 26, 26, 3, (i % 2) ? 'rgba(255,214,120,.55)' : 'rgba(255,214,120,.2)');
   }
-  K.ground(800, '#e6f0ff');
+  K.ground(826, '#e6f0ff');
 }
 
 function drawTree(s, ctx) {
@@ -386,6 +388,9 @@ function drawBattery(s, ctx) {
   const low = frac < 0.25;
   const rp = cellPos(s, s.root.x, s.root.y);
   K.line(rp.x, rp.y + s.cs / 2 - 4, rp.x, y + 4, s.root.lit ? '#ffe08a' : '#7a6248', s.cs * 0.16);
+  K.emoji('🎁', cx - 110, y + 40, 52, -0.08);
+  K.emoji('🎁', cx + 112, y + 44, 44, 0.1);
+  K.emoji('🧸', cx + 160, y + 36, 40);
   K.rr(cx - 60, y, 120, 56, 12, '#2a2f3a', '#ffffff', 3);
   K.rr(cx - 10, y - 8, 20, 10, 3, '#cfd6de');
   const col = low ? (Math.sin(K.time * 12) > 0 ? '#ff4d6d' : '#a02040') : frac < 0.5 ? '#ffd23f' : '#7dff8a';
@@ -403,5 +408,5 @@ function drawHud(s) {
   K.text(`Turns ${s.moves}`, K.W / 2 + 5, 142, { size: 22, color: s.moves <= s.par ? '#7dffb2' : '#ffb0a0' });
   K.text(`par ${s.par}`, K.W / 2 + 128, 142, { size: 20, color: '#cfd6ff' });
   const tip = s.bi === 0 && s.moves < 3 ? 'Tap a tile to turn it' : s.tiles.some((t) => t.frozen) ? 'Frosted tiles thaw when a lit wire touches them' : '';
-  if (tip && s.mode === 'play') K.text(tip, K.W / 2, 905, { size: 20, color: '#eaf6ff', weight: 700, stroke: 'rgba(10,20,50,.6)', strokeWidth: 4 });
+  if (tip && s.mode === 'play') K.text(tip, K.W / 2, 900, { size: 21, color: '#24346a', weight: 800, shadow: false });
 }

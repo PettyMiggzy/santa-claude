@@ -31,7 +31,7 @@ K.game({
     s.toys = [];
     s.fx = [];
     s.sorted = 0;
-    s.nextLv = 8;
+    s.nextLv = 6;
     s.broken = false;
     s.twists = false;
     s.upgrade = 0;
@@ -83,7 +83,7 @@ K.game({
 
   update(s, dt) {
     s.rush = Math.max(0, s.rush - dt);
-    s.speed = (K.ramp(105, 175, 260) + (K.level - 1) * 4) * (s.rush ? 1.2 : 1);
+    s.speed = (K.ramp(115, 180, 240) + (K.level - 1) * 4) * (s.rush ? 1.2 : 1);
     s.phase += s.speed * dt;
     s.gear += dt * (s.rush ? 9 : 3);
 
@@ -92,7 +92,7 @@ K.game({
     if (s.upgrade) {
       if (!s.toys.length && !s.fx.some((f) => f.kind === 'reject')) doUpgrade(s);
     } else if (s.spawn <= 0) {
-      s.spawn = K.ramp(2.5, 1.1, 260) * (1 + (s.nb - 2) * 0.06) * (s.rush ? 0.55 : 1);
+      s.spawn = K.ramp(2.2, 1.0, 240) * (1 + (s.nb - 2) * 0.06) * (s.rush ? 0.55 : 1);
       const t = spawnToy(s, s.queue.shift(), s.feed, 0);
       K.tween(t, { sc: 1 }, 0.35, 'back');
       s.queue.push(newToy(s));
@@ -483,7 +483,7 @@ function drawMachine(s, ctx) {
     K.circle(x + 44 + i * 0, y - 10 + i * 22, 8, on ? col : 'rgba(0,0,0,.35)');
     if (on) K.glow(x + 44, y - 10 + i * 22, 22, col, 0.6);
   }
-  if (s.rush) K.text('RUSH ' + Math.ceil(s.rush), x + 82, y + 12, { size: 16, color: '#fff', stroke: '#a01010', strokeWidth: 4 });
+  if (s.rush) K.text('RUSH ' + Math.ceil(s.rush), x + 168, y + 70, { size: 16, color: '#fff', stroke: '#a01010', strokeWidth: 4 });
   else K.emoji('🎄', x + 84, y + 12, 34);
   // chute
   K.rr(x - 26, y + 66, 52, 18, 6, '#7a1f28');

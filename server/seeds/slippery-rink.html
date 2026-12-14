@@ -632,6 +632,7 @@ K.game({
     ctx.save();
     ctx.translate(0, s.boardY);
     // the frozen pond: a snowbank frame around the ice
+    K.rr(s.bx - 24, s.by - 8, lv.w * cs + 48, lv.h * cs + 40, 30, 'rgba(20,50,90,.28)');
     K.rr(s.bx - 18, s.by - 18, lv.w * cs + 36, lv.h * cs + 36, 26, '#f4fbff');
     K.rr(s.bx - 18, s.by - 18, lv.w * cs + 36, lv.h * cs + 36, 26, null, 'rgba(120,170,220,.6)', 3);
     for (let i = 0; i < lv.w + 1; i++) { K.circle(s.bx + i * cs, s.by - 16, 12, '#ffffff'); K.circle(s.bx + i * cs, s.by + lv.h * cs + 16, 12, '#ffffff'); }
@@ -980,7 +981,8 @@ function drawHills(ctx) {
   for (let x = K.left; x <= K.right + 40; x += 40) ctx.lineTo(x, 250 - Math.abs(Math.sin(x * 0.011)) * 90 - Math.sin(x * 0.03) * 12);
   ctx.lineTo(K.right, 400); ctx.lineTo(K.left, 400); ctx.fill();
   K.ground(330, '#cfe6f7');
-  for (let i = 0; i < 7; i++) K.emoji('🌲', K.left + 20 + ((i * 97) % (K.right - K.left)), 320 + (i % 3) * 6, 44);
+  const n = Math.ceil((K.right - K.left) / 80);
+  for (let i = 0; i < n; i++) K.emoji('🌲', K.left + (i + 0.3 + ((i * 37) % 5) / 10) * 80, 318 + (i % 3) * 7, 40 + (i % 2) * 8);
 }
 
 function drawTile(s, x, y) {
@@ -1103,7 +1105,7 @@ function drawHeader(s) {
   K.text(`Moves ${s.moves}`, K.W / 2 - 110, 133, { size: 22, color: goal });
   K.text(`⭐⭐⭐ in ${s.opt}`, K.W / 2 + 15, 133, { size: 20, color: '#ffffff' });
   if (s.flakes) K.text(`❄️ ${s.got.length}/${s.flakes}`, K.W / 2 + 140, 133, { size: 20, color: s.got.length === s.flakes ? '#bfe8ff' : '#ffffff' });
-  K.text(s.lv.tip, K.W / 2, 812, { size: 19, color: '#eaf6ff', weight: 700, stroke: 'rgba(10,30,50,.5)', strokeWidth: 4 });
+  K.text(s.lv.tip, K.W / 2, 812, { size: 20, color: '#1d3a5a', weight: 800, shadow: false });
 }
 
 function drawButtons(s) {
