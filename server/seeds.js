@@ -283,7 +283,10 @@ export const SEEDS = [
  }
 ];
 export const SEED_BY_ID = new Map(SEEDS.map((s) => [s.id, s]));
-export const seedRec = (s) => ({ id: s.id, wish: s.wish, title: s.title, status: 'done', vip: false, by: 'Santa', created: s.created, seed: true });
+export const seedRec = (s) => ({
+  id: s.id, wish: s.wish, title: s.title, status: 'done', vip: false, by: 'Santa', created: s.created, seed: true,
+  img: s.img || `/img/wall/${s.id}.webp`, icon: s.icon || null, kind: s.kind || (/-card\.html$/.test(s.file) ? 'card' : 'game'), pick: !!s.pick,
+});
 export async function seedHtml(s) {
   const { readFile } = await import('node:fs/promises');
   return readFile(new URL('./seeds/' + s.file, import.meta.url), 'utf8').catch(() => null);

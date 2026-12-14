@@ -132,7 +132,7 @@ export function initWorkshop() {
     setStatus('Santa is reading your wish…', 0.03);
     const lines = LINES();
     const started = Date.now();
-    const expect = vip.checked ? 45_000 : 120_000; // roughly how long each kind takes
+    const expect = vip.checked ? 200_000 : 140_000; // roughly how long each kind takes (design, build, test, polish)
     const tick = setInterval(() => {
       const p = Math.min(0.95, (Date.now() - started) / expect);
       setStatus(lines[Math.min(lines.length - 1, Math.floor(p * lines.length))], p);
@@ -186,16 +186,23 @@ export function initWorkshop() {
       grid.innerHTML = '<p class="ws-empty">Nothing on the wall yet. Be the first wish!</p>';
       return;
     }
-    grid.innerHTML = j.builds
-      .map(
-        (b) => `
+    grid.innerHTML = j.builds.map(tile).join('');
+  }
+  // a tile: the toy's screenshot or painted cover; without one, its own icon on a colour picked from its id
+  const HUES = [[350, 20], [205, 250], [145, 185], [265, 300], [25, 45], [185, 215]];
+  function tile(b) {
+    const [h1, h2] = HUES[[...b.id].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
+    const art =
+      `<span class="ws-tile-icon" style="--h1:${h1};--h2:${h2}">${esc(b.icon || (b.kind === 'card' ? '💌' : '🎮'))}</span>` +
+      (b.img ? `<img src="${esc(b.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '');
+    const badge = b.pick ? '<span class="ws-badge ws-badge-pick">★ Santa’s pick</span>' : b.vip ? '<span class="ws-badge ws-badge-vip">VIP</span>' : '';
+    return `
       <a class="ws-tile" href="/w/${b.id}">
-        <span class="ws-tile-art" aria-hidden="true"><span class="ws-tile-scr"><i>${esc(b.title)}</i></span></span>
+        <span class="ws-tile-art">${art}${badge}<span class="ws-kind">${b.kind === 'card' ? '💌 Card' : '🎮 Game'}</span><span class="ws-play" aria-hidden="true">▶</span></span>
+        <span class="ws-tile-n">${esc(b.title)}</span>
         <span class="ws-tile-t">“${esc(b.wish)}”</span>
-        <span class="ws-tile-m">▶ ${fmt(b.plays)} play${b.plays === 1 ? '' : 's'}${b.vip ? ' · VIP' : ''}</span>
-      </a>`,
-      )
-      .join('');
+        <span class="ws-tile-m">▶ ${fmt(b.plays)} play${b.plays === 1 ? '' : 's'}${b.by && b.by !== 'Santa' ? ` · by ${esc(b.by)}` : ''}</span>
+      </a>`;
   }
   $$('[data-ws-sort]', root).forEach((b) =>
     b.addEventListener('click', () => {

@@ -463,15 +463,22 @@ input.who { color: var(--tx); outline: 0; width: 140px; }
 .ws-tabs .pill[aria-selected='true'] { background: var(--tx); color: #0a0a0c; border-color: var(--tx); }
 .ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .ws-empty { grid-column: 1 / -1; margin: 0; padding: 28px; text-align: center; color: var(--mute); border: 1px dashed var(--line-2); border-radius: var(--radius); }
-.ws-tile { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--tx); border-radius: 16px; overflow: hidden; background: var(--glass); border: 1px solid var(--line); padding-bottom: 10px; transition: transform 0.2s ease, border-color 0.2s ease; }
-.ws-tile:hover { transform: translateY(-3px); border-color: rgba(255, 213, 154, 0.45); }
-.ws-tile-art { display: block; aspect-ratio: 1200 / 630; background: #0b1026; }
-.ws-tile-art { padding: 7px; background: linear-gradient(145deg, #8a5a2b, #5b3716 45%, #a8743b); box-shadow: 0 0 0 1px #e7b866 inset; }
-.ws-tile-scr { display: grid; place-items: center; height: 100%; border-radius: 8px; padding: 10px; text-align: center; background: radial-gradient(120% 90% at 50% 20%, #2a3a86, #0b1026); }
-.ws-tile-scr i { font: 800 clamp(0.95rem, 2.2vw, 1.15rem)/1.15 var(--sans); font-style: normal; color: #fff7ea; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.ws-tile-art { position: relative; }
-.ws-tile-t { padding: 6px 12px 0; font-weight: 500; font-size: 0.88rem; color: var(--tx-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ws-tile-m { padding: 0 12px; font-size: 0.82rem; color: var(--mute); }
+.ws-tile { display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: var(--tx); border-radius: 16px; overflow: hidden; background: var(--glass); border: 1px solid var(--line); padding-bottom: 12px; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.ws-tile:hover, .ws-tile:focus-visible { transform: translateY(-4px); border-color: rgba(255, 213, 154, 0.5); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 213, 154, 0.25); }
+.ws-tile-art { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #0b1026; }
+.ws-tile-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.ws-tile:hover .ws-tile-art img { transform: scale(1.05); }
+.ws-tile-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(2.6rem, 7vw, 3.6rem); background: radial-gradient(90% 90% at 30% 20%, hsl(var(--h1) 75% 58%), hsl(var(--h2) 70% 22%)); text-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); }
+.ws-kind, .ws-badge { position: absolute; top: 8px; padding: 3px 9px; border-radius: 999px; font: 700 0.72rem/1.4 var(--sans); letter-spacing: 0.02em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ws-kind { right: 8px; background: rgba(8, 10, 30, 0.6); color: #fff7ea; }
+.ws-badge { left: 8px; }
+.ws-badge-pick { background: linear-gradient(#ffe08a, #ffb53d); color: #3a1600; }
+.ws-badge-vip { background: rgba(232, 51, 63, 0.9); color: #fff; }
+.ws-play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center; padding-left: 4px; font-size: 1.3rem; color: #3a1600; background: linear-gradient(#ffe08a, #ffb53d); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); opacity: 0; transform: scale(0.7); transition: opacity 0.2s ease, transform 0.2s ease; }
+.ws-tile:hover .ws-play, .ws-tile:focus-visible .ws-play { opacity: 1; transform: scale(1); }
+.ws-tile-n { padding: 10px 12px 0; font: 800 1rem/1.25 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-tile-t { padding: 0 12px; font-size: 0.84rem; color: var(--tx-2, rgba(243, 238, 230, 0.7)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-tile-m { padding: 2px 12px 0; font-size: 0.78rem; color: var(--mute); }
 .ws-fine { margin: 18px 0 0; font-size: 0.8rem; color: var(--mute); }
 @media (max-width: 640px) {
   .ws-go { width: 100%; justify-content: space-between; }

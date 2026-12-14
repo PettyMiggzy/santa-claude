@@ -21,6 +21,15 @@ Same loop as clankuwu: **cookies** are the credit you spend (1 per chat message,
 - Tiers, costs and daily amounts are all in `src/config.js` → `perks`.
 - **Santa Clips**: visitors type a scene and get a ~6 second video of Santa (image-to-video from his reference image). Cookies are refunded automatically if a clip fails.
 
+## Santa's Workshop (wish → game)
+
+A visitor types a wish and Santa builds a small game or card with its own page at `/w/<id>`, a cover picture and a tile on the Workshop Wall.
+
+- **Elf Kit** (`server/kit/elfkit.js`) is the little game engine every toy runs on: canvas scaling to any screen, touch + keyboard input, title / pause / game-over screens with best score, HUD, synthesized sound effects and carols, particles, screen shake, hit-stop, tweens and backdrops. The model only writes gameplay against it (`server/kit/api.js` is the reference it reads), so every build gets the same polish and all its tokens go into the game itself.
+- **The builder** (`server/workshop.js`): the model writes a short design (core loop, twist, escalation, juice) then the code; the code must parse, keep the sandbox rules and survive a few simulated seconds of play in a fake browser (`server/kit/smoke.js`). If it fails, the model gets the errors and repairs it once. Then the kit and the toy are put together into one sealed page.
+- **Cover pictures**: painted by a Venice image model from the wish (safe mode on) while the toy is built, stored next to it and used on the Wall and as the share image. If painting fails the Wall shows the toy's icon.
+- **Starter toys** live in `server/seeds/`. The flagship ones are written on the kit in `server/seeds/src/*.js`; `node scripts/build-seeds.mjs` turns them into pages, `node scripts/shoot-seeds.mjs` takes the Wall screenshots (`public/img/wall/<id>.webp`) and `node scripts/test-toy.cjs <page> <outdir>` plays one headlessly and reports errors.
+
 ## Edit the token info
 
 Everything token-related lives in [`src/config.js`](src/config.js): ticker, chain, contract address, buy/chart/explorer links, X and Telegram. Santa's chat reads the same file, so he always gives out the right address.
@@ -66,6 +75,10 @@ Build command `npm install && npm run build`, start command `npm start`, and set
 | `VENICE_TTS_MODEL` | no | Voice model. Default `tts-kokoro` (about $3.50 per million characters). |
 | `VENICE_TTS_VOICE` | no | Voice. Default `am_santa`. |
 | `VENICE_VIDEO_MODEL` | no | Model for Santa Clips. Default `grok-imagine-1-5-lite-image-to-video` (about $0.19 per 6s clip). |
+| `WORKSHOP_MODEL` | no | Model that builds workshop toys. Default `claude-sonnet-5-5`. |
+| `WORKSHOP_VIP_MODEL` | no | Model for VIP builds. Default `claude-opus-5-5`. |
+| `WORKSHOP_MOD_MODEL` | no | Model that checks wishes. Default `claude-haiku-5-5`. |
+| `WORKSHOP_IMAGE_MODEL` | no | Venice image model for cover pictures. By default the first available of `qwen-image`, `flux-2-pro`, `flux-2-dev`, `flux-dev`, `hidream`, `venice-sd35`. |
 | `KV_REST_API_URL` + `KV_REST_API_TOKEN` | strongly recommended | Upstash Redis (Vercel → Storage → Upstash). Stores daily cookie use and clip jobs. Without it, limits live in memory and reset whenever Vercel spins up a new instance. `UPSTASH_REDIS_REST_URL`/`_TOKEN` also work. |
 | `SOLANA_RPC_URL` | recommended | Solana RPC used to read $SANTA balances and supply. Defaults to the public mainnet RPC, which rate-limits; a free Helius or QuickNode URL is better. |
 | `SESSION_SECRET` | recommended | Any long random string; signs wallet sessions. Falls back to one derived from `VENICE_API_KEY`. |

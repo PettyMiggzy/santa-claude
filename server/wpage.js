@@ -57,12 +57,20 @@ export async function handleBuildPage(request, env = {}) {
     });
   }
 
+  if (url.searchParams.get('img')) {
+    const b64 = rec.cover ? await kv.get(`wi:${id}`) : null;
+    if (!b64) return rec.img ? Response.redirect(new URL(rec.img, url.origin), 302) : new Response('No picture', { status: 404 });
+    return new Response(Buffer.from(b64, 'base64'), { headers: { 'content-type': 'image/webp', 'cache-control': 'public, max-age=604800, immutable', 'x-content-type-options': 'nosniff' } });
+  }
   if (url.searchParams.get('og')) return ogImage(rec, url);
 
   const title = rec.title || 'A Santa build';
   const origin = url.origin;
   const page = `${origin}/w/${id}`;
   const desc = `“${rec.wish}”. Built by Santa Claude, hold ${SITE.ticker} to make yours.`;
+  // share picture: the painted cover or the seed's screenshot when there is one, else the drawn card
+  const shareImg = rec.cover ? `${origin}/api/w?id=${id}&img=1` : rec.img ? `${origin}${rec.img}` : `${origin}/api/w?id=${id}&og=1`;
+  const shareW = rec.cover ? 1024 : rec.img ? 1200 : 1200, shareH = rec.cover ? 576 : rec.img ? 675 : 630;
   const building = rec.status === 'building';
   const failed = rec.status === 'failed';
   const html = `<!doctype html>
@@ -72,9 +80,9 @@ export async function handleBuildPage(request, env = {}) {
 <meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${esc(page)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(`${origin}/api/w?id=${id}&og=1`)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="${esc(shareImg)}"><meta property="og:image:width" content="${shareW}"><meta property="og:image:height" content="${shareH}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${esc(`${origin}/api/w?id=${id}&og=1`)}">
+<meta name="twitter:image" content="${esc(shareImg)}">
 <link rel="icon" href="/favicon.png">
 <style>
 :root{--ink:#fff7ea;--gold:#ffd27a;--red:#e8333f;--night:#0b1026}
