@@ -439,6 +439,9 @@ input.who { color: var(--tx); outline: 0; width: 140px; }
 @media (prefers-reduced-motion: reduce) { .whisper-star { animation: none; } }
 
 /* ── Santa's Workshop ─────────────────────────────────── */
+/* the animated workshop (src/elves.js, loaded when near) keeps its room while it loads */
+.ew-slot:empty { aspect-ratio: 1200 / 470; border-radius: var(--radius); background: radial-gradient(60% 80% at 50% 40%, #1a1430, #0d1224); margin: 0 0 clamp(18px, 3vw, 26px); }
+@media (max-width: 639px) { .ew-slot:empty { aspect-ratio: 600 / 670; } }
 .ws-maker textarea { width: 100%; resize: vertical; min-height: 64px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(0, 0, 0, 0.3); color: var(--tx); font: 400 1rem/1.5 var(--sans); outline: 0; }
 .ws-maker textarea:focus { border-color: rgba(255, 213, 154, 0.45); }
 .ws-go { display: flex; align-items: center; gap: 12px; flex: none; }
