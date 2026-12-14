@@ -1,6 +1,6 @@
 // Santa's starter toys (Duet job A, reviewed 2026-12-10: no network, no storage, no secrets; run clean under TOY_CSP at 390 and 1280).
 // They fill the Workshop Wall and live at /w/<id> like any build; their HTML is in server/seeds/. Generated: do not hand-edit the list.
-export const SEEDS = [
+const STARTERS = [
  {
   "id": "6ew5qvbxr7",
   "file": "snowflake-catch.html",
@@ -282,6 +282,12 @@ export const SEEDS = [
   "created": 1796901660000
  }
 ];
+// Santa's picks: the flagship toys, hand-made on the Elf Kit (source in server/seeds/src/, pages built by scripts/build-seeds.mjs).
+const PICKS = [
+  { id: '5vtmbk7my7', file: 'rooftop-drop.html', title: 'Rooftop Drop', icon: '🎁', wish: 'fly the sleigh over a sleeping town and drop presents down the chimneys', created: 1797000000000 },
+].map((p) => ({ ...p, pick: true, kind: 'game' }));
+
+export const SEEDS = [...PICKS, ...STARTERS];
 export const SEED_BY_ID = new Map(SEEDS.map((s) => [s.id, s]));
 export const seedRec = (s) => ({
   id: s.id, wish: s.wish, title: s.title, status: 'done', vip: false, by: 'Santa', created: s.created, seed: true,

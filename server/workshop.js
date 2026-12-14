@@ -117,6 +117,7 @@ then the code: one K.game({...}) call and any helper functions.
 QUALITY BAR (this is what separates a toy people share from one they close):
 - Real gameplay depth: a clear goal, a skill to get better at, risk vs reward, combos or multipliers, at least two kinds of things
   to catch/avoid/use, and difficulty that ramps (K.ramp) with milestone banners (K.levelUp). Levels or waves when they fit.
+- Most players are on phones: prefer view 'portrait' unless the idea truly needs a wide screen.
 - Responsive controls that work on a phone (tap, drag, swipe) AND a keyboard (arrows/WASD/space); state both in "how".
 - Juice everywhere: K.burst on every hit/catch, K.shake on impacts, K.float score pops, K.sfx on every action, K.flash and
   K.hitstop on big moments, squash/stretch with K.tween, glows with K.glow.

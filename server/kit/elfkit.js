@@ -349,7 +349,7 @@
   function screen(inner, btn, onGo) {
     ui.innerHTML = '';
     var s = el('div', 'k-screen', inner);
-    if (btn) { var b = el('button', 'k-go', escH(btn)); b.onclick = function (e) { e.stopPropagation(); audio(); if (ac && ac.state === 'suspended') ac.resume(); sfx('click'); onGo(); }; s.appendChild(b); setTimeout(function () { try { b.focus({ preventScroll: true }); } catch (e) {} }, 50); }
+    if (btn) { var b = el('button', 'k-go', escH(btn)); b.onclick = function (e) { e.stopPropagation(); audio(); if (ac && ac.state === 'suspended') ac.resume(); sfx('click'); onGo(); }; s.appendChild(b); }
     ui.appendChild(s);
   }
   function titleScreen() {
