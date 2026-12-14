@@ -4,7 +4,7 @@
 // explode, triple snowballs split in mid-air (tap!), mega snowballs smash. Eight forts, stars for snowballs left over.
 const GROUND = 470;
 const REST = { x: 150, y: 362 };
-const PH = { G: 900, H: 1 / 120, IT: 7, FR: 0.12, MAXPULL: 125, MAXV: 900 };
+const PH = { G: 900, H: 1 / 120, IT: 7, FR: 0.12, MAXPULL: 130, MAXV: 1010 };
 const EDGES = [[0, 1], [1, 2], [2, 3], [3, 0], [0, 2], [1, 3]];
 const MATS = {
   ice: { dens: 0.9, hp: 90, th: 220 },
@@ -38,8 +38,8 @@ const LEVELS = [
     build: (b) => { for (const x of [600, 730, 860]) { b.cube(x, 470, 40); b.cube(x, 430, 40); b.gob(x, 390, 18); } } },
   { name: 'Stone Ledges', ammo: ['mega', 'snow', 'snow', 'snow'], par: 2, tip: 'Mega snowballs smash through anything',
     build: (b) => {
-      b.stone(690, 470, 36, 160); b.stone(690, 310, 130, 18); b.cube(645, 292, 40); b.cube(735, 292, 40); b.gob(690, 292);
-      b.stone(860, 470, 36, 220); b.stone(860, 250, 110, 18); b.post(820, 232, 70); b.gob(865, 232); b.gob(760, 470);
+      b.stone(680, 470, 36, 160); b.stone(680, 310, 110, 18); b.cube(645, 292, 36); b.cube(715, 292, 36); b.gob(680, 292);
+      b.stone(870, 470, 36, 220); b.stone(870, 250, 110, 18); b.cube(905, 232, 36); b.gob(860, 232); b.gob(785, 470);
     } },
   { name: 'Helmet Hall', ammo: ['snow', 'snow', 'mega', 'snow'], par: 3, tip: 'Helmet goblins take two bonks',
     build: (b) => {
@@ -166,7 +166,7 @@ K.game({
       ctx.fillStyle = f.c; ctx.fillRect(-f.w / 2, -f.h / 2, f.w, f.h); ctx.restore();
     }
     drawSling(s, ctx);
-    if (s.title) return;
+    if (s.title || K.phase !== 'play') return;
     const L = LEVELS[s.li];
     K.text('Fort ' + (s.li + 1) + ' · ' + L.name, K.W / 2, 78, { size: 24, color: '#fff', stroke: 'rgba(0,0,0,.4)', strokeWidth: 5 });
     if (s.tipT > 0 && s.turn === 'aim') K.text(L.tip, K.W / 2, 110, { size: 18, color: '#ffe08a', stroke: 'rgba(0,0,0,.4)', strokeWidth: 4, alpha: Math.min(1, s.tipT) });
@@ -266,7 +266,11 @@ function levelClear(s) {
 
 function advance(s) {
   if (s.panel === 'clear') {
-    if (s.li >= LEVELS.length - 1) { K.win('Every fort is yours!'); return; }
+    if (s.li >= LEVELS.length - 1) {
+      const total = s.stars.reduce((a, b) => a + (b || 0), 0);
+      K.win('Every fort is yours! ' + total + '/' + LEVELS.length * 3 + ' ⭐');
+      return;
+    }
     loadLevel(s, s.li + 1);
     K.levelUp(LEVELS[s.li].name);
   } else {
@@ -462,7 +466,7 @@ function damage(s) {
 function splat(s, o) {
   K.tone(140, 0.12, 'sawtooth', 0.07, 60);
   if (!s.title) K.burst(o.x, o.y, { n: 12, color: ['#ffffff', '#e4f2ff'], speed: 220, life: 0.5 });
-  const R = o.r + 46;
+  const R = o.r + 52;
   for (const g of s.world.balls) {
     if (!g.gob) continue;
     const d = Math.hypot(g.x - o.x, g.y - o.y);
@@ -538,7 +542,7 @@ function drawScene(s, ctx) {
   // ammo left, lined up by the sling
   if (!s.title) {
     s.ammo.forEach((t, i) => {
-      const x = 100 - i * 34, y = GROUND + 26;
+      const x = 30 + i * 34, y = GROUND + 26;
       drawBallAt(x, y, BALLS[t].r * 0.9, t);
     });
   }

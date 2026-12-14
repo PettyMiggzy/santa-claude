@@ -287,7 +287,10 @@ const PICKS = [
   { id: '5vtmbk7my7', file: 'rooftop-drop.html', title: 'Rooftop Drop', icon: '🎁', wish: 'fly the sleigh over a sleeping town and drop presents down the chimneys', created: 1797000000000 },
 ].map((p) => ({ ...p, pick: true, kind: 'game' }));
 
-export const SEEDS = [...PICKS, ...STARTERS];
+// The Wall shows the picks and these cards. The older starter games stay reachable at /w/<id> (shared links keep
+// working) but are off the Wall: fewer, better toys.
+const WALL_CARDS = new Set(['snow-globe-card.html', 'gift-pop-card.html', 'advent-house-card.html', 'gingerbread-house-card.html', 'firework-greeting-card.html', 'paper-snowflake-card.html']);
+export const SEEDS = [...PICKS, ...STARTERS.map((s) => (WALL_CARDS.has(s.file) ? s : { ...s, offWall: true }))];
 export const SEED_BY_ID = new Map(SEEDS.map((s) => [s.id, s]));
 export const seedRec = (s) => ({
   id: s.id, wish: s.wish, title: s.title, status: 'done', vip: false, by: 'Santa', created: s.created, seed: true,

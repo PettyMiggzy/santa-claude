@@ -443,7 +443,7 @@ export async function handleWall(request, env = {}) {
   const real = sort === 'top' ? await kv.ztop('wall:top', 48) : await kv.list('wall:new', 24);
   // people's builds first (newest first), then Santa's picks, then his cards, then the rest of the starter toys
   const rank = (s) => (s.pick ? 0 : s.kind === 'card' || /-card\.html$/.test(s.file) ? 1 : 2);
-  const seeds = [...SEEDS].sort((a, b) => rank(a) - rank(b));
+  const seeds = SEEDS.filter((s) => !s.offWall).sort((a, b) => rank(a) - rank(b));
   const ids = [...new Set([...real.filter(validId), ...seeds.map((x) => x.id)])];
   // two round trips for the whole wall: the builds' records, then every tile's play count
   const realIds = ids.filter((id) => !SEED_BY_ID.has(id));
