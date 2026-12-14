@@ -284,20 +284,23 @@ const STARTERS = [
 ];
 // Santa's picks: the flagship toys, hand-made on the Elf Kit (source in server/seeds/src/, pages built by scripts/build-seeds.mjs).
 const PICKS = [
-  { id: 'wmgfnmmdut', file: 'twice-as-cosy.html', title: 'Twice as Cosy', icon: '🔍', wish: 'spot the differences between two cosy winter pictures' },
-  { id: 'n6bzax9jbr', file: 'star-on-top.html', title: 'Star on Top', icon: '⭐', wish: 'merge two matching ornaments into bigger ones until i make the star for the top of the tree' },
-  { id: 'ic43us6qwj', file: 'snowman-choir.html', title: 'Snowman Choir', icon: '☃️', wish: 'a choir of singing snowmen i play by dragging, with carols to sing along to' },
+  { id: 'um464nukur', file: 'advent-doors.html', title: 'Advent Doors', icon: '🚪', wish: 'an advent calendar with a little christmas game behind every door, one new door each day' },
   { id: 'bcwhb48vi4', file: 'present-packer.html', title: 'Present Packer', icon: '🎁', wish: 'a block puzzle where i pack wrapped presents of different shapes into santa\'s sleigh crate' },
-  { id: 'mkqa56v362', file: 'sled-slalom.html', title: 'Sled Slalom', icon: '🛷', wish: 'a sledding game where you steer between flags down a snowy hill' },
+  { id: 'n6bzax9jbr', file: 'star-on-top.html', title: 'Star on Top', icon: '⭐', wish: 'merge two matching ornaments into bigger ones until i make the star for the top of the tree' },
   { id: 'upfwjpsdpy', file: 'bauble-burst.html', title: 'Bauble Burst', icon: '🔮', wish: 'a bubble shooter game where you pop christmas baubles hanging from a garland' },
-  { id: '5vtmbk7my7', file: 'rooftop-drop.html', title: 'Rooftop Drop', icon: '🎁', wish: 'fly the sleigh over a sleeping town and drop presents down the chimneys' },
-  { id: 'wk8ekf3qg6', file: 'gingerbread-dash.html', title: 'Gingerbread Dash', icon: '🍪', wish: 'a runner game with a gingerbread man jumping over rooftops and sliding under icicles' },
-  { id: '65tbag9tue', file: 'snow-fort-siege.html', title: 'Snow Fort Siege', icon: '☃️', wish: 'a game where i fling snowballs at snow forts full of grumpy snow-goblins' },
-  { id: 'yrc9jafwew', file: 'elf-sorting-line.html', title: 'Elf Sorting Line', icon: '🏭', wish: 'a game where i flip switches on a toy factory conveyor so every toy lands in the right sleigh' },
+  { id: 'ic43us6qwj', file: 'snowman-choir.html', title: 'Snowman Choir', icon: '☃️', wish: 'a choir of singing snowmen i play by dragging, with carols to sing along to' },
+  { id: 'mkqa56v362', file: 'sled-slalom.html', title: 'Sled Slalom', icon: '🛷', wish: 'a sledding game where you steer between flags down a snowy hill' },
+  { id: 'wmgfnmmdut', file: 'twice-as-cosy.html', title: 'Twice as Cosy', icon: '🔍', wish: 'spot the differences between two cosy winter pictures' },
   { id: 'iagu7wnazv', file: 'penguin-peak.html', title: 'Penguin Peak', icon: '🐧', wish: 'a game where a penguin bounces up icy ledges to escape the freezing fog' },
+  { id: 'yrc9jafwew', file: 'elf-sorting-line.html', title: 'Elf Sorting Line', icon: '🏭', wish: 'a game where i flip switches on a toy factory conveyor so every toy lands in the right sleigh' },
+  { id: 'ncgpph7t65', file: 'tree-light-circuit.html', title: 'Tree Light Circuit', icon: '🎄', wish: 'a puzzle where you turn wires to light up all the bulbs on a christmas tree' },
   { id: 'qv7mdsdwj4', file: 'reindeer-roundup.html', title: 'Reindeer Roundup', icon: '🦌', wish: 'lead a reindeer around a snowy field and bring a long line of reindeer into the barn' },
   { id: '28qmcxx44i', file: 'slippery-rink.html', title: 'Slippery Rink', icon: '🐟', wish: 'a puzzle where a penguin slides on ice to reach a fish hole' },
-  { id: 'ncgpph7t65', file: 'tree-light-circuit.html', title: 'Tree Light Circuit', icon: '🎄', wish: 'a puzzle where you turn wires to light up all the bulbs on a christmas tree' },
+  // Retired from the Wall (pages and shared links still work): the three landscape games, which play tiny on a phone held
+  // upright. Gingerbread Dash and Snow Fort Siege also overlap Sled Slalom; Rooftop Drop's chimney drop lives on as an Advent door.
+  { id: '5vtmbk7my7', file: 'rooftop-drop.html', title: 'Rooftop Drop', icon: '🎁', wish: 'fly the sleigh over a sleeping town and drop presents down the chimneys', offWall: true },
+  { id: 'wk8ekf3qg6', file: 'gingerbread-dash.html', title: 'Gingerbread Dash', icon: '🍪', wish: 'a runner game with a gingerbread man jumping over rooftops and sliding under icicles', offWall: true },
+  { id: '65tbag9tue', file: 'snow-fort-siege.html', title: 'Snow Fort Siege', icon: '☃️', wish: 'a game where i fling snowballs at snow forts full of grumpy snow-goblins', offWall: true },
 ].map((p, i) => ({ ...p, pick: true, kind: 'game', created: 1797000000000 - i * 60000 }));
 
 // The Wall shows the picks and these cards. The older starter games stay reachable at /w/<id> (shared links keep
