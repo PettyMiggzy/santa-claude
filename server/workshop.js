@@ -185,8 +185,11 @@ export function checkCode(code) {
 }
 
 // One wish -> { html, title, icon, usage, repaired }. Throws when no clean, working toy comes out.
-export async function buildHtml(env, wish, vip) {
+// onStage(name) is told when a real step starts ('writing', 'testing', 'fixing', 'wrapping'); the Workshop scene shows it.
+export async function buildHtml(env, wish, vip, onStage = () => {}) {
   const started = Date.now();
+  const stage = (name) => Promise.resolve(onStage(name)).catch(() => {});
+  await stage('writing');
   const model = modelFor(env, vip);
   const messages = [
     { role: 'system', content: BUILDER },
@@ -195,11 +198,13 @@ export async function buildHtml(env, wish, vip) {
   const first = await complete(env, model, messages, AbortSignal.timeout(200_000));
   let code = extractCode(first.text);
   if (!code) throw new Error(`no toy code in the reply (finish ${first.finish}, ${first.usage?.completion_tokens} tokens, starts ${JSON.stringify(first.text.slice(0, 80))})`);
+  await stage('testing');
   let errors = checkCode(code);
   let repaired = false;
   const usage = [first.usage];
   // one repair round when there's time left on the clock (the function may run 300 s)
   if (errors.length && Date.now() - started < 150_000) {
+    await stage('fixing');
     const fix = await complete(
       env,
       model,
@@ -209,11 +214,13 @@ export async function buildHtml(env, wish, vip) {
     usage.push(fix.usage);
     const next = extractCode(fix.text);
     if (next) {
+      await stage('testing');
       const errs2 = checkCode(next);
       if (errs2.length < errors.length || !errs2.length) (code = next), (errors = errs2), (repaired = true);
     }
   }
   if (errors.length) throw new Error('the toy failed its checks: ' + errors.slice(0, 3).join(' | '));
+  await stage('wrapping');
   const title = (titleOfCode(code) || wish).replace(/\s+/g, ' ').trim().slice(0, 48) || 'A Santa build';
   const icon = (code.match(/\bicon\s*:\s*(['"`])([^'"`\n]{1,8})\1/) || [])[2] || null;
   const kind = /\bkind\s*:\s*['"`]card/.test(code) ? 'card' : 'game';
@@ -272,16 +279,18 @@ async function build(env, kv, id, rec) {
     .then((b64) => kv.set(`wi:${id}`, b64).then(() => true))
     .catch((e) => (console.error('workshop cover failed', id, e.message), false));
   try {
-    const { html, title, icon, kind, usage, repaired } = await buildHtml(env, rec.wish, rec.vip);
+    const { charge: _held, ...pub } = rec; // never store the charge (it names the IP or wallet) on the build record
+    const onStage = (stage) => kv.set(`w:${id}`, { ...pub, stage, staged: Date.now() });
+    const { html, title, icon, kind, usage, repaired } = await buildHtml(env, rec.wish, rec.vip, onStage);
     await kv.set(`wh:${id}`, html);
     const hasCover = await cover;
     const { charge: _c, ...clean } = rec;
-    await kv.set(`w:${id}`, { ...clean, status: 'done', title, icon, kind, cover: hasCover, kit: KIT_VERSION, repaired, done: Date.now(), usage });
+    await kv.set(`w:${id}`, { ...clean, stage: undefined, status: 'done', title, icon, kind, cover: hasCover, kit: KIT_VERSION, repaired, done: Date.now(), usage });
     await kv.push('wall:new', id, 200);
     await kv.zincr('wall:top', 0, id);
   } catch (e) {
     console.error('workshop build failed', id, e.message);
-    await save({ status: 'failed', charge: undefined });
+    await save({ status: 'failed', stage: undefined, charge: undefined });
     if (rec.charge) await refundCharge(kv, rec.charge);
   }
 }
@@ -432,7 +441,7 @@ export async function getRec(kv, id) {
 // the picture on a Wall tile: a seed's screenshot, a build's painted cover, or null (the wall then draws its icon)
 const artOf = (rec) => rec.img || (rec.cover ? `/api/w?id=${rec.id}&img=1` : null);
 const publicRec = (rec) => ({
-  id: rec.id, wish: rec.wish, title: rec.title || null, status: rec.status, vip: !!rec.vip, by: rec.by || null, created: rec.created,
+  id: rec.id, wish: rec.wish, title: rec.title || null, status: rec.status, stage: rec.status === 'building' ? rec.stage || null : null, vip: !!rec.vip, by: rec.by || null, created: rec.created,
   img: artOf(rec), icon: rec.icon || null, kind: rec.kind || (/card/i.test(rec.title || '') ? 'card' : 'game'), pick: !!rec.pick,
 });
 
