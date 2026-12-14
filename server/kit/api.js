@@ -31,6 +31,7 @@ JUICE (use a lot!): K.burst(x, y, {n, color: '#hex' or [..], speed, size, life, 
   K.confetti(n) · K.float(text, x, y, color, size) · K.shake(px) · K.flash(color, alpha) · K.hitstop(sec) · K.slowmo(sec, factor)
   K.tween(obj, {x: 10, scale: 1}, secs, 'out'|'in'|'inOut'|'back'|'elastic'|'bounce', done) · K.after(secs, fn) · K.every(secs, fn) (timers belong to the run)
 SOUND: K.sfx(name): coin pop jump hit lose win power whoosh bell click tick combo(n) boom shoot sparkle · K.tone(freq, secs, wave, vol, slideTo)
+  K.audioOut() {ctx, out} (or null): build your own Web Audio nodes and connect them to out, so the mute button still works · K.muted
 DRAW (ctx is K.ctx, a normal 2D context already scaled to the view):
   K.backdrop('night'|'dusk'|'day'|'aurora'|'cosy'|'candy'|'ice' or ['#top','#mid','#bottom']) fills the whole screen with sky (stars, moon, aurora)
   K.ground(y, color) snowy rolling ground from y to the bottom · K.emoji(ch, x, y, size, rot, alpha, flipX) crisp cached emoji sprite, centred

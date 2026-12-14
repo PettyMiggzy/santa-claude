@@ -460,6 +460,7 @@
     W: { get: function () { return W; } }, H: { get: function () { return H; } }, scale: { get: function () { return scale; } },
     playing: { get: function () { return phase === 'play' && !paused; } }, phase: { get: function () { return phase; } },
     best: { get: function () { return best; } },
+    muted: { get: function () { return muted; } },
   });
   Object.assign(K, {
     time: 0, dt: 0, score: 0, lives: 0, timeLeft: 0, runTime: 0, combo: 0, level: 1,
@@ -491,6 +492,8 @@
     // grows from a to b over `secs` seconds of play (difficulty ramps)
     ramp: function (a, b, secs) { return lerp(a, b, clamp(K.runTime / (secs || 60), 0, 1)); },
     sfx: sfx, tone: function (f, d, type, vol, slide) { audio(); tone(f, d || 0.15, type || 'square', vol || 0.15, slide); }, music: music,
+    // for toys that build their own instruments or voices: the kit's audio context and its output (so mute still works)
+    audioOut: function () { audio(); return ac ? { ctx: ac, out: master } : null; },
     burst: burst, confetti: confetti, float: float, shake: shake, flash: flash, slowmo: slowmo, hitstop: hitstop,
     tween: tween, after: after, every: every,
     emoji: emoji, text: text, rr: rr, circle: circle, glow: glow, grad: grad, line: line, star: star,
