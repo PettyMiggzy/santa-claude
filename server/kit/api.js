@@ -19,6 +19,7 @@ CALL K.game({...}) EXACTLY ONCE with:
   draw(s, ctx)                   draw EVERYTHING each frame, back to front, in view coordinates (start with K.backdrop or your own sky)
   tap(s, x, y)   drag(s, x, y)   release(s, x, y)   swipe(s, 'left'|'right'|'up'|'down')   key(s, name)   optional input events
                                  key names: 'left' 'right' 'up' 'down' 'space' 'enter' or the raw key ('z', 'x', ...)
+  Note: one gesture can fire tap (on press), then swipe and release (on lift). For "tap vs swipe" decide in release().
 The kit draws the title screen, Play button, HUD (score, timer, hearts, mute), pause on blur/Esc, the game-over screen with best score and Play again. Never build those yourself.
 
 INPUT (poll in update): K.ptr {x, y, down} in view coords · K.tapped() this frame · K.swiped() · K.key('left') held · K.pressed('space') this frame
