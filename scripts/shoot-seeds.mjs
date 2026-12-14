@@ -14,7 +14,7 @@ const outDir = `${root}public/img/wall`;
 mkdirSync(outDir, { recursive: true });
 const only = process.argv.slice(2);
 // seconds of play before the picture, where the default lands on a menu or an end screen
-const HOLD = { 'present-stack.html': 0.9, 'snow-globe-card.html': 0.05, 'gift-pop-card.html': 1.1 };
+const HOLD = { 'present-stack.html': 0.9, 'snowman-choir.html': 4.5, 'snow-globe-card.html': 0.05, 'gift-pop-card.html': 1.1 };
 const list = SEEDS.filter((s) => !only.length || only.includes(s.id) || only.includes(s.file));
 
 const browser = await chromium.launch();
