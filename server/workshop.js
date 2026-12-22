@@ -325,6 +325,9 @@ async function charge(env, request, vip) {
   const cost = vip ? W.vipCost : 1;
   if (!vip && out.free > 0) {
     const keyIp = `wfree:ip:${ip}`;
+    // a ceiling on free builds for the whole site: each one costs real money, and an address is easy to change
+    const cap = Number(env.WORKSHOP_FREE_PER_DAY ?? 100), capKey = `wfree:day:${today()}`;
+    if ((await kv.incr(capKey, 1, 2 * DAY)) > cap) return { ok: false, code: 'free_full', why: 'Santa’s bench is full for today. Come back tomorrow, or play the games on the Workshop Wall.' };
     if (!(await kv.claim(keyIp, Date.now(), 30 * DAY))) return { ok: false, code: 'free_used', why: `${pick(SL.free_used)} Sign in with your wallet to keep building.` };
     if (p.signedIn) await kv.set(`wfree:a:${p.address}`, Date.now());
     return { ok: true, charge: { kind: 'free', key: keyIp }, cookie: true };

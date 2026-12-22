@@ -27,6 +27,8 @@
     '.k-sub{font-size:16px;opacity:.85;margin:2px 0}' +
     '.k-go{margin-top:22px;border:0;cursor:pointer;font:900 22px ui-rounded,"Nunito",system-ui,sans-serif;color:#3a1600;background:linear-gradient(#ffe08a,#ffb53d);padding:16px 40px;border-radius:999px;box-shadow:0 6px 0 #b8621b,0 14px 30px rgba(0,0,0,.4);animation:kpulse 1.6s ease-in-out infinite;min-height:56px}' +
     '.k-go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8621b}' +
+    // short frames (a phone held sideways): everything on the start and end screens has to fit above the fold
+    '@media (max-height:380px){.k-icon{font-size:34px;line-height:1}.k-title{margin:4px 0 2px;font-size:28px}.k-how{font-size:15px;line-height:1.3;max-width:640px;margin:2px 0 0}.k-go{margin-top:10px;padding:8px 30px;min-height:46px;font-size:19px}}' +
     '.k-new{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#ff4d6d;font-weight:900;font-size:14px;animation:kpulse 1s infinite}' +
     '.k-banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-weight:900;font-size:clamp(30px,8vw,54px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.5);-webkit-text-stroke:2px rgba(40,10,30,.55);paint-order:stroke fill;animation:kban 1.6s ease forwards;pointer-events:none}' +
     '.k-banner small{display:block;font-size:.42em;font-weight:700;opacity:.9;margin-top:4px}' +

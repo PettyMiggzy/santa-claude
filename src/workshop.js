@@ -256,7 +256,7 @@ export function initWorkshop() {
         <span class="ws-tile-art">${art}${badge}<span class="ws-kind">${b.kind === 'card' ? '💌 Card' : '🎮 Game'}</span><span class="ws-play" aria-hidden="true">▶</span></span>
         <span class="ws-tile-n">${esc(b.title)}</span>
         <span class="ws-tile-t">“${esc(b.wish)}”</span>
-        <span class="ws-tile-m">▶ ${fmt(b.plays)} play${b.plays === 1 ? '' : 's'}${b.by && b.by !== 'Santa' ? ` · by ${esc(b.by)}` : ''}</span>
+        <span class="ws-tile-m">▶ ${b.plays ? `${fmt(b.plays)} play${b.plays === 1 ? '' : 's'}` : 'Play it first'}${b.by && b.by !== 'Santa' ? ` · by ${esc(b.by)}` : ''}</span>
       </a>`;
   }
   $$('[data-ws-sort]', root).forEach((b) =>

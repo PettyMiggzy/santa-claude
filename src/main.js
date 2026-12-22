@@ -10,6 +10,7 @@ import { initWhisper } from './whisper.js';
 import { initLive } from './live.js';
 import { initHolders } from './holders.js';
 import { initWorkshop } from './workshop.js';
+import { initXmas } from './xmas.js';
 import { getPrefs, setPrefs, onPrefs, unlock, start } from './sound.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -23,7 +24,11 @@ $$('[data-chain]').forEach((el) => (el.textContent = SITE.chain));
 
 const buy = link('buy');
 $$('[data-buy]').forEach((a) => {
-  if (!buy) return;
+  if (!buy) {
+    // nothing to buy until the contract address is set: say so instead of offering it
+    (a.querySelector('span') || a).textContent = `${SITE.ticker} soon`;
+    return;
+  }
   a.href = buy;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
@@ -117,6 +122,13 @@ try {
   document.documentElement.classList.remove('splashing');
   queueMicrotask(() => window.dispatchEvent(new Event('santa:entered')));
 }
+
+initXmas($('[data-xmas]'));
+
+// the phone menu closes on a choice, a tap outside or Escape
+const menu = $('[data-menu]');
+addEventListener('click', (e) => menu?.open && (!menu.contains(e.target) || e.target.closest('a')) && (menu.open = false));
+addEventListener('keydown', (e) => e.key === 'Escape' && menu?.open && ((menu.open = false), menu.querySelector('summary').focus()));
 
 // header sound toggle (music + sound effects)
 const sndBtn = $('[data-sound]');

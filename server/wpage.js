@@ -101,7 +101,8 @@ iframe{display:block;width:100%;height:100%;border:0;border-radius:10px;backgrou
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:12px 0 4px;max-width:1100px;width:100%}
 .btn{appearance:none;border:0;border-radius:999px;padding:12px 18px;font:700 15px system-ui,sans-serif;cursor:pointer;text-decoration:none;color:var(--night);background:var(--gold);min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .btn.red{background:var(--red);color:#fff}.btn.ghost{background:#ffffff1a;color:var(--ink);border:1px solid #ffffff33}
-.tag{width:100%;text-align:center;font-size:13px;opacity:.8;margin:4px 0 0}
+.up{display:none;font-size:14px;opacity:.8}.tag{width:100%;text-align:center;font-size:13px;opacity:.8;margin:4px 0 0}
+@media (max-height:500px) and (pointer:coarse){.up{display:inline}}
 @media (max-height:500px){header{padding:6px 12px}.t p{display:none}.bar{padding:8px 0 0}.tag{display:none}.box{min-height:220px}}
 </style></head>
 <body>
@@ -121,6 +122,7 @@ iframe{display:block;width:100%;height:100%;border:0;border-radius:10px;backgrou
     ${rec.status === 'done' ? '<button class="btn ghost" id="again" type="button">↻ Play again</button>' : ''}
     <button class="btn" id="share" type="button">Share</button>
     <a class="btn red" href="/#workshop">🎁 Make your own</a>
+    <span class="up">Best held upright</span>
   </div>
   <p class="tag">Built by Santa Claude, hold ${esc(SITE.ticker)} to make yours.</p>
 </main>
