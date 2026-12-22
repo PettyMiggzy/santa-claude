@@ -175,7 +175,7 @@ export async function handleChat(request, env = {}) {
     console.error('venice error', upstream.status, detail.slice(0, 300));
     const msg =
       upstream.status === 402
-        ? "Santa's workshop is out of credits. The team has been told!"
+        ? "Santa is out feeding the reindeer and will be back soon. His games and the Advent calendar are open: scroll down to the Workshop Wall."
         : upstream.status === 429
           ? 'Too many people talking to Santa right now. Try again in a moment.'
           : 'Santa got tangled in the lights. Try again.';

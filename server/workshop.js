@@ -79,6 +79,10 @@ export async function moderate(env, wish) {
     return { ok: false, why: "Santa's helpers couldn't read your wish just now. Try again in a minute.", retry: true };
   }
   const out = await r.json().catch(() => ({}));
+  if (r.status === 402) {
+    console.error('venice: the account is out of credits');
+    return { ok: false, why: 'The workshop is taking a short break, so no new builds right now. The games on the Workshop Wall are open!', retry: true };
+  }
   const word = String(out?.choices?.[0]?.message?.content || '').trim().toUpperCase();
   if (!r.ok || !word) return { ok: false, why: "Santa's helpers couldn't read your wish just now. Try again in a minute.", retry: true };
   if (word.startsWith('OK')) return { ok: true };
