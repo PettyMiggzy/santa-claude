@@ -80,7 +80,7 @@ Build command `npm install && npm run build`, start command `npm start`, and set
 | `VENICE_VIDEO_MODEL` | no | Model for Santa Clips. Default `grok-imagine-1-5-lite-image-to-video` (about $0.19 per 6s clip). |
 | `WORKSHOP_MODEL` | no | Model that builds workshop toys. Default `claude-sonnet-5-5`. |
 | `WORKSHOP_VIP_MODEL` | no | Model for VIP builds. Default `claude-opus-5-5`. |
-| `WORKSHOP_FREE_PER_DAY` | no | Most free (no wallet) builds the whole site gives away in a day. Default 100. This is the ceiling on what free builds can cost. |
+| `WORKSHOP_FREE_PER_DAY` | no | Most free (no wallet) builds the whole site gives away in a day. Default 30 (a build costs about 6 cents). This is the ceiling on what free builds can cost. |
 | `WORKSHOP_MOD_MODEL` | no | Model that checks wishes. Default `claude-haiku-5-5`. |
 | `WORKSHOP_IMAGE_MODEL` | no | Venice image model for cover pictures. By default the first available of `qwen-image`, `flux-2-pro`, `flux-2-dev`, `flux-dev`, `hidream`, `venice-sd35`. |
 | `KV_REST_API_URL` + `KV_REST_API_TOKEN` | strongly recommended | Upstash Redis (Vercel → Storage → Upstash). Stores daily cookie use and clip jobs. Without it, limits live in memory and reset whenever Vercel spins up a new instance. `UPSTASH_REDIS_REST_URL`/`_TOKEN` also work. |
