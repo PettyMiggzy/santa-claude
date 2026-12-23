@@ -20,7 +20,7 @@ export const SITE = {
     chart: 'https://dexscreener.com/solana/{ca}',
     explorer: 'https://solscan.io/token/{ca}',
     x: '', // e.g. 'https://x.com/santaclaudeai'
-    telegram: '', // e.g. 'https://t.me/santaclaudeai'
+    telegram: 'https://t.me/santaclaudecto', // given by the owner on 2026-12-23
   },
 
   // ✸ Allowance: Santa's time, unlocked by holding $SCLAUDE. Daily allowance, resets 00:00 UTC.
