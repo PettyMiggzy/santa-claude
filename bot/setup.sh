@@ -18,6 +18,7 @@ if [ -z "$NODE" ] || [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -lt
     mkdir -p "$ND"; tar -xzf "$W/$F" -C "$ND" --strip-components=1; rm -rf "$W"
   fi
 fi
+if ! command -v ffmpeg >/dev/null; then echo "Installing ffmpeg (it writes the numbers on the cards), a minute or two..."; { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg; } >"$GITLOG" 2>&1 || echo "ffmpeg didn't install. Santa still works, just without numbers on the cards."; fi
 if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q --no-progress --depth 1 origin "$BRANCH" 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; git -C "$DIR" checkout -q --detach FETCH_HEAD 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }
 else git clone -q --no-progress --depth 1 --filter=blob:none --sparse -b "$BRANCH" "$REPO" "$DIR" 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; git -C "$DIR" sparse-checkout set bot src 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; fi
 if [ ! -s "$ENVF" ] || [ "${1:-}" = "--new-token" ]; then
@@ -46,8 +47,9 @@ DynamicUser=yes
 StateDirectory=santa-bot
 Restart=always
 RestartSec=5
-MemoryMax=250M
-CPUQuota=40%
+MemoryMax=400M
+CPUQuota=60%
+Nice=10
 NoNewPrivileges=yes
 ProtectSystem=strict
 ProtectHome=yes

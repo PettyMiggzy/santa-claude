@@ -3,7 +3,8 @@
 Announces real $SCLAUDE buys with a moving Santa, answers commands and chats. No packages to install, Node 22+.
 
 - `santa-bot.mjs` the bot, `chain.mjs` the free Solana feed (WebSocket plus a poll as backup), `lines.mjs` what Santa says
-- `media/` the clips on the posts and the bot's pictures, `stickers/` the 12 stickers
+- `card.mjs` writes live numbers on the cards (ffmpeg)
+- `media/` the moving cards (every message has one) and the bot's pictures, `stickers/` the 12 stickers
 - `setup.sh` installs or updates it on a server. It asks for the token there. `--new-token` changes the token.
 
 **First run:** run `setup.sh`, open the link it prints and press Start, then `/preview` in that chat to see every post.

@@ -36,3 +36,9 @@ export function xmas(now = new Date()) {
   const ms = (t < eve ? eve : Date.UTC(y + 1, 11, 25)) - t, d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
   return `🎄 <b>${d ? `${d} ${d === 1 ? 'day' : 'days'} ` : ''}${h} h ${m} min</b> to Christmas (UTC).`;
 }
+/** The same, short, for the card: "1 day 10 h". Empty on Christmas Day. */
+export function countdown(now = new Date()) {
+  const y = now.getUTCFullYear(), t = now.getTime(), eve = Date.UTC(y, 11, 25); if (t >= eve && t < Date.UTC(y, 11, 26)) return '';
+  const ms = (t < eve ? eve : Date.UTC(y + 1, 11, 25)) - t, d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60;
+  return d > 1 ? `${d} days` : d ? `1 day ${h} h` : `${h} h ${m} min`;
+}

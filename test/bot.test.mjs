@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readTx, createLedger, WSOL } from '../bot/chain.mjs';
 import { tier, buyText, isAd } from '../bot/santa-bot.mjs';
-import { verdict, xmas } from '../bot/lines.mjs';
+import fs from 'node:fs';
+import { verdict, xmas, countdown } from '../bot/lines.mjs';
 import { SITE } from '../src/config.js';
 const M = SITE.contractAddress;
 const bal = (owner, mint, n, dec) => ({ owner, mint, uiTokenAmount: { amount: String(Math.round(n * 10 ** dec)), decimals: dec } });
@@ -22,11 +23,20 @@ test('volume bots are spotted, real buyers are not', () => {
   assert.ok(L.churner('bot')); assert.ok(!L.churner('fan')); assert.ok(!L.churner('new'));
 });
 test('posts, guard and list', () => {
-  assert.deepEqual([0.1, 0.25, 1, 3, 10].map((s) => tier(s)[0]), ['button', 'flip', 'sack', 'laser', 'takeover']);
+  assert.deepEqual([0.1, 0.25, 1, 3, 10].map((s) => tier(s)[0]), ['buy-button', 'buy-flip', 'buy-sack', 'buy-laser', 'buy-sleigh']);
   const p = buyText({ wallet: 'A'.repeat(44), sig: 's', unit: 'SOL', quote: 1, tokens: 2e7, before: 0 }, { sol: 80, cap: 3600 }, true);
   assert.match(p.text, /\$80\.00/); assert.match(p.text, /New holder/); assert.ok(p.text.length < 1000);
   assert.equal(isAd({ text: `buy ${M}` }), ''); assert.equal(isAd({ text: 'gm frens' }), '');
   assert.ok(isAd({ text: 'join t.me/+abcdef' })); assert.ok(isAd({ text: `next gem ${'9'.repeat(39)}pump` }));
   assert.ok(isAd({ text: 'click', entities: [{ url: 'https://pump.fun/coin/x' }] }));
   assert.deepEqual(verdict(5, 'x'), verdict(5, 'x')); assert.match(xmas(new Date('2026-12-23T12:00:00Z')), /1 day 12 h/); assert.match(xmas(new Date('2026-12-25T12:00:00Z')), /Merry/); assert.match(xmas(new Date('2026-12-26T00:00:00Z')), /364 days/);
+});
+test('every card the bot names is there', () => {
+  const src = fs.readFileSync(new URL('../bot/santa-bot.mjs', import.meta.url), 'utf8'), names = new Set([...src.matchAll(/(?:card: |\? |: )'([a-z]+(?:-[a-z]+)?)'/g)].map((m) => m[1]).filter((n) => !/^(boolean|object|string|static|animated|none|quiet)$/.test(n)));
+  for (const n of ['says-1', 'says-2', 'says-3', 'says-4', 'buy-button', 'buy-sleigh', 'nice', 'naughty', 'merry', ...[...src.matchAll(/card: '([a-z-]+)'/g)].map((m) => m[1])]) assert.ok(fs.existsSync(new URL(`../bot/media/${n}.mp4`, import.meta.url)), n);
+  assert.ok(names.size > 5); assert.equal(countdown(new Date('2026-12-25T05:00:00Z')), ''); assert.equal(countdown(new Date('2026-12-23T12:00:00Z')), '1 day 12 h');
+});
+test('every sticker in the pack is there', () => {
+  const pack = /const PACK = (\[\[.*?\]\]);/.exec(fs.readFileSync(new URL('../bot/santa-bot.mjs', import.meta.url), 'utf8'))[1], names = [...pack.matchAll(/\['([a-z]+)'/g)].map((m) => m[1]);
+  assert.equal(new Set(names).size, 12); for (const n of names) assert.ok(fs.existsSync(new URL(`../bot/stickers/${n}.webm`, import.meta.url)), n);
 });
