@@ -34,6 +34,11 @@ export function store(env = {}) {
         const [v] = await call([['GET', k]]);
         return v == null ? null : JSON.parse(v);
       },
+      async mget(keys) {
+        if (!keys.length) return [];
+        const [v] = await call([['MGET', ...keys]]);
+        return (v || []).map((x) => (x == null ? null : JSON.parse(x)));
+      },
       async set(k, v, ttl) {
         await call([ttl ? ['SET', k, JSON.stringify(v), 'EX', ttl] : ['SET', k, JSON.stringify(v)]]);
       },
@@ -67,6 +72,9 @@ export function store(env = {}) {
     persistent: false,
     async get(k) {
       return memGet(k);
+    },
+    async mget(keys) {
+      return keys.map(memGet);
     },
     async set(k, v, ttl) {
       mem.set(k, { v, exp: ttl ? Date.now() + ttl * 1000 : 0 });

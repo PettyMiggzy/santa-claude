@@ -57,12 +57,20 @@ export async function handleBuildPage(request, env = {}) {
     });
   }
 
+  if (url.searchParams.get('img')) {
+    const b64 = rec.cover ? await kv.get(`wi:${id}`) : null;
+    if (!b64) return rec.img ? Response.redirect(new URL(rec.img, url.origin), 302) : new Response('No picture', { status: 404 });
+    return new Response(Buffer.from(b64, 'base64'), { headers: { 'content-type': 'image/webp', 'cache-control': 'public, max-age=604800, immutable', 'x-content-type-options': 'nosniff' } });
+  }
   if (url.searchParams.get('og')) return ogImage(rec, url);
 
   const title = rec.title || 'A Santa build';
   const origin = url.origin;
   const page = `${origin}/w/${id}`;
   const desc = `“${rec.wish}”. Built by Santa Claude, hold ${SITE.ticker} to make yours.`;
+  // share picture: the painted cover or the seed's screenshot when there is one, else the drawn card
+  const shareImg = rec.cover ? `${origin}/api/w?id=${id}&img=1` : rec.img ? `${origin}${rec.img}` : `${origin}/api/w?id=${id}&og=1`;
+  const shareW = rec.cover ? 1024 : rec.img ? 1200 : 1200, shareH = rec.cover ? 576 : rec.img ? 675 : 630;
   const building = rec.status === 'building';
   const failed = rec.status === 'failed';
   const html = `<!doctype html>
@@ -72,9 +80,9 @@ export async function handleBuildPage(request, env = {}) {
 <meta name="description" content="${esc(desc)}">
 <meta property="og:type" content="website"><meta property="og:url" content="${esc(page)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
-<meta property="og:image" content="${esc(`${origin}/api/w?id=${id}&og=1`)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="${esc(shareImg)}"><meta property="og:image:width" content="${shareW}"><meta property="og:image:height" content="${shareH}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}">
-<meta name="twitter:image" content="${esc(`${origin}/api/w?id=${id}&og=1`)}">
+<meta name="twitter:image" content="${esc(shareImg)}">
 <link rel="icon" href="/favicon.png">
 <style>
 :root{--ink:#fff7ea;--gold:#ffd27a;--red:#e8333f;--night:#0b1026}
@@ -93,7 +101,8 @@ iframe{display:block;width:100%;height:100%;border:0;border-radius:10px;backgrou
 .bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:12px 0 4px;max-width:1100px;width:100%}
 .btn{appearance:none;border:0;border-radius:999px;padding:12px 18px;font:700 15px system-ui,sans-serif;cursor:pointer;text-decoration:none;color:var(--night);background:var(--gold);min-height:44px;display:inline-flex;align-items:center;gap:6px}
 .btn.red{background:var(--red);color:#fff}.btn.ghost{background:#ffffff1a;color:var(--ink);border:1px solid #ffffff33}
-.tag{width:100%;text-align:center;font-size:13px;opacity:.8;margin:4px 0 0}
+.up{display:none;font-size:14px;opacity:.8}.tag{width:100%;text-align:center;font-size:13px;opacity:.8;margin:4px 0 0}
+@media (max-height:500px) and (pointer:coarse){.up{display:inline}}
 @media (max-height:500px){header{padding:6px 12px}.t p{display:none}.bar{padding:8px 0 0}.tag{display:none}.box{min-height:220px}}
 </style></head>
 <body>
@@ -113,6 +122,7 @@ iframe{display:block;width:100%;height:100%;border:0;border-radius:10px;backgrou
     ${rec.status === 'done' ? '<button class="btn ghost" id="again" type="button">↻ Play again</button>' : ''}
     <button class="btn" id="share" type="button">Share</button>
     <a class="btn red" href="/#workshop">🎁 Make your own</a>
+    <span class="up">Best held upright</span>
   </div>
   <p class="tag">Built by Santa Claude, hold ${esc(SITE.ticker)} to make yours.</p>
 </main>

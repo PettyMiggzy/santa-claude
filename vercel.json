@@ -14,11 +14,12 @@
       "maxDuration": 60
     },
     "api/wish.js": {
-      "maxDuration": 300
+      "maxDuration": 300,
+      "includeFiles": "server/kit/**"
     },
     "api/w.js": {
       "maxDuration": 30,
-      "includeFiles": "{server/fonts/**,server/seeds/**,public/pfp/santa-red.jpg}"
+      "includeFiles": "{server/fonts/**,server/seeds/**,server/kit/**,public/pfp/santa-red.jpg}"
     }
   },
   "headers": [

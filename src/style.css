@@ -101,7 +101,14 @@ button { font: inherit; color: inherit; }
 .snd .off, .snd.muted .on { display: none; }
 .snd.muted .off { display: block; }
 .me-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.04); font: 500 0.82rem/1 var(--mono); cursor: pointer; }
-@media (max-width: 900px) { .nav { display: none; } }
+.menu { display: none; position: relative; }
+.menu summary { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line-2); background: rgba(255, 255, 255, 0.03); display: grid; place-items: center; cursor: pointer; list-style: none; }
+.menu summary::-webkit-details-marker { display: none; }
+.menu svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.menu nav { position: absolute; right: 0; top: calc(100% + 10px); min-width: 220px; max-height: calc(100svh - var(--header-h) - 20px); overflow-y: auto; padding: 8px; border-radius: 18px; border: 1px solid var(--line-2); background: #0d0f16; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7); }
+.menu nav a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 12px; text-decoration: none; color: var(--tx); }
+.menu nav a:hover, .menu nav a:focus-visible { background: rgba(255, 255, 255, 0.07); }
+@media (max-width: 900px) { .nav { display: none; } .menu { display: block; } }
 @media (max-width: 520px) { .signin-h, .brand-name { display: none; } .top-in { gap: 8px; } }
 
 /* ── hero: the AI ─────────────────────────────────────── */
@@ -118,6 +125,11 @@ button { font: inherit; color: inherit; }
 .hero-title em { color: var(--gold); text-shadow: 0 0 40px rgba(255, 213, 154, 0.25); }
 .hero-tag { margin: 14px auto 0; max-width: 46ch; color: var(--tx-2); font-size: clamp(0.98rem, 1.6vw, 1.1rem); }
 .hero-tag b { color: var(--tx); font-weight: 500; }
+.xmas { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-top: 12px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255, 213, 154, 0.45); background: rgba(255, 213, 154, 0.09); color: var(--tx); text-decoration: none; font-size: 0.92rem; transition: background 0.2s, border-color 0.2s; }
+.xmas[hidden], .hero.chatting .xmas { display: none; }
+.xmas:hover { background: rgba(255, 213, 154, 0.18); border-color: var(--gold); }
+.xmas b { color: var(--gold); font-weight: 600; }
+.xmas-sub { color: var(--tx-2); }
 .convo { width: 100%; margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 12px; flex: 0 1 auto; min-height: 0; }
 .convo > * { flex: none; }
 
@@ -439,6 +451,9 @@ input.who { color: var(--tx); outline: 0; width: 140px; }
 @media (prefers-reduced-motion: reduce) { .whisper-star { animation: none; } }
 
 /* ── Santa's Workshop ─────────────────────────────────── */
+/* the animated workshop (src/elves.js, loaded when near) keeps its room while it loads */
+.ew-slot:empty { aspect-ratio: 1200 / 470; border-radius: var(--radius); background: radial-gradient(60% 80% at 50% 40%, #1a1430, #0d1224); margin: 0 0 clamp(18px, 3vw, 26px); }
+@media (max-width: 639px) { .ew-slot:empty { aspect-ratio: 600 / 670; } }
 .ws-maker textarea { width: 100%; resize: vertical; min-height: 64px; padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(0, 0, 0, 0.3); color: var(--tx); font: 400 1rem/1.5 var(--sans); outline: 0; }
 .ws-maker textarea:focus { border-color: rgba(255, 213, 154, 0.45); }
 .ws-go { display: flex; align-items: center; gap: 12px; flex: none; }
@@ -463,20 +478,28 @@ input.who { color: var(--tx); outline: 0; width: 140px; }
 .ws-tabs .pill[aria-selected='true'] { background: var(--tx); color: #0a0a0c; border-color: var(--tx); }
 .ws-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
 .ws-empty { grid-column: 1 / -1; margin: 0; padding: 28px; text-align: center; color: var(--mute); border: 1px dashed var(--line-2); border-radius: var(--radius); }
-.ws-tile { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--tx); border-radius: 16px; overflow: hidden; background: var(--glass); border: 1px solid var(--line); padding-bottom: 10px; transition: transform 0.2s ease, border-color 0.2s ease; }
-.ws-tile:hover { transform: translateY(-3px); border-color: rgba(255, 213, 154, 0.45); }
-.ws-tile-art { display: block; aspect-ratio: 1200 / 630; background: #0b1026; }
-.ws-tile-art { padding: 7px; background: linear-gradient(145deg, #8a5a2b, #5b3716 45%, #a8743b); box-shadow: 0 0 0 1px #e7b866 inset; }
-.ws-tile-scr { display: grid; place-items: center; height: 100%; border-radius: 8px; padding: 10px; text-align: center; background: radial-gradient(120% 90% at 50% 20%, #2a3a86, #0b1026); }
-.ws-tile-scr i { font: 800 clamp(0.95rem, 2.2vw, 1.15rem)/1.15 var(--sans); font-style: normal; color: #fff7ea; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-.ws-tile-art { position: relative; }
-.ws-tile-t { padding: 6px 12px 0; font-weight: 500; font-size: 0.88rem; color: var(--tx-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ws-tile-m { padding: 0 12px; font-size: 0.82rem; color: var(--mute); }
+.ws-tile { display: flex; flex-direction: column; gap: 3px; text-decoration: none; color: var(--tx); border-radius: 16px; overflow: hidden; background: var(--glass); border: 1px solid var(--line); padding-bottom: 12px; transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }
+.ws-tile:hover, .ws-tile:focus-visible { transform: translateY(-4px); border-color: rgba(255, 213, 154, 0.5); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 213, 154, 0.25); }
+.ws-tile-art { position: relative; display: block; aspect-ratio: 16 / 9; overflow: hidden; background: #0b1026; }
+.ws-tile-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 0.35s ease; }
+.ws-tile:hover .ws-tile-art img { transform: scale(1.05); }
+.ws-tile-icon { position: absolute; inset: 0; display: grid; place-items: center; font-size: clamp(2.6rem, 7vw, 3.6rem); background: radial-gradient(90% 90% at 30% 20%, hsl(var(--h1) 75% 58%), hsl(var(--h2) 70% 22%)); text-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); }
+.ws-kind, .ws-badge { position: absolute; top: 8px; padding: 3px 9px; border-radius: 999px; font: 700 0.72rem/1.4 var(--sans); letter-spacing: 0.02em; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ws-kind { right: 8px; background: rgba(8, 10, 30, 0.6); color: #fff7ea; }
+.ws-badge { left: 8px; }
+.ws-badge-pick { background: linear-gradient(#ffe08a, #ffb53d); color: #3a1600; }
+.ws-badge-vip { background: rgba(232, 51, 63, 0.9); color: #fff; }
+.ws-play { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center; padding-left: 4px; font-size: 1.3rem; color: #3a1600; background: linear-gradient(#ffe08a, #ffb53d); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); opacity: 0; transform: scale(0.7); transition: opacity 0.2s ease, transform 0.2s ease; }
+.ws-tile:hover .ws-play, .ws-tile:focus-visible .ws-play { opacity: 1; transform: scale(1); }
+.ws-tile-n { padding: 10px 12px 0; font: 800 1rem/1.25 var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-tile-t { padding: 0 12px; font-size: 0.84rem; color: var(--tx-2, rgba(243, 238, 230, 0.7)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ws-tile-m { padding: 2px 12px 0; font-size: 0.78rem; color: var(--mute); }
 .ws-fine { margin: 18px 0 0; font-size: 0.8rem; color: var(--mute); }
 @media (max-width: 640px) {
   .ws-go { width: 100%; justify-content: space-between; }
   .ws-go .btn { flex: 1; justify-content: center; }
   .ws-frame { aspect-ratio: 3 / 4; }
+  .ws-tile-art:has(.ws-badge) .ws-kind { display: none; }
   .ws-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 @media (max-height: 500px) and (orientation: landscape) { .ws-frame { aspect-ratio: auto; height: 78vh; } }

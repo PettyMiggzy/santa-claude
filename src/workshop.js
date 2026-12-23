@@ -12,6 +12,37 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 // what Santa says while he builds: a shuffled run of the workshop lines
 const LINES = () => [...SANTA_LINES.building].sort(() => Math.random() - 0.5).slice(0, 12);
+const reducedMotion = () => document.documentElement.classList.contains('reduced');
+const STEP_NAMES = ['Reading the wish', 'Building', 'Testing', 'Wrapping'];
+const stepOf = (stage) => (stage === 'testing' || stage === 'fixing' ? 2 : stage === 'wrapping' ? 3 : 1);
+
+// The animated workshop above the wish box (src/elves.js) loads only when it's about to scroll into view.
+// It is told the real state of a wish; calls made before it has loaded are replayed when it arrives.
+function workshopScene(slot) {
+  let scene = null;
+  let wish = null;
+  let last = null;
+  if (slot && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      import('./elves.js')
+        .then(({ createScene }) => {
+          scene = createScene(slot, { reduced: reducedMotion() });
+          if (wish && last && last[0] !== 'reading') scene.reading(wish);
+          if (last) scene[last[0]](...last[1]);
+        })
+        .catch((e) => console.error('workshop scene', e));
+    }, { rootMargin: '400px 0px' });
+    io.observe(slot);
+  }
+  return (method, ...args) => {
+    if (method === 'reading') wish = args[0];
+    last = method === 'done' || method === 'failed' || method === 'refused' || method === 'slow' ? null : [method, args];
+    if (scene) scene[method](...args);
+    if (!last) wish = null;
+  };
+}
 
 export function initWorkshop() {
   const root = $('#workshop');
@@ -26,6 +57,7 @@ export function initWorkshop() {
   const bar = $('[data-ws-bar]', root);
   const out = $('[data-ws-out]', root);
   const pay = $('[data-ws-pay]', root);
+  const scene = workshopScene($('[data-ew]', root));
   let q = null;
   let busy = false;
 
@@ -129,41 +161,62 @@ export function initWorkshop() {
     busy = true;
     btn.disabled = true;
     think(true);
-    setStatus('Santa is reading your wish…', 0.03);
+    // the bar shows the real step the server reports (no guessing by the clock); Santa's lines are just chatter
+    let step = 0;
+    const progress = () => (step + 0.5) / STEP_NAMES.length;
+    setStatus('Santa is reading your wish…', progress());
+    scene('reading', wish);
     const lines = LINES();
+    let line = 0;
     const started = Date.now();
-    const expect = vip.checked ? 45_000 : 120_000; // roughly how long each kind takes
-    const tick = setInterval(() => {
-      const p = Math.min(0.95, (Date.now() - started) / expect);
-      setStatus(lines[Math.min(lines.length - 1, Math.floor(p * lines.length))], p);
-    }, 2500);
+    const tick = setInterval(() => step > 0 && setStatus(`${STEP_NAMES[step]}… ${lines[line++ % lines.length]}`, progress()), 8000);
+    let id = null;
     try {
       const r = await fetch('/api/wish', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ wish, vip: vip.checked }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) {
-        if (j.code === 'free_used' || j.code === 'signin_vip') {
-          setStatus(j.error);
-          if (!q?.signedIn && confirm(`${j.error}\n\nSign in now?`)) signIn();
-          return;
-        }
-        throw new Error(j.error || 'Santa dropped his hammer. Try again.');
+        const msg = j.error || 'Santa dropped his hammer. Try again.';
+        setStatus(msg);
+        scene('refused', msg, j.code === 'wish' ? 'wish' : r.status === 402 ? 'quota' : 'busy');
+        if ((j.code === 'free_used' || j.code === 'signin_vip') && !q?.signedIn && confirm(`${msg}\n\nSign in now?`)) signIn();
+        return;
       }
+      id = j.id;
       loadQuota();
+      step = 1;
+      scene('building', null);
+      setStatus(`Building… ${lines[line++]}`, progress());
       for (;;) {
         await new Promise((res) => setTimeout(res, 3000));
-        const s = await (await fetch(`/api/wish?id=${j.id}`)).json().catch(() => ({}));
+        const s = await (await fetch(`/api/wish?id=${id}`)).json().catch(() => ({}));
         if (s.status === 'done') {
           sfx('bells');
+          scene('done', s.title);
           setStatus(`${pick(SANTA_LINES.done)} “${s.title}” is on the Workshop Wall.`);
-          show(j.id, s.title);
-          loadWall();
+          show(id, s.title);
+          // the Wall refreshes as the present drops down the chute
+          const newId = id;
+          setTimeout(() => loadWall(newId), reducedMotion() ? 0 : 3300);
           break;
         }
         if (s.status === 'failed') throw new Error('That one fell apart on the workbench. Try again or change your wish a little.');
-        if (Date.now() - started > 330_000) throw new Error('Santa is taking too long. Check the Workshop Wall in a minute.');
+        if (s.status === 'building') {
+          const next = stepOf(s.stage);
+          if (next !== step) (step = next), setStatus(`${STEP_NAMES[step]}… ${lines[line++ % lines.length]}`, progress());
+          scene('building', s.stage);
+        }
+        if (Date.now() - started > 330_000) {
+          const msg = 'Santa is taking too long. Check the Workshop Wall in a minute.';
+          setStatus(msg);
+          scene('slow', msg);
+          break;
+        }
       }
     } catch (err) {
-      setStatus(err.message || 'Something went wrong.');
+      const msg = err.message || 'Something went wrong.';
+      setStatus(msg);
+      if (id) scene('failed', msg);
+      else scene('refused', msg, 'busy');
     } finally {
       clearInterval(tick);
       think(false);
@@ -175,10 +228,11 @@ export function initWorkshop() {
   // ── the wall ──
   const grid = $('[data-ws-grid]', root);
   let sort = 'new';
-  async function loadWall() {
+  // fresh: the id of a toy that was just built (skips the 20 s cache and makes its tile land on the Wall)
+  async function loadWall(fresh) {
     let j;
     try {
-      j = await (await fetch(`/api/wall?sort=${sort}`)).json();
+      j = await (await fetch(`/api/wall?sort=${sort}${fresh ? `&fresh=${fresh}` : ''}`)).json();
     } catch {
       return;
     }
@@ -186,16 +240,24 @@ export function initWorkshop() {
       grid.innerHTML = '<p class="ws-empty">Nothing on the wall yet. Be the first wish!</p>';
       return;
     }
-    grid.innerHTML = j.builds
-      .map(
-        (b) => `
+    grid.innerHTML = j.builds.map(tile).join('');
+    if (fresh) $(`.ws-tile[href="/w/${fresh}"]`, grid)?.classList.add('ws-new');
+  }
+  // a tile: the toy's screenshot or painted cover; without one, its own icon on a colour picked from its id
+  const HUES = [[350, 20], [205, 250], [145, 185], [265, 300], [25, 45], [185, 215]];
+  function tile(b) {
+    const [h1, h2] = HUES[[...b.id].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
+    const art =
+      `<span class="ws-tile-icon" style="--h1:${h1};--h2:${h2}">${esc(b.icon || (b.kind === 'card' ? '💌' : '🎮'))}</span>` +
+      (b.img ? `<img src="${esc(b.img)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : '');
+    const badge = b.pick ? '<span class="ws-badge ws-badge-pick">★ Santa’s pick</span>' : b.vip ? '<span class="ws-badge ws-badge-vip">VIP</span>' : '';
+    return `
       <a class="ws-tile" href="/w/${b.id}">
-        <span class="ws-tile-art" aria-hidden="true"><span class="ws-tile-scr"><i>${esc(b.title)}</i></span></span>
+        <span class="ws-tile-art">${art}${badge}<span class="ws-kind">${b.kind === 'card' ? '💌 Card' : '🎮 Game'}</span><span class="ws-play" aria-hidden="true">▶</span></span>
+        <span class="ws-tile-n">${esc(b.title)}</span>
         <span class="ws-tile-t">“${esc(b.wish)}”</span>
-        <span class="ws-tile-m">▶ ${fmt(b.plays)} play${b.plays === 1 ? '' : 's'}${b.vip ? ' · VIP' : ''}</span>
-      </a>`,
-      )
-      .join('');
+        <span class="ws-tile-m">▶ ${b.plays ? `${fmt(b.plays)} play${b.plays === 1 ? '' : 's'}` : 'Play it first'}${b.by && b.by !== 'Santa' ? ` · by ${esc(b.by)}` : ''}</span>
+      </a>`;
   }
   $$('[data-ws-sort]', root).forEach((b) =>
     b.addEventListener('click', () => {

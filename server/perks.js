@@ -80,14 +80,18 @@ async function holdingOf(env, kv, address) {
   const key = `hold:${address}`;
   const cached = await kv.get(key);
   if (cached != null) return cached;
-  let h = 0;
   try {
-    h = await tokenBalance(env, address, SITE.contractAddress);
+    const h = await tokenBalance(env, address, SITE.contractAddress);
+    await kv.set(key, h, 600);
+    await kv.set(`holdlast:${address}`, h, DAY);
+    return h;
   } catch (e) {
+    // Solana didn't answer: use the last balance seen today, and ask again in 20 s (a holder must not lose their tier for it)
     console.error('balance check failed', e.message);
+    const last = Number(await kv.get(`holdlast:${address}`)) || 0;
+    await kv.set(key, last, 20);
+    return last;
   }
-  await kv.set(key, h, 600);
-  return h;
 }
 
 /** Everything the page needs to show the visitor's status. */

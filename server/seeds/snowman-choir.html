@@ -1,0 +1,981 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="elf-kit" content="1">
+<title>Snowman Choir</title>
+</head><body>
+<script>/* Elf Kit: the little game engine every Santa's Workshop toy runs on. One global, K.
+   A toy calls K.game({...}) once. The kit owns the canvas, scaling, input, title / game over screens,
+   HUD, sound, music, particles and juice; the toy only writes its own gameplay. No network, no storage. */
+(function () {
+  'use strict';
+  var VIEWS = { portrait: [540, 960], landscape: [960, 540], square: [720, 720] };
+  var cv = document.createElement('canvas');
+  var ctx = cv.getContext('2d');
+  var ui = document.createElement('div');
+  ui.id = 'k-ui';
+  var hud = document.createElement('div');
+  hud.id = 'k-hud';
+  var css =
+    'html,body{margin:0;height:100%;overflow:hidden;background:#0b1026;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}' +
+    'canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}' +
+    '#k-ui,#k-hud{position:fixed;inset:0;pointer-events:none;font-family:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;color:#fff7ea}' +
+    '#k-hud{display:flex;justify-content:space-between;align-items:flex-start;padding:max(10px,env(safe-area-inset-top)) 12px 0;gap:8px}' +
+    '.k-chip{background:rgba(8,10,30,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:6px 14px;font-weight:800;font-size:18px;min-width:44px;text-align:center;white-space:nowrap;transition:transform .12s}' +
+    '.k-chip.bump{transform:scale(1.25)}' +
+    '.k-mid{display:flex;gap:8px}.k-r{display:flex;gap:8px;pointer-events:auto}' +
+    '.k-btn-s{pointer-events:auto;cursor:pointer;border:1px solid rgba(255,255,255,.2);background:rgba(8,10,30,.45);color:#fff;border-radius:999px;width:40px;height:40px;font-size:18px;display:grid;place-items:center;padding:0}' +
+    '.k-screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:auto;background:radial-gradient(ellipse at center,rgba(5,8,25,.35),rgba(5,8,25,.78));animation:kfade .35s ease}' +
+    '.k-icon{font-size:84px;line-height:1;filter:drop-shadow(0 8px 18px rgba(0,0,0,.45));animation:kbob 2.4s ease-in-out infinite}' +
+    '.k-title{margin:14px 0 6px;font-size:clamp(32px,8vw,56px);font-weight:900;letter-spacing:-.01em;line-height:1.05;color:#ffe6a8;text-shadow:0 3px 0 #b5522c,0 8px 22px rgba(0,0,0,.55)}' +
+    '.k-how{max-width:440px;margin:6px 0 0;font-size:17px;line-height:1.45;opacity:.92}' +
+    '.k-big{font-size:clamp(44px,12vw,76px);font-weight:900;color:#fff;margin:4px 0;text-shadow:0 6px 20px rgba(0,0,0,.5)}' +
+    '.k-sub{font-size:16px;opacity:.85;margin:2px 0}' +
+    '.k-go{margin-top:22px;border:0;cursor:pointer;font:900 22px ui-rounded,"Nunito",system-ui,sans-serif;color:#3a1600;background:linear-gradient(#ffe08a,#ffb53d);padding:16px 40px;border-radius:999px;box-shadow:0 6px 0 #b8621b,0 14px 30px rgba(0,0,0,.4);animation:kpulse 1.6s ease-in-out infinite;min-height:56px}' +
+    '.k-go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8621b}' +
+    // short frames (a phone held sideways): everything on the start and end screens has to fit above the fold
+    '@media (max-height:380px){.k-icon{font-size:34px;line-height:1}.k-title{margin:4px 0 2px;font-size:28px}.k-how{font-size:15px;line-height:1.3;max-width:640px;margin:2px 0 0}.k-go{margin-top:10px;padding:8px 30px;min-height:46px;font-size:19px}}' +
+    '.k-new{display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:#ff4d6d;font-weight:900;font-size:14px;animation:kpulse 1s infinite}' +
+    '.k-banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-weight:900;font-size:clamp(30px,8vw,54px);color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.35),0 10px 30px rgba(0,0,0,.5);-webkit-text-stroke:2px rgba(40,10,30,.55);paint-order:stroke fill;animation:kban 1.6s ease forwards;pointer-events:none}' +
+    '.k-banner small{display:block;font-size:.42em;font-weight:700;opacity:.9;margin-top:4px}' +
+    '@keyframes kfade{from{opacity:0}to{opacity:1}}@keyframes kbob{50%{transform:translateY(-10px) rotate(-4deg)}}' +
+    '@keyframes kpulse{50%{transform:scale(1.06)}}@keyframes kban{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.08)}25%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}';
+  var st = document.createElement('style');
+  st.textContent = css;
+
+  // ── helpers ──────────────────────────────────────────
+  var M = Math;
+  function rand(a, b) { if (b === undefined) { b = a; a = 0; } return a + M.random() * (b - a); }
+  function randi(a, b) { return M.floor(rand(a, b + 1)); }
+  function pick(a) { return a[M.floor(M.random() * a.length)]; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function dist(a, b, c, d) { if (typeof a === 'object') { d = b.y; c = b.x; b = a.y; a = a.x; } return M.hypot(c - a, d - b); }
+  function hit(a, b) { return dist(a.x, a.y, b.x, b.y) < (a.r || 0) + (b.r || 0); }
+  function rectHit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+  function chance(p) { return M.random() < p; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = M.floor(M.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  var ease = {
+    linear: function (t) { return t; },
+    in: function (t) { return t * t; },
+    out: function (t) { return 1 - (1 - t) * (1 - t); },
+    inOut: function (t) { return t < 0.5 ? 2 * t * t : 1 - M.pow(-2 * t + 2, 2) / 2; },
+    back: function (t) { var c = 1.70158; return 1 + (c + 1) * M.pow(t - 1, 3) + c * M.pow(t - 1, 2); },
+    elastic: function (t) { return t === 0 || t === 1 ? t : M.pow(2, -10 * t) * M.sin((t * 10 - 0.75) * (2 * M.PI / 3)) + 1; },
+    bounce: function (t) { var n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + 0.75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + 0.9375; return n * (t -= 2.625 / d) * t + 0.984375; },
+  };
+
+  // ── audio: everything synthesized ────────────────────
+  var ac = null, master = null, musicGain = null, muted = false;
+  function audio() {
+    if (ac) return ac;
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      master = ac.createGain(); master.gain.value = 0.55; master.connect(ac.destination);
+      musicGain = ac.createGain(); musicGain.gain.value = 0.22; musicGain.connect(master);
+    } catch (e) { ac = null; }
+    return ac;
+  }
+  function tone(f, dur, type, vol, slide, when, dest) {
+    if (!ac || muted) return;
+    var t = ac.currentTime + (when || 0);
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'square'; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(M.max(20, slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.2, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol, hp, when) {
+    if (!ac || muted) return;
+    var t = ac.currentTime + (when || 0);
+    var n = M.floor(ac.sampleRate * dur), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = (M.random() * 2 - 1) * (1 - i / n);
+    var s = ac.createBufferSource(); s.buffer = b;
+    var f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 800;
+    var g = ac.createGain(); g.gain.value = vol || 0.25;
+    s.connect(f); f.connect(g); g.connect(master); s.start(t);
+  }
+  var SFX = {
+    coin: function () { tone(988, 0.08, 'square', 0.15); tone(1319, 0.22, 'square', 0.15, 0, 0.07); },
+    pop: function () { tone(520, 0.09, 'sine', 0.3, 1100); },
+    jump: function () { tone(300, 0.18, 'square', 0.12, 720); },
+    hit: function () { noise(0.22, 0.35, 300); tone(160, 0.25, 'sawtooth', 0.18, 50); },
+    lose: function () { tone(440, 0.18, 'triangle', 0.25); tone(330, 0.18, 'triangle', 0.25, 0, 0.18); tone(220, 0.45, 'triangle', 0.25, 110, 0.36); },
+    win: function () { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, 0.22, 'square', 0.13, 0, i * 0.1); }); tone(1568, 0.5, 'triangle', 0.15, 0, 0.42); },
+    power: function () { for (var i = 0; i < 6; i++) tone(400 + i * 140, 0.07, 'square', 0.1, 0, i * 0.045); },
+    whoosh: function () { noise(0.3, 0.18, 1800); },
+    bell: function () { tone(1760, 0.6, 'sine', 0.18); tone(2637, 0.4, 'sine', 0.08); tone(880, 0.8, 'sine', 0.08); },
+    click: function () { tone(1200, 0.03, 'square', 0.08); },
+    tick: function () { tone(1800, 0.025, 'square', 0.06); },
+    combo: function (n) { tone(660 * M.pow(1.0595, M.min(24, n || 1) * 2), 0.12, 'square', 0.13); },
+    boom: function () { noise(0.5, 0.45, 80); tone(90, 0.5, 'sine', 0.35, 30); },
+    shoot: function () { tone(880, 0.1, 'square', 0.09, 220); },
+    sparkle: function () { for (var i = 0; i < 5; i++) tone(1500 + M.random() * 1500, 0.12, 'sine', 0.06, 0, i * 0.05); },
+  };
+  function sfx(name, n) { audio(); if (SFX[name]) SFX[name](n); }
+
+  // music: little public-domain carols on a music box, with a soft bass. note names -> freq
+  function nf(n) { if (!n || n === '-') return 0; var m = /^([A-G])(#|b)?(\d)$/.exec(n); var k = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + (m[3] - 4) * 12; return 440 * M.pow(2, k / 12); }
+  var SONGS = {
+    // Jingle Bells (J. Pierpont, 1857)
+    jolly: { bpm: 168, wave: 'triangle', n: 'E5 E5 E5 - E5 E5 E5 - E5 G5 C5 D5 E5 - - - F5 F5 F5 F5 F5 E5 E5 E5 E5 D5 D5 E5 D5 - G5 - E5 E5 E5 - E5 E5 E5 - E5 G5 C5 D5 E5 - - - F5 F5 F5 F5 F5 E5 E5 E5 G5 G5 F5 D5 C5 - - -', b: 'C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - F3 - C3 - C3 - G3 - D3 - G3 - G3 - B2 - C3 - G3 - C3 - G3 - C3 - G3 - C3 - G3 - F3 - C3 - C3 - G3 - G3 - G3 - C3 - C3 -' },
+    // Deck the Halls (Welsh traditional)
+    bright: { bpm: 150, wave: 'square', n: 'G5 - F5 E5 D5 - C5 - D5 - E5 - C5 - - - D5 E5 F5 D5 E5 - D5 C5 B4 - C5 - - - - - G5 - F5 E5 D5 - C5 - D5 - E5 - C5 - - - D5 E5 F5 D5 E5 - D5 C5 B4 - C5 - - - - -', b: 'C3 - - - G3 - - - C3 - - - A2 - - - F2 - - - C3 - G2 - G2 - C3 - G2 - C3 - C3 - - - G3 - - - C3 - - - A2 - - - F2 - - - C3 - G2 - G2 - C3 - G2 - C3 -' },
+    // O Christmas Tree (German traditional)
+    calm: { bpm: 96, wave: 'sine', n: 'C5 - F5 F5 F5 - G5 - A5 A5 A5 - - - A5 G5 A5 Bb5 E5 - G5 - F5 - - - - - C6 C6 A5 D6 - C6 C6 Bb5 - Bb5 - Bb5 G5 C6 - Bb5 Bb5 A5 - - - - -', b: 'F3 - - - C3 - - - F3 - - - - - - - F3 - - - C3 - - - F3 - - - - - - - F3 - - - Bb2 - - - F3 - - - C3 - - - F3 - - - - - - -' },
+    // God Rest Ye Merry Gentlemen (English traditional): a spookier, minor groove
+    mystery: { bpm: 132, wave: 'triangle', n: 'E5 - E5 - B5 - B5 - A5 - G5 - F#5 - E5 - D5 - E5 - F#5 - G5 - A5 - B5 - - - - - E5 - E5 - B5 - B5 - A5 - G5 - F#5 - E5 - D5 - E5 - F#5 - G5 - A5 - B5 - - - - -', b: 'E3 - B2 - E3 - B2 - C3 - G2 - D3 - A2 - B2 - - - D3 - - - E3 - B2 - E3 - - - E3 - B2 - E3 - B2 - C3 - G2 - D3 - A2 - B2 - - - D3 - - - E3 - B2 - E3 - - -' },
+  };
+  var musicOn = null, musicTimer = 0, musicStep = 0, musicNext = 0;
+  function music(name) {
+    musicOn = name && SONGS[name] ? name : null; musicStep = 0; musicNext = 0;
+  }
+  function musicTick() {
+    if (!ac || !musicOn || muted || paused) return;
+    var s = SONGS[musicOn], notes = s.n.split(' '), bass = s.b.split(' '), step = 60 / s.bpm / 2;
+    if (!musicNext) musicNext = ac.currentTime + 0.05;
+    while (musicNext < ac.currentTime + 0.25) {
+      var when = musicNext - ac.currentTime;
+      var f = nf(notes[musicStep % notes.length]), fb = nf(bass[musicStep % bass.length]);
+      if (f) { tone(f, step * 1.8, s.wave, 0.5, 0, when, musicGain); tone(f * 2, step * 0.9, 'sine', 0.12, 0, when, musicGain); }
+      if (fb) tone(fb, step * 1.6, 'triangle', 0.55, 0, when, musicGain);
+      musicStep++; musicNext += step;
+    }
+  }
+
+  // ── emoji sprites (cached, so hundreds per frame stay fast) ──
+  var emojiCache = {};
+  function emojiImg(ch, px) {
+    var key = ch + '|' + px;
+    var c = emojiCache[key];
+    if (c) return c;
+    c = document.createElement('canvas');
+    var s = M.ceil(px * 1.35);
+    c.width = c.height = s;
+    var x = c.getContext('2d');
+    x.font = px + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(ch, s / 2, s / 2 + px * 0.06);
+    emojiCache[key] = c;
+    return c;
+  }
+
+  // ── state ────────────────────────────────────────────
+  var K = (window.K = {});
+  var G = null; // the toy's config
+  var S = null; // the current run's state
+  var W = 540, H = 960, scale = 1, ox = 0, oy = 0, dpr = 1, sw = 0, sh = 0;
+  var phase = 'title', paused = false, last = 0, slowT = 0, slowF = 1, stopT = 0;
+  var parts = [], floats = [], tweens = [], timers = [], flashA = 0, flashC = '#fff', shakeA = 0;
+  var keys = {}, keysHit = {}, ptr = { x: 0, y: 0, down: false, hit: false, up: false, sx: 0, sy: 0, st: 0, dx: 0, dy: 0 };
+  var swipe = null, best = 0, newBest = false, ambient = [];
+  var chips = {};
+
+  function resize() {
+    dpr = M.min(window.devicePixelRatio || 1, 2);
+    sw = window.innerWidth; sh = window.innerHeight;
+    cv.width = M.round(sw * dpr); cv.height = M.round(sh * dpr);
+    scale = M.min(sw / W, sh / H);
+    ox = (sw - W * scale) / 2; oy = (sh - H * scale) / 2;
+    K.left = -ox / scale; K.top = -oy / scale; K.right = W + ox / scale; K.bottom = H + oy / scale;
+  }
+  function toView(cx, cy) { return { x: (cx - ox) / scale, y: (cy - oy) / scale }; }
+
+  // ── input ────────────────────────────────────────────
+  function onDown(e) {
+    audio(); if (ac && ac.state === 'suspended') ac.resume();
+    var p = toView(e.clientX, e.clientY);
+    ptr.x = p.x; ptr.y = p.y; ptr.down = true; ptr.hit = true; ptr.sx = p.x; ptr.sy = p.y; ptr.st = K.time; ptr.dx = ptr.dy = 0;
+    if (phase === 'play' && !paused) {
+      if (G.tap) G.tap(S, p.x, p.y);
+    }
+  }
+  function onMove(e) {
+    var p = toView(e.clientX, e.clientY);
+    ptr.dx += p.x - ptr.x; ptr.dy += p.y - ptr.y; ptr.x = p.x; ptr.y = p.y; ptr.moved = true;
+    if (phase === 'play' && !paused && ptr.down && G.drag) G.drag(S, p.x, p.y);
+  }
+  function onUp(e) {
+    if (!ptr.down) return;
+    var p = toView(e.clientX, e.clientY);
+    ptr.down = false; ptr.up = true;
+    var dx = p.x - ptr.sx, dy = p.y - ptr.sy, d = M.hypot(dx, dy);
+    if (d > 40 && K.time - ptr.st < 0.5) {
+      swipe = M.abs(dx) > M.abs(dy) ? (dx > 0 ? 'right' : 'left') : dy > 0 ? 'down' : 'up';
+      if (phase === 'play' && !paused && G.swipe) G.swipe(S, swipe);
+    }
+    if (phase === 'play' && !paused && G.release) G.release(S, p.x, p.y);
+  }
+  var KEYMAP = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', a: 'left', d: 'right', w: 'up', s: 'down', A: 'left', D: 'right', W: 'up', S: 'down', ' ': 'space', Enter: 'enter', Escape: 'esc', p: 'p' };
+  function onKey(e, down) {
+    var k = KEYMAP[e.key] || e.key;
+    if (['left', 'right', 'up', 'down', 'space'].indexOf(k) >= 0) e.preventDefault();
+    if (down) {
+      audio(); if (ac && ac.state === 'suspended') ac.resume();
+      if (!keys[k]) keysHit[k] = true;
+      if ((k === 'enter' || k === 'space') && (phase === 'title' || phase === 'over')) return start();
+      if ((k === 'esc' || k === 'p') && phase === 'play') return pause(!paused);
+      if (phase === 'play' && !paused && G.key) G.key(S, k);
+    }
+    keys[k] = down;
+  }
+
+  // ── juice ────────────────────────────────────────────
+  function burst(x, y, o) {
+    o = o || {};
+    var n = M.min(o.n || 16, M.max(0, 600 - parts.length)); // a cap keeps big bursts from stalling phones
+    for (var i = 0; i < n; i++) {
+      var a = o.angle != null ? o.angle + rand(-(o.spread || 0.6), o.spread || 0.6) : rand(0, M.PI * 2);
+      var sp = rand(0.35, 1) * (o.speed || 260);
+      parts.push({ x: x, y: y, vx: M.cos(a) * sp, vy: M.sin(a) * sp, life: 0, max: rand(0.5, 1) * (o.life || 0.8), size: rand(0.6, 1.2) * (o.size || 7), color: Array.isArray(o.color) ? pick(o.color) : o.color || pick(['#ffd27a', '#ff6b6b', '#7dffb2', '#8fd3ff', '#ffffff']), g: o.gravity == null ? 500 : o.gravity, emoji: o.emoji ? (Array.isArray(o.emoji) ? pick(o.emoji) : o.emoji) : null, rot: rand(0, 6), vr: rand(-8, 8), shape: o.shape || 'circle' });
+    }
+  }
+  function confetti(n) { n = M.min(n || 80, M.max(0, 600 - parts.length)); for (var i = 0; i < n; i++) parts.push({ x: rand(0, W), y: rand(-80, -10), vx: rand(-60, 60), vy: rand(80, 260), life: 0, max: rand(2, 3.5), size: rand(5, 10), color: pick(['#ff4d6d', '#ffd27a', '#7dffb2', '#8fd3ff', '#c99bff', '#fff']), g: 60, rot: rand(0, 6), vr: rand(-10, 10), shape: 'rect' }); }
+  function float(text, x, y, color, size) { floats.push({ text: String(text), x: x, y: y, life: 0, color: color || '#fff', size: size || 30 }); }
+  function shake(a) { shakeA = M.max(shakeA, a == null ? 10 : a); }
+  function flash(c, a) { flashC = c || '#fff'; flashA = a == null ? 0.5 : a; }
+  function slowmo(dur, f) { slowT = dur || 0.4; slowF = f || 0.3; }
+  function hitstop(dur) { stopT = dur || 0.06; }
+  function tween(obj, props, dur, ez, done) {
+    var from = {}; for (var k in props) from[k] = obj[k];
+    var tw = { obj: obj, from: from, to: props, dur: dur || 0.3, t: 0, ease: typeof ez === 'function' ? ez : ease[ez || 'out'], done: done };
+    tweens.push(tw); return tw;
+  }
+  function after(sec, fn) { timers.push({ t: sec, fn: fn }); }
+  function every(sec, fn) { var o = { t: sec, every: sec, fn: fn }; timers.push(o); return o; }
+
+  // ── drawing helpers (view coordinates) ───────────────
+  function emoji(ch, x, y, size, rot, alpha, flip) {
+    var px = M.max(8, M.round((size || 48) * scale * dpr / 4) * 4);
+    var img = emojiImg(ch, M.min(px, 512));
+    var s = (size || 48) * 1.35;
+    ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (flip) ctx.scale(-1, 1); if (alpha != null) ctx.globalAlpha *= alpha;
+    ctx.drawImage(img, -s / 2, -s / 2, s, s); ctx.restore();
+  }
+  function text(str, x, y, o) {
+    o = o || {};
+    ctx.save();
+    ctx.font = (o.weight || 800) + ' ' + (o.size || 28) + 'px ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif';
+    ctx.textAlign = o.align || 'center'; ctx.textBaseline = o.baseline || 'middle';
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    if (o.shadow !== false) { ctx.fillStyle = o.shadow || 'rgba(0,0,0,.35)'; ctx.fillText(str, x, y + M.max(2, (o.size || 28) * 0.08)); }
+    if (o.stroke) { ctx.lineWidth = o.strokeWidth || 6; ctx.strokeStyle = o.stroke; ctx.lineJoin = 'round'; ctx.strokeText(str, x, y); }
+    ctx.fillStyle = o.color || '#fff'; ctx.fillText(str, x, y); ctx.restore();
+  }
+  function rr(x, y, w, h, r, fill, stroke, lw) {
+    ctx.beginPath(); r = M.min(r || 0, w / 2, h / 2);
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.lineWidth = lw || 2; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  function circle(x, y, r, fill, stroke, lw) {
+    ctx.beginPath(); ctx.arc(x, y, M.max(0, r), 0, M.PI * 2);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.lineWidth = lw || 2; ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  function glow(x, y, r, color, a) {
+    var g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.save(); ctx.globalAlpha *= a == null ? 1 : a; ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
+  }
+  function grad(x0, y0, x1, y1, stops) {
+    var g = ctx.createLinearGradient(x0, y0, x1, y1);
+    stops.forEach(function (c, i) { g.addColorStop(i / M.max(1, stops.length - 1), c); });
+    return g;
+  }
+  function line(x0, y0, x1, y1, color, w) { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.strokeStyle = color || '#fff'; ctx.lineWidth = w || 2; ctx.lineCap = 'round'; ctx.stroke(); }
+  function star(x, y, r, points, fill, rot) {
+    points = points || 5; ctx.beginPath();
+    for (var i = 0; i < points * 2; i++) { var a = (i * M.PI) / points + (rot || 0) - M.PI / 2, rr2 = i % 2 ? r * 0.45 : r; ctx.lineTo(x + M.cos(a) * rr2, y + M.sin(a) * rr2); }
+    ctx.closePath(); ctx.fillStyle = fill || '#ffd27a'; ctx.fill();
+  }
+
+  // built-in backdrops, drawn across the whole screen (letterbox included)
+  var stars = [];
+  for (var i = 0; i < 90; i++) stars.push({ x: M.random(), y: M.random() * 0.7, r: M.random() * 1.6 + 0.4, p: M.random() * 6 });
+  var hills = [M.random() * 6, M.random() * 6];
+  function backdrop(kind) {
+    var L = K.left, T = K.top, R = K.right, B = K.bottom, w = R - L, h = B - T, c;
+    kind = kind || 'night';
+    var sky = { night: ['#0b1340', '#1d2a63', '#3b3f8f'], dusk: ['#2b1b5a', '#a3417a', '#ffb36b'], day: ['#5fb7ff', '#a8dcff', '#e9f7ff'], aurora: ['#04121f', '#0b2c3d', '#123b4a'], cosy: ['#2a120c', '#5a2a18', '#8a4a22'], candy: ['#ff9ac2', '#ffc7de', '#fff0f6'], ice: ['#0c2a4a', '#2f6fa3', '#9fd6ff'] }[kind] || kind;
+    ctx.fillStyle = grad(0, T, 0, B, Array.isArray(sky) ? sky : ['#0b1340', '#1d2a63']); ctx.fillRect(L, T, w, h);
+    if (kind === 'night' || kind === 'aurora' || kind === 'ice') {
+      for (var i = 0; i < stars.length; i++) { var s = stars[i]; ctx.globalAlpha = 0.35 + 0.65 * M.abs(M.sin(K.time * 1.3 + s.p)); circle(L + s.x * w, T + s.y * h, s.r, '#fff'); }
+      ctx.globalAlpha = 1;
+    }
+    if (kind === 'aurora') for (var j = 0; j < 3; j++) { ctx.save(); ctx.globalAlpha = 0.18; ctx.globalCompositeOperation = 'lighter'; ctx.beginPath(); for (var x = L; x <= R; x += 20) ctx.lineTo(x, T + h * (0.22 + j * 0.06) + M.sin(x * 0.006 + K.time * 0.6 + j) * 40); ctx.lineTo(R, T); ctx.lineTo(L, T); ctx.fillStyle = ['#3dffa8', '#59d8ff', '#b06bff'][j]; ctx.fill(); ctx.restore(); }
+    if (kind === 'night') { glow(L + w * 0.8, T + h * 0.14, 120, 'rgba(255,240,200,.35)'); circle(L + w * 0.8, T + h * 0.14, 34, '#fff3d2'); }
+    if (kind === 'day') { glow(L + w * 0.18, T + h * 0.12, 140, 'rgba(255,250,200,.6)'); }
+  }
+  function ground(y, color, top) {
+    var L = K.left, R = K.right;
+    ctx.beginPath(); ctx.moveTo(L, K.bottom);
+    for (var x = L; x <= R + 20; x += 20) ctx.lineTo(x, y + M.sin(x * 0.012 + hills[0]) * 10 + M.sin(x * 0.031 + hills[1]) * 5);
+    ctx.lineTo(R, K.bottom); ctx.closePath(); ctx.fillStyle = color || '#eef6ff'; ctx.fill();
+    if (top !== false) { ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 3; ctx.stroke(); }
+  }
+  // ambient snowfall in front of the scene
+  function snow(n) { ambient = []; for (var i = 0; i < (n == null ? 60 : n); i++) ambient.push({ x: rand(K.left, K.right), y: rand(K.top, K.bottom), r: rand(1, 3.2), v: rand(20, 60), p: rand(0, 6) }); }
+  function drawSnow(dt) {
+    for (var i = 0; i < ambient.length; i++) {
+      var f = ambient[i]; f.y += f.v * dt; f.x += M.sin(K.time + f.p) * 12 * dt;
+      if (f.y > K.bottom + 5) { f.y = K.top - 5; f.x = rand(K.left, K.right); }
+      ctx.globalAlpha = 0.75; circle(f.x, f.y, f.r, '#fff');
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ── HUD + screens ────────────────────────────────────
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function escH(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function chip(id, txt) {
+    var c = chips[id];
+    if (!c) return;
+    if (c.textContent !== txt) { c.textContent = txt; c.classList.add('bump'); setTimeout(function () { c.classList.remove('bump'); }, 120); }
+  }
+  function buildHud() {
+    hud.innerHTML = '';
+    var l = el('div', 'k-mid'), m = el('div', 'k-mid'), r = el('div', 'k-r');
+    chips = {};
+    if (G.kind !== 'card') {
+      chips.score = el('div', 'k-chip', (G.scoreIcon || '⭐') + ' 0'); l.appendChild(chips.score);
+      if (G.time) { chips.time = el('div', 'k-chip', '' + G.time); m.appendChild(chips.time); }
+      if (G.lives) { chips.lives = el('div', 'k-chip', ''); r.appendChild(chips.lives); }
+    }
+    var mute = el('button', 'k-btn-s', muted ? '🔇' : '🔊'); mute.setAttribute('aria-label', 'Sound on or off');
+    mute.onclick = function (e) { e.stopPropagation(); muted = !muted; mute.textContent = muted ? '🔇' : '🔊'; if (master) master.gain.value = muted ? 0 : 0.55; };
+    r.appendChild(mute);
+    hud.appendChild(l); hud.appendChild(m); hud.appendChild(r);
+  }
+  function updHud() {
+    if (G.kind === 'card' || phase !== 'play') return;
+    chip('score', (G.scoreIcon || '⭐') + ' ' + M.floor(K.score));
+    if (chips.time) chip('time', '⏱ ' + M.max(0, M.ceil(K.timeLeft)));
+    if (chips.lives) chip('lives', K.lives > 0 ? new Array(M.min(6, K.lives) + 1).join(G.lifeIcon || '❤️') : '💔');
+  }
+  function screen(inner, btn, onGo) {
+    ui.innerHTML = '';
+    var s = el('div', 'k-screen', inner);
+    if (btn) { var b = el('button', 'k-go', escH(btn)); b.onclick = function (e) { e.stopPropagation(); audio(); if (ac && ac.state === 'suspended') ac.resume(); sfx('click'); onGo(); }; s.appendChild(b); }
+    ui.appendChild(s);
+  }
+  function titleScreen() {
+    phase = 'title';
+    screen('<div class="k-icon">' + escH(G.icon || '🎁') + '</div><div class="k-title">' + escH(G.title || 'Santa Toy') + '</div>' + (G.how ? '<p class="k-how">' + escH(G.how) + '</p>' : ''), G.kind === 'card' ? (G.button || 'Open') : (G.button || 'Play'), start);
+  }
+  function banner(big, small) { var b = el('div', 'k-banner', escH(big) + (small ? '<small>' + escH(small) + '</small>' : '')); ui.appendChild(b); setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 1700); }
+
+  // ── flow ─────────────────────────────────────────────
+  function start() {
+    ui.innerHTML = '';
+    phase = 'play'; paused = false; newBest = false;
+    parts = []; floats = []; tweens = []; timers = [];
+    K.score = 0; K.lives = G.lives || 0; K.timeLeft = G.time || 0; K.runTime = 0; K.combo = 0; K.level = 1;
+    S = {};
+    K.state = S;
+    buildHud(); hud.style.visibility = 'visible';
+    if (G.music !== 'none') music(G.music || 'jolly');
+    try { if (G.init) G.init(S); } catch (e) { report(e); }
+    updHud();
+  }
+  function end(win, msg) {
+    if (phase !== 'play') return;
+    phase = 'ending';
+    var sc = M.floor(K.score);
+    if (G.kind !== 'card' && sc > best) { newBest = best > 0 || sc > 0; best = sc; }
+    if (win) { sfx('win'); confetti(120); } else { sfx('lose'); shake(14); }
+    music(null);
+    after(win ? 0.9 : 0.7, function () {
+      phase = 'over'; hud.style.visibility = 'hidden';
+      var inner = '<div class="k-icon">' + escH(win ? G.winIcon || '🏆' : G.loseIcon || '☃️') + '</div>' +
+        '<div class="k-title">' + escH(msg || (win ? 'You did it!' : 'Game over')) + '</div>';
+      if (G.kind !== 'card') inner += '<div class="k-big">' + sc + '</div><div class="k-sub">Best ' + best + '</div>' + (newBest && sc === best && sc > 0 ? '<div class="k-new">NEW BEST!</div>' : '');
+      screen(inner, G.kind === 'card' ? 'Again' : 'Play again', start);
+    });
+  }
+  function pause(on) {
+    if (phase !== 'play') return;
+    paused = on;
+    if (on) screen('<div class="k-title">Paused</div>', 'Resume', function () { ui.innerHTML = ''; paused = false; });
+    else ui.innerHTML = '';
+  }
+
+  // ── main loop ────────────────────────────────────────
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var raw = M.min(0.05, (now - (last || now)) / 1000); last = now;
+    K.time += raw;
+    if (sw !== window.innerWidth || sh !== window.innerHeight) resize();
+    var dt = raw;
+    if (stopT > 0) { stopT -= raw; dt = 0; }
+    if (slowT > 0) { slowT -= raw; dt *= slowF; }
+    if (paused) dt = 0;
+    K.dt = dt;
+    musicTick();
+
+    if (phase === 'play' && dt > 0) {
+      K.runTime += dt;
+      if (G.time) { K.timeLeft -= dt; if (K.timeLeft <= 0) { K.timeLeft = 0; if (G.timeUp) G.timeUp(S); else end(true, G.timeUpText || "Time's up!"); } }
+      try { if (G.update) G.update(S, dt); } catch (e) { report(e); }
+    }
+    var tdt = phase === 'play' ? dt : phase === 'title' ? 0 : raw;
+    if (tdt > 0) {
+      for (var i = timers.length - 1; i >= 0; i--) { var tm = timers[i]; tm.t -= tdt; if (tm.t <= 0) { if (tm.every) tm.t += tm.every; else timers.splice(i, 1); try { tm.fn(); } catch (e) { report(e); } } }
+      for (i = tweens.length - 1; i >= 0; i--) { var tw = tweens[i]; tw.t += tdt; var p = M.min(1, tw.t / tw.dur), e2 = tw.ease(p); for (var k in tw.to) tw.obj[k] = tw.from[k] + (tw.to[k] - tw.from[k]) * e2; if (p >= 1) { tweens.splice(i, 1); if (tw.done) tw.done(); } }
+    }
+    var pdt = dt || (phase === 'play' ? 0 : raw);
+    for (i = parts.length - 1; i >= 0; i--) { var q = parts[i]; q.life += pdt; if (q.life >= q.max) { parts.splice(i, 1); continue; } q.vy += q.g * pdt; q.vx *= 1 - 1.2 * pdt; q.x += q.vx * pdt; q.y += q.vy * pdt; q.rot += q.vr * pdt; }
+    for (i = floats.length - 1; i >= 0; i--) { var fl = floats[i]; fl.life += raw; fl.y -= 60 * raw; if (fl.life > 0.9) floats.splice(i, 1); }
+    shakeA *= M.pow(0.001, raw); flashA = M.max(0, flashA - raw * 2.5);
+
+    // draw
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, sw, sh);
+    var sx = shakeA > 0.3 ? rand(-shakeA, shakeA) : 0, sy = shakeA > 0.3 ? rand(-shakeA, shakeA) : 0;
+    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * (ox + sx), dpr * (oy + sy));
+    try {
+      if (S && G.draw) G.draw(S, ctx);
+      else backdrop(G.backdrop || 'night');
+    } catch (e) { report(e); }
+    for (i = 0; i < parts.length; i++) {
+      q = parts[i]; var a = 1 - q.life / q.max;
+      ctx.globalAlpha = a;
+      if (q.emoji) emoji(q.emoji, q.x, q.y, q.size * 3, q.rot);
+      else if (q.shape === 'rect') { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.color; ctx.fillRect(-q.size / 2, -q.size / 4, q.size, q.size / 2); ctx.restore(); }
+      else if (q.shape === 'star') star(q.x, q.y, q.size, 5, q.color, q.rot);
+      else circle(q.x, q.y, q.size * (0.4 + 0.6 * a), q.color);
+    }
+    ctx.globalAlpha = 1;
+    if (G.snow !== false) drawSnow(raw);
+    for (i = 0; i < floats.length; i++) { fl = floats[i]; text(fl.text, fl.x, fl.y, { size: fl.size * (fl.life < 0.12 ? 0.6 + fl.life * 3.3 : 1), color: fl.color, alpha: 1 - M.max(0, fl.life - 0.5) / 0.4, stroke: 'rgba(0,0,0,.45)', strokeWidth: 5, shadow: false }); }
+    if (flashA > 0) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalAlpha = flashA; ctx.fillStyle = flashC; ctx.fillRect(0, 0, sw, sh); ctx.globalAlpha = 1; }
+    ptr.hit = false; ptr.up = false; ptr.dx = ptr.dy = 0; swipe = null; keysHit = {};
+    updHud();
+  }
+  var reported = 0;
+  function report(e) { if (reported++ < 3 && window.console) console.error('toy error:', e); }
+
+  // ── public API ───────────────────────────────────────
+  Object.defineProperties(K, {
+    W: { get: function () { return W; } }, H: { get: function () { return H; } }, scale: { get: function () { return scale; } },
+    playing: { get: function () { return phase === 'play' && !paused; } }, phase: { get: function () { return phase; } },
+    best: { get: function () { return best; } },
+    muted: { get: function () { return muted; } },
+  });
+  Object.assign(K, {
+    time: 0, dt: 0, score: 0, lives: 0, timeLeft: 0, runTime: 0, combo: 0, level: 1,
+    ctx: ctx, ptr: ptr, ease: ease,
+    left: 0, right: 540, top: 0, bottom: 960,
+    rand: rand, randi: randi, pick: pick, clamp: clamp, lerp: lerp, dist: dist, hit: hit, rectHit: rectHit, chance: chance, shuffle: shuffle,
+    key: function (k) { return !!keys[k]; },
+    pressed: function (k) { return !!keysHit[k]; },
+    tapped: function () { return ptr.hit; },
+    swiped: function () { return swipe; },
+    // -1, 0 or 1: arrow keys / A D, or holding a finger on the left or right half of the screen
+    dirX: function () { var d = (keys.right ? 1 : 0) - (keys.left ? 1 : 0); if (!d && ptr.down) d = ptr.x < W / 2 ? -1 : 1; return d; },
+    dirY: function () { return (keys.down ? 1 : 0) - (keys.up ? 1 : 0); },
+    addScore: function (n, x, y, color) {
+      K.score += n;
+      if (x != null) float((n > 0 ? '+' : '') + n, x, y, color || '#ffe08a');
+    },
+    hurt: function (x, y) {
+      if (!G.lives) return end(false);
+      K.lives--; sfx('hit'); shake(12); flash('#ff3355', 0.35); hitstop(0.08);
+      if (x != null) burst(x, y, { color: ['#ff4d6d', '#ffffff'], n: 20 });
+      if (K.lives <= 0) end(false, G.loseText);
+      return K.lives;
+    },
+    over: function (msg) { end(false, msg || G.loseText); },
+    win: function (msg) { end(true, msg || G.winText); },
+    levelUp: function (sub) { K.level++; sfx('power'); banner('Level ' + K.level, sub); flash('#fff', 0.25); },
+    banner: banner,
+    // grows from a to b over `secs` seconds of play (difficulty ramps)
+    ramp: function (a, b, secs) { return lerp(a, b, clamp(K.runTime / (secs || 60), 0, 1)); },
+    sfx: sfx, tone: function (f, d, type, vol, slide) { audio(); tone(f, d || 0.15, type || 'square', vol || 0.15, slide); }, music: music,
+    // for toys that build their own instruments or voices: the kit's audio context and its output (so mute still works)
+    audioOut: function () { audio(); return ac ? { ctx: ac, out: master } : null; },
+    burst: burst, confetti: confetti, float: float, shake: shake, flash: flash, slowmo: slowmo, hitstop: hitstop,
+    tween: tween, after: after, every: every,
+    emoji: emoji, text: text, rr: rr, circle: circle, glow: glow, grad: grad, line: line, star: star,
+    backdrop: backdrop, ground: ground, snow: snow,
+    game: function (cfg) {
+      G = cfg || {};
+      var v = VIEWS[G.view] || (Array.isArray(G.view) ? G.view : VIEWS.portrait);
+      W = v[0]; H = v[1];
+      document.title = G.title || 'Santa Toy';
+      document.head.appendChild(st);
+      document.body.appendChild(cv); document.body.appendChild(hud); document.body.appendChild(ui);
+      resize();
+      if (G.snow !== false) snow(G.snow === true || G.snow == null ? 50 : G.snow);
+      window.addEventListener('resize', resize);
+      cv.addEventListener('pointerdown', onDown);
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+      window.addEventListener('keydown', function (e) { onKey(e, true); });
+      window.addEventListener('keyup', function (e) { onKey(e, false); });
+      window.addEventListener('blur', function () { keys = {}; if (phase === 'play' && G.kind !== 'card') pause(true); });
+      document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+      buildHud(); hud.style.visibility = 'hidden';
+      // a preview of the scene sits behind the title screen
+      // (on the next tick, so data the toy declares below its K.game call already exists)
+      titleScreen();
+      setTimeout(function () {
+        if (phase !== 'title') return;
+        S = {}; K.state = S;
+        try { if (G.init) G.init(S); } catch (e) { report(e); S = null; }
+        timers = []; tweens = []; parts = []; music(null);
+      }, 0);
+      if (G.autostart) setTimeout(start, 0);
+      requestAnimationFrame(frame);
+    },
+  });
+})();
+</script>
+<script>// TITLE: Snowman Choir
+// Four snowmen sing carols. Hold anywhere and slide up and down: the lead snowman sings that pitch (and slide left or
+// right to change his vowel: oo, ah, ee). Carol notes drift in from the right; sing them as they cross the line.
+// Good notes in a row bring the rest of the choir in, each singing his own harmony under you. From the third carol
+// the notes are coloured by vowel: sing the right vowel for double points. Long golden notes set off a snow shower.
+// Missed notes cool the audience; five carols (all public domain) win a standing ovation. All sound is synthesized.
+const ROWS = 11, SKY_T = 132, SKY_B = 596, ROW_H = (SKY_B - SKY_T) / (ROWS - 1), NOWX = 150;
+const DEG = { G4: 0, A4: 1, B4: 2, C5: 3, D5: 4, E5: 5, F5: 6, G5: 7, A5: 8, B5: 9, C6: 10 };
+const STEPS = [0, 2, 4, 5, 7, 9, 11];
+const NAMES = ['G', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'A', 'B', 'C'];
+const VOWELS = { u: { name: 'oo', col: '#7fc8ff', at: 0.12 }, a: { name: 'ah', col: '#ffd45e', at: 0.5 }, i: { name: 'ee', col: '#ff8fc4', at: 0.88 } };
+// formants (Hz) for oo, oh, ah, eh, ee; the vowel slider blends between them
+const FORM = [[330, 760, 2600], [460, 860, 2800], [760, 1200, 2900], [470, 1850, 2700], [300, 2250, 3000]];
+const CHORDS = { C: [0, 4, 7], F: [5, 9, 0], G: [7, 11, 2], Am: [9, 0, 4], Dm: [2, 5, 9] };
+const SINGERS = [
+  { name: 'Flurry', x: 112, sc: 0.86, scarf: '#e23b4a', hat: 'top', pan: -0.5 },
+  { name: 'Puff', x: 236, sc: 0.8, scarf: '#3bb36b', hat: 'muffs', pan: -0.15 },
+  { name: 'Slush', x: 356, sc: 0.9, scarf: '#4a8ae8', hat: 'beanie', pan: 0.2 },
+  { name: 'Big Drift', x: 468, sc: 1.02, scarf: '#9b59d0', hat: 'tall', pan: 0.5 },
+];
+// melodies in C: "note beats", '-' is a rest. Every carol here is centuries old and in the public domain.
+const CAROLS = [
+  { name: 'Jingle Bells', bpm: 100, bar: 4, pxb: 104, vow: '',
+    m: 'E5 1,E5 1,E5 2,E5 1,E5 1,E5 2,E5 1,G5 1,C5 1.5,D5 .5,E5 4,F5 1,F5 1,F5 1,F5 1,F5 1,E5 1,E5 1,E5 1,E5 1,D5 1,D5 1,E5 1,D5 2,G5 2,E5 1,E5 1,E5 2,E5 1,E5 1,E5 2,E5 1,G5 1,C5 1.5,D5 .5,E5 4,F5 1,F5 1,F5 1,F5 1,F5 1,E5 1,E5 1,E5 1,G5 1,G5 1,F5 1,D5 1,C5 4' },
+  { name: 'Good King Wenceslas', bpm: 108, bar: 4, pxb: 112, vow: '',
+    m: 'C5 1,C5 1,C5 1,D5 1,C5 1,C5 1,G4 2,A4 1,G4 1,A4 1,B4 1,C5 2,C5 2,C5 1,C5 1,C5 1,D5 1,C5 1,C5 1,G4 2,A4 1,G4 1,A4 1,B4 1,C5 2,C5 2' },
+  { name: 'Deck the Halls', bpm: 112, bar: 4, pxb: 124, vow: 'uuaa',
+    m: 'G5 1.5,F5 .5,E5 1,D5 1,C5 1,D5 1,E5 1,C5 1,D5 .5,E5 .5,F5 .5,D5 .5,E5 1.5,D5 .5,C5 1,B4 1,C5 2,- 2,G5 1.5,F5 .5,E5 1,D5 1,C5 1,D5 1,E5 1,C5 1,D5 .5,E5 .5,F5 .5,D5 .5,E5 1.5,D5 .5,C5 1,B4 1,C5 4' },
+  { name: 'We Wish You a Merry Christmas', bpm: 120, bar: 3, pxb: 128, vow: 'aaiiuu',
+    m: '- 2,G4 1,C5 1,C5 .5,D5 .5,C5 .5,B4 .5,A4 1,A4 1,A4 1,D5 1,D5 .5,E5 .5,D5 .5,C5 .5,B4 1,G4 1,G4 1,E5 1,E5 .5,F5 .5,E5 .5,D5 .5,C5 1,A4 1,G4 .5,G4 .5,A4 1,D5 1,B4 1,C5 3' },
+  { name: 'Joy to the World', bpm: 96, bar: 4, pxb: 136, vow: 'aiua',
+    m: 'C6 1,B5 .75,A5 .25,G5 1.5,F5 .5,E5 1,D5 1,C5 2,- 1,G5 1,A5 1.5,A5 .5,B5 1.5,B5 .5,C6 3,- 1,C6 .5,C6 .5,B5 .5,A5 .5,G5 .5,G5 .75,F5 .25,E5 1,C6 .5,C6 .5,B5 .5,A5 .5,G5 .5,G5 .75,F5 .25,E5 1,- 1,C6 1,B5 .75,A5 .25,G5 1.5,F5 .5,E5 1,D5 1,C5 4' },
+];
+// parse a melody into notes and pick a chord for every bar (the one whose tones the melody leans on most)
+for (const [ci, c] of CAROLS.entries()) {
+  c.notes = []; let t = 0;
+  for (const tok of c.m.split(',')) {
+    const [nm, d] = tok.trim().split(' ');
+    const dur = parseFloat(d);
+    if (nm !== '-') c.notes.push({ t, d: dur, deg: DEG[nm] });
+    t += dur;
+  }
+  c.len = t;
+  const bars = Math.ceil(t / c.bar);
+  c.chords = [];
+  for (let b = 0; b < bars; b++) {
+    let best = 'C', bs = -1;
+    for (const [nm, tones] of Object.entries(CHORDS)) {
+      let sc = nm === 'C' ? 0.3 : nm === 'G' ? 0.2 : nm === 'F' ? 0.1 : 0;
+      for (const n of c.notes) {
+        const o = Math.min(n.t + n.d, (b + 1) * c.bar) - Math.max(n.t, b * c.bar);
+        if (o > 0 && tones.includes(((degSemi(n.deg) % 12) + 12) % 12)) sc += o * (n.t === b * c.bar ? 1.5 : 1);
+      }
+      if (sc > bs) { bs = sc; best = nm; }
+    }
+    c.chords.push(best);
+  }
+  c.chords[bars - 1] = 'C';
+  c.notes.forEach((n, i) => {
+    n.v = c.vow ? c.vow[Math.floor(n.t / c.bar) % c.vow.length] : '';
+    n.gold = ci >= 1 && n.d >= 2;
+    n.i = i;
+  });
+}
+function degSemi(d) {
+  const lo = Math.floor(d), f = d - lo;
+  const s = (k) => { const q = k - 3, o = Math.floor(q / 7); return 12 * o + STEPS[((q % 7) + 7) % 7]; };
+  return s(lo) + (s(lo + 1) - s(lo)) * f;
+}
+const degY = (d) => SKY_B - d * ROW_H;
+const hz = (semi) => 523.25 * Math.pow(2, semi / 12);
+
+// ── the choir's voices: sawtooth through three formant filters, with vibrato ─────────
+let VO = null;
+function voices() {
+  if (VO) return VO;
+  const A = K.audioOut && K.audioOut();
+  if (!A) return null;
+  const c = A.ctx;
+  const bus = c.createGain(); bus.gain.value = 0.9; bus.connect(A.out);
+  const list = SINGERS.map((sg, i) => {
+    const out = c.createGain(); out.gain.value = 0;
+    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = sg.pan; out.connect(p); p.connect(bus); } else out.connect(bus);
+    const pre = c.createGain(); pre.gain.value = 0.55;
+    const o1 = c.createOscillator(), o2 = c.createOscillator();
+    o1.type = o2.type = 'sawtooth'; o2.detune.value = 6;
+    const lfo = c.createOscillator(), lg = c.createGain();
+    lfo.frequency.value = 5 + i * 0.35; lg.gain.value = 0;
+    lfo.connect(lg); lg.connect(o1.frequency); lg.connect(o2.frequency);
+    o1.connect(pre); o2.connect(pre);
+    const fil = [0, 1, 2].map((k) => {
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = [5, 8, 11][k];
+      const g = c.createGain(); g.gain.value = [2.4, 1.3, 0.55][k];
+      pre.connect(f); f.connect(g); g.connect(out);
+      return f;
+    });
+    o1.start(); o2.start(); lfo.start();
+    return { out, o1, o2, lg, fil, f: 0, lvl: 0, low: i >= 2 ? 0.82 : 1 };
+  });
+  VO = { A, c, bus, list, noise: null };
+  const n = Math.floor(c.sampleRate * 0.25), buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+  VO.noise = buf;
+  return VO;
+}
+function setVoice(i, f, vowel, level) {
+  const V = VO; if (!V) return;
+  const v = V.list[i], t = V.c.currentTime;
+  if (f > 0) { v.o1.frequency.setTargetAtTime(f, t, 0.025); v.o2.frequency.setTargetAtTime(f, t, 0.025); v.lg.gain.setTargetAtTime(f * 0.011, t, 0.2); }
+  const k = Math.max(0, Math.min(3.999, vowel * 4)), a = Math.floor(k), fr = k - a;
+  for (let j = 0; j < 3; j++) v.fil[j].frequency.setTargetAtTime((FORM[a][j] + (FORM[a + 1][j] - FORM[a][j]) * fr) * v.low, t, 0.04);
+  v.out.gain.setTargetAtTime(level, t, level > v.lvl ? 0.04 : 0.09);
+  v.lvl = level;
+}
+function blip(f, when, dur, type, vol) {
+  const V = VO; if (!V || K.muted) return;
+  const c = V.c, t = c.currentTime + Math.max(0, when);
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(V.bus); o.start(t); o.stop(t + dur + 0.05);
+}
+function bells(when, vol) {
+  const V = VO; if (!V || K.muted) return;
+  const c = V.c, t = c.currentTime + Math.max(0, when);
+  const s = c.createBufferSource(); s.buffer = V.noise;
+  const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 6000;
+  const g = c.createGain(); g.gain.value = vol;
+  s.connect(f); f.connect(g); g.connect(V.bus); s.start(t);
+}
+
+K.game({
+  title: 'Snowman Choir',
+  icon: '☃️',
+  how: 'Hold anywhere and slide up and down to sing; slide sideways to change the vowel. Sing the carol notes as they cross the line and the whole choir joins in!',
+  view: 'portrait',
+  scoreIcon: '🎵',
+  music: 'none',
+  snow: 40,
+  winIcon: '👏',
+  winText: 'Standing ovation!',
+  loseIcon: '🌙',
+  loseText: 'The audience went home to bed',
+
+  init(s) {
+    s.ci = 0; s.choir = 1; s.run = 0; s.cheer = 100; s.trail = []; s.fx = [];
+    s.sing = false; s.px = 270; s.py = degY(5); s.deg = 5; s.vowel = 0.5; s.kb = 5;
+    s.jump = [0, 0, 0, 0]; s.wince = [0, 0, 0, 0]; s.mouth = [0, 0, 0, 0]; s.join = [0, 0, 0, 0];
+    s.shown = 0; s.hintT = 0; s.good = 0;
+    startCarol(s, 0);
+    if (!K.playing) { s.beat = 3.2; s.sing = true; s.choir = 4; s.py = degY(5); for (let i = 0; i < 40; i++) s.trail.push({ x: NOWX - i * 6, y: degY(5) + Math.sin(i * 0.3) * 6, on: true }); }
+  },
+  tap(s, x, y) { s.sing = true; s.px = x; s.py = y; voices(); },
+  drag(s, x, y) { s.px = x; s.py = y; },
+  release(s) { s.sing = false; },
+  key(s, k) {
+    if (k === 'up') s.kb = Math.min(10, s.kb + 1);
+    if (k === 'down') s.kb = Math.max(0, s.kb - 1);
+    if (k === 'left') s.vowel = Math.max(0, s.vowel - 0.38);
+    if (k === 'right') s.vowel = Math.min(1, s.vowel + 0.38);
+    voices();
+  },
+
+  update(s, dt) {
+    const c = CAROLS[s.ci], bsec = 60 / c.bpm;
+    const prev = s.beat;
+    s.beat += dt / bsec;
+    // what you're singing: the finger's height is the pitch (with a soft pull to the nearest note), its side the vowel
+    const keyb = K.key('space');
+    const singing = (s.sing && K.ptr.down) || keyb;
+    if (keyb && !(s.sing && K.ptr.down)) { s.py = K.lerp(s.py, degY(s.kb), 1 - Math.pow(0.0001, dt)); }
+    else if (s.sing) s.vowel = K.clamp((s.px - 30) / (K.W - 60), 0, 1);
+    const raw = K.clamp((SKY_B - s.py) / ROW_H, -0.4, 10.4);
+    const near = Math.round(raw);
+    s.deg = near + (raw - near) * 0.3;
+    s.on = singing;
+    // the choir: you lead, the others harmonise under you once they've joined
+    if (voices()) {
+      const ls = degSemi(K.clamp(s.deg, 0, 10));
+      const bar = Math.max(0, Math.floor(s.beat / c.bar));
+      const chord = CHORDS[c.chords[Math.min(bar, c.chords.length - 1)]];
+      const alto = degSemi(K.clamp(s.deg, 0, 10) - 2);
+      let tenor = ls - 8, bt = 99;
+      for (let o = -2; o <= 1; o++) for (const tn of chord) { const cand = tn + 12 * o; if (cand < ls - 3 && Math.abs(cand - (ls - 8)) < bt) { bt = Math.abs(cand - (ls - 8)); tenor = cand; } }
+      let bass = chord[0] - 24; if (bass > -17) bass -= 12;
+      const lv = singing ? 0.34 : 0;
+      setVoice(0, hz(ls), s.vowel, lv);
+      setVoice(1, hz(alto), s.vowel, s.choir > 1 ? lv * 0.62 : 0);
+      setVoice(2, hz(tenor), s.vowel, s.choir > 2 ? lv * 0.55 : 0);
+      setVoice(3, hz(bass), s.vowel * 0.7, s.choir > 3 ? lv * 0.7 : 0);
+      backing(s, c, prev, s.beat, bsec);
+    }
+    for (let i = 0; i < 4; i++) {
+      const active = s.on && (i < s.choir);
+      s.mouth[i] = K.lerp(s.mouth[i], active ? 1 : 0, Math.min(1, dt * 14));
+      s.jump[i] = Math.max(0, s.jump[i] - dt * 2.5);
+      s.wince[i] = Math.max(0, s.wince[i] - dt * 2);
+      s.join[i] = Math.max(0, s.join[i] - dt);
+    }
+    // judge the notes as they cross the line
+    for (const n of c.notes) {
+      if (n.done) continue;
+      // a little forgiveness at both ends of a note
+      const lead = 0.15 / bsec, tail = Math.min(0.12 / bsec, n.d * 0.3);
+      if (s.beat >= n.t - lead && s.beat < n.t + n.d + tail) {
+        if (singing && Math.abs(s.deg - n.deg) < 0.55) {
+          n.hit = (n.hit || 0) + dt;
+          if (VOWELS[n.v] && vowelOf(s.vowel) === n.v) n.vhit = (n.vhit || 0) + dt;
+          if (Math.random() < dt * 30) K.burst(NOWX, degY(n.deg), { n: 1, color: [n.gold ? '#ffd23f' : '#ffffff', '#bfe6ff'], speed: 120, angle: Math.PI, spread: 0.7, gravity: 0, size: 5, shape: 'star', life: 0.5 });
+        }
+      } else if (s.beat >= n.t + n.d + tail) judge(s, c, n, bsec);
+    }
+    // your sung line drifts left with the music
+    const dx = (s.beat - prev) * c.pxb;
+    for (const p of s.trail) p.x -= dx;
+    s.trail.push({ x: NOWX, y: degY(s.deg), on: singing, g: false });
+    while (s.trail.length && s.trail[0].x < K.left - 10) s.trail.shift();
+    if (s.trail.length > 260) s.trail.shift();
+    for (const f of s.fx) f.t += dt;
+    s.fx = s.fx.filter((f) => f.t < 1);
+    s.hintT += dt;
+    if (s.beat > c.len + 3) {
+      if (s.ci + 1 >= CAROLS.length) { s.beat = -999; K.confetti(160); K.win(); return; }
+      s.ci++;
+      startCarol(s, s.ci);
+      K.levelUp(CAROLS[s.ci].name + (s.ci === 2 ? ' · sing the colours!' : ''));
+      K.confetti(50);
+    }
+  },
+
+  draw(s) {
+    const c = CAROLS[s.ci];
+    if (VO && !K.playing) for (let i = 0; i < 4; i++) if (VO.list[i].lvl > 0) setVoice(i, 0, 0.5, 0);
+    K.backdrop('aurora');
+    // the song sheet: one faint line per note of the scale
+    for (let d = 0; d < ROWS; d++) {
+      const y = degY(d), cRow = NAMES[d] === 'C';
+      K.line(K.left, y, K.right, y, cRow ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.07)', cRow ? 2 : 1);
+    }
+    for (let d = 0; d < ROWS; d++) K.text(NAMES[d], 16, degY(d), { size: 13, color: 'rgba(255,255,255,.35)', shadow: false });
+    // the "now" line where you sing
+    K.ctx.save(); K.ctx.globalAlpha = 0.5; K.line(NOWX, SKY_T - 34, NOWX, SKY_B + 30, '#bfe6ff', 3); K.ctx.restore();
+    K.glow(NOWX, (SKY_T + SKY_B) / 2, 120, 'rgba(120,200,255,.18)');
+    // notes
+    const vowels = !!c.vow;
+    for (const n of c.notes) {
+      const x0 = NOWX + (n.t - s.beat) * c.pxb, w = Math.max(16, n.d * c.pxb - 8), y = degY(n.deg);
+      if (x0 > K.right + 20 || x0 + w < K.left - 20) continue;
+      const col = vowels ? VOWELS[n.v].col : n.gold ? '#ffd23f' : '#f3f6ff';
+      const a = n.done ? (n.ok ? 0.9 : 0.22) : 0.92;
+      K.ctx.save(); K.ctx.globalAlpha = a;
+      if (n.gold && !n.done) K.glow(x0 + w / 2, y, w * 0.7, 'rgba(255,210,80,.35)');
+      K.rr(x0, y - 13, w, 26, 13, n.done && !n.ok ? 'rgba(160,170,200,.5)' : col, 'rgba(0,0,0,.25)', 2);
+      K.rr(x0 + 4, y - 9, w - 8, 7, 4, 'rgba(255,255,255,.35)');
+      if (n.ok) K.glow(x0 + w / 2, y, 40, 'rgba(255,255,255,.4)');
+      K.ctx.restore();
+      if (vowels && x0 > NOWX - 20 && !n.done) K.text(VOWELS[n.v].name, x0 + Math.min(w / 2, 26), y + 1, { size: 15, color: '#2a1a40', shadow: false, weight: 900 });
+      else if (n.gold && !n.done) K.star(x0 + 13, y, 9, 5, '#fff7d0', K.time * 2);
+    }
+    // the line you sang
+    const ctx = K.ctx;
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const pass of [[14, 'rgba(140,210,255,.22)'], [5, '#e8f7ff']]) {
+      ctx.beginPath(); let pen = false;
+      for (const p of s.trail) { if (p.on) { if (!pen) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); pen = true; } else pen = false; }
+      ctx.lineWidth = pass[0]; ctx.strokeStyle = pass[1]; ctx.stroke();
+    }
+    ctx.restore();
+    // your voice: a little comet on the line
+    const cy = degY(s.deg);
+    if (s.on) {
+      K.glow(NOWX, cy, 60, 'rgba(180,230,255,.8)');
+      K.star(NOWX, cy, 15 + Math.sin(K.time * 20) * 2, 5, '#ffffff', K.time * 3);
+      K.text(NAMES[K.clamp(Math.round(s.deg), 0, 10)], NOWX + 30, cy - 24, { size: 16, color: '#dff4ff', shadow: false });
+    } else K.circle(NOWX, cy, 8, 'rgba(255,255,255,.35)');
+    for (const f of s.fx) K.text(f.txt, NOWX + 110, f.y - f.t * 50, { size: 28, color: f.col, alpha: 1 - f.t, stroke: 'rgba(0,0,0,.4)', strokeWidth: 5, shadow: false });
+    // count-in
+    if (s.beat < 0 && s.beat > -4) { const k = 1 - ((-s.beat) % 1); K.text(s.beat < -1 ? String(Math.ceil(-s.beat - 1)) : 'Sing!', K.W / 2 + 50, 300, { size: 64 + k * 16, color: '#fff3c4', stroke: 'rgba(0,0,0,.35)', strokeWidth: 6, alpha: 0.4 + 0.6 * k }); }
+    drawTop(s, c);
+    drawVowelStrip(s, vowels);
+    drawStage(s);
+    if (K.playing && s.good < 2 && s.hintT > 1 && !s.on) {
+      const n = c.notes.find((q) => !q.done) || c.notes[0];
+      const hy = degY(n.deg);
+      K.text('Hold here to sing', NOWX + 110, hy - 46, { size: 22, color: '#fff', alpha: 0.7 + 0.3 * Math.sin(K.time * 5) });
+      K.emoji('👆', NOWX + 24, hy + 34 + Math.sin(K.time * 6) * 6, 44);
+    }
+  },
+});
+
+function vowelOf(v) { return v < 0.34 ? 'u' : v < 0.67 ? 'a' : 'i'; }
+function startCarol(s, ci) {
+  s.ci = ci; s.beat = -4.5; s.evBar = -1; s.evNote = 0; s.evBeat = -5;
+  for (const n of CAROLS[ci].notes) { n.done = false; n.ok = false; n.hit = 0; n.vhit = 0; }
+}
+// carol backing on a music box: chord pad and bass each bar, sleigh bells on the off-beats, the tune softly underneath
+function backing(s, c, b0, b1, bsec) {
+  if (b1 < -4) return;
+  const ahead = 0.12 / bsec;
+  while (s.evBeat + 1 <= b1 + ahead) {
+    s.evBeat++;
+    const bt = s.evBeat, when = (bt - b1) * bsec;
+    if (bt < 0) { if (bt >= -4) blip(bt === -1 ? 1568 : 1046, when, 0.12, 'sine', 0.12); continue; }
+    if (bt >= c.len) continue;
+    const inBar = ((bt % c.bar) + c.bar) % c.bar, bar = Math.floor(bt / c.bar);
+    const ch = CHORDS[c.chords[Math.min(bar, c.chords.length - 1)]];
+    if (inBar === 0) {
+      for (const tn of ch) blip(hz(tn - 12), when, bsec * c.bar * 0.95, 'triangle', 0.05);
+      blip(hz(ch[0] - 24), when, bsec * 1.6, 'triangle', 0.2);
+    } else if (c.bar === 4 && inBar === 2) blip(hz(ch[2] - 24 - (ch[2] > 5 ? 12 : 0)), when, bsec * 1.4, 'triangle', 0.14);
+    if (inBar !== 0) bells(when, 0.16);
+  }
+  for (; s.evNote < c.notes.length && c.notes[s.evNote].t <= b1 + ahead; s.evNote++) {
+    const n = c.notes[s.evNote];
+    if (n.t < b0 - 0.5) continue;
+    const f = hz(degSemi(n.deg));
+    const soft = s.on && Math.abs(s.deg - n.deg) < 0.5;
+    blip(f * 2, (n.t - b1) * bsec, Math.min(0.9, n.d * bsec), 'sine', soft ? 0.03 : 0.08);
+  }
+}
+function judge(s, c, n, bsec) {
+  n.done = true;
+  const durS = n.d * bsec;
+  const frac = durS < 0.3 ? ((n.hit || 0) > 0.06 ? 1 : 0) : Math.min(1, (n.hit || 0) / (durS * 0.92));
+  const y = degY(n.deg);
+  if (frac >= 0.42) {
+    n.ok = true; s.good++;
+    const perfect = frac >= 0.8;
+    const vow = VOWELS[n.v] && (n.vhit || 0) >= (n.hit || 0) * 0.5;
+    K.combo++; s.run++;
+    let pts = 10 * s.choir * (perfect ? 2 : 1) * (vow ? 2 : 1);
+    if (n.gold && perfect) { pts += 50; K.confetti(40); K.flash('#fff4c0', 0.25); for (let i = 0; i < 4; i++) s.jump[i] = 1; K.shake(6); }
+    K.addScore(pts);
+    K.burst(NOWX, y, { n: perfect ? 16 : 8, color: vow ? [VOWELS[n.v].col, '#fff'] : ['#ffffff', '#bfe6ff', '#ffe08a'], speed: perfect ? 240 : 150, shape: 'star', gravity: 120, size: 6 });
+    if (perfect) K.shake(2);
+    s.fx = s.fx.filter((f) => f.t > 0.35);
+    s.fx.push({ txt: (n.gold && perfect ? 'Snow shower!' : vow ? 'Right vowel!' : perfect ? 'Perfect!' : 'Sweet!') + ' +' + pts, y: y - 40, t: 0, col: vow ? VOWELS[n.v].col : perfect ? '#fff3a6' : '#ffffff' });
+    s.cheer = Math.min(100, s.cheer + 3);
+    s.jump[0] = Math.max(s.jump[0], perfect ? 0.8 : 0.4);
+    if (s.run >= 4 && s.choir < 4) {
+      s.join[s.choir] = 1; s.jump[s.choir] = 1;
+      K.banner(SINGERS[s.choir].name + ' joins in!', 'x' + (s.choir + 1) + ' points');
+      s.choir++; s.run = 0;
+      K.sfx('sparkle');
+      K.burst(SINGERS[s.choir - 1].x, 720, { n: 24, color: ['#fff', '#ffe08a', '#bfe6ff'], speed: 260, shape: 'star' });
+    }
+  } else {
+    K.combo = 0; s.run = 0;
+    if (s.choir > 1) { s.choir--; s.wince[s.choir] = 1; }
+    s.wince[0] = 1;
+    s.cheer -= s.ci === 0 ? 7 : durS < 0.4 ? 6 : 10;
+    s.fx.push({ txt: 'Missed', y: y - 30, t: 0, col: '#a9b8d8' });
+    K.shake(5);
+    if (VO && !K.muted) blip(98, 0, 0.18, 'sine', 0.12);
+    if (s.cheer <= 0) { s.cheer = 0; K.over(); }
+  }
+}
+
+// ── drawing ───────────────────────────────────────────
+function drawTop(s, c) {
+  K.text(c.name, K.W / 2, 92, { size: 24, color: '#fff2c8', stroke: 'rgba(0,0,0,.35)', strokeWidth: 5 });
+  const prog = K.clamp(s.beat / c.len, 0, 1);
+  K.rr(150, 112, 240, 6, 3, 'rgba(255,255,255,.15)');
+  K.rr(150, 112, Math.max(6, 240 * prog), 6, 3, '#bfe6ff');
+  K.text((s.ci + 1) + ' / ' + CAROLS.length, 404, 115, { size: 13, color: 'rgba(255,255,255,.55)', align: 'left', shadow: false });
+  // the audience's cheer
+  const x = K.W - 150, y = 138;
+  K.text('Cheer', x - 10, y + 7, { size: 14, color: 'rgba(255,255,255,.7)', align: 'right', shadow: false });
+  K.rr(x, y, 130, 14, 7, 'rgba(0,0,0,.35)');
+  const col = s.cheer > 50 ? '#7dffb2' : s.cheer > 25 ? '#ffd23f' : '#ff6b6b';
+  if (s.cheer > 0) K.rr(x, y, Math.max(14, 1.3 * s.cheer), 14, 7, col);
+  if (s.choir > 1) K.text('Choir x' + s.choir, 22, 138 + 7, { size: 16, color: '#ffe08a', align: 'left', shadow: false });
+}
+function drawVowelStrip(s, on) {
+  const y = 640;
+  const a = on ? 1 : 0.45;
+  K.ctx.save(); K.ctx.globalAlpha = a;
+  K.rr(30, y - 18, K.W - 60, 36, 18, 'rgba(10,20,45,.55)', 'rgba(255,255,255,.15)', 2);
+  for (const k of ['u', 'a', 'i']) {
+    const v = VOWELS[k], x = 30 + v.at * (K.W - 60);
+    const cur = vowelOf(s.vowel) === k;
+    K.text(v.name, x, y + 1, { size: cur ? 22 : 17, color: cur ? v.col : 'rgba(255,255,255,.55)', shadow: false, weight: 900 });
+  }
+  const mx = 30 + s.vowel * (K.W - 60);
+  K.circle(mx, y + 22, 5, '#fff');
+  K.ctx.restore();
+}
+function drawStage(s) {
+  K.ground(860, '#e7f1ff');
+  K.ctx.save(); K.ctx.globalAlpha = 0.5;
+  for (let i = 0; i < 7; i++) K.glow(40 + i * 77, 920, 70, 'rgba(255,220,150,.35)');
+  K.ctx.restore();
+  for (let i = 3; i >= 0; i--) drawSnowman(s, i);
+}
+function drawSnowman(s, i) {
+  const sg = SINGERS[i], active = i < s.choir, ctx = K.ctx;
+  const bob = (s.on && active ? Math.sin(K.time * 6 + i) * 3 : Math.sin(K.time * 1.5 + i) * 1.5) - s.jump[i] * 26 * Math.sin(s.jump[i] * Math.PI);
+  const sway = (s.on && active ? Math.sin(K.time * 3 + i * 0.7) * 0.05 : 0) + (s.wince[i] ? Math.sin(K.time * 40) * 0.06 * s.wince[i] : 0);
+  ctx.save(); ctx.translate(sg.x, 878 + bob); ctx.rotate(sway); ctx.scale(sg.sc, sg.sc);
+  ctx.globalAlpha = active ? 1 : 0.8;
+  ctx.save(); ctx.globalAlpha *= 0.25; ctx.beginPath(); ctx.ellipse(0, 6 - bob / sg.sc, 60, 12, 0, 0, 7); ctx.fillStyle = '#5a7aa8'; ctx.fill(); ctx.restore();
+  const ball = (y, r) => { K.circle(0, y, r, K.grad(-r, y - r, r, y + r, ['#ffffff', '#e4eefc', '#b9cbe6'])); K.circle(0, y, r, null, 'rgba(120,150,200,.4)', 2); };
+  ball(-44, 50); ball(-118, 38); ball(-178, 30);
+  // scarf
+  K.rr(-34, -152, 68, 14, 7, sg.scarf); K.rr(10, -150, 14, 40, 6, sg.scarf);
+  for (let k = 0; k < 3; k++) K.circle(0, -128 + k * 22 + (k ? 0 : 6), 4.5, '#2b2b36');
+  // face
+  const hy = -178, open = s.mouth[i];
+  const happy = s.on && active;
+  if (happy) { ctx.strokeStyle = '#2b2b36'; ctx.lineWidth = 3; for (const ex of [-11, 11]) { ctx.beginPath(); ctx.arc(ex, hy - 6, 5, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); } }
+  else { K.circle(-11, hy - 7, 4, '#2b2b36'); K.circle(11, hy - 7, 4, '#2b2b36'); }
+  ctx.beginPath(); ctx.moveTo(-2, hy); ctx.lineTo(22, hy + 4); ctx.lineTo(-2, hy + 7); ctx.closePath(); ctx.fillStyle = '#ff8a2a'; ctx.fill();
+  const v = s.vowel;
+  const mw = (v < 0.34 ? 5 : v < 0.67 ? 9 : 13) * (0.4 + 0.6 * open) + 3, mh = (v < 0.34 ? 7 : v < 0.67 ? 11 : 4) * open + 1.5;
+  if (open > 0.05) { ctx.beginPath(); ctx.ellipse(0, hy + 16, mw, mh, 0, 0, 7); ctx.fillStyle = '#3a2230'; ctx.fill(); if (mh > 5) { ctx.beginPath(); ctx.ellipse(0, hy + 16 + mh * 0.45, mw * 0.6, mh * 0.35, 0, 0, 7); ctx.fillStyle = '#e05a6a'; ctx.fill(); } }
+  else for (let k = -2; k <= 2; k++) K.circle(k * 5, hy + 15 + Math.abs(k) * -1.2, 2, '#2b2b36');
+  if (s.on && active) K.circle(-20, hy + 6, 5, 'rgba(255,120,140,.35)'), K.circle(20, hy + 6, 5, 'rgba(255,120,140,.35)');
+  // hats
+  if (sg.hat === 'top' || sg.hat === 'tall') {
+    const th = sg.hat === 'tall' ? 52 : 40;
+    K.rr(-34, hy - 32, 68, 10, 5, '#22222c'); K.rr(-22, hy - 30 - th, 44, th, 5, '#2b2b36'); K.rr(-22, hy - 44, 44, 9, 0, sg.hat === 'tall' ? '#ffd23f' : '#c92f3d');
+    if (sg.hat === 'top') K.emoji('🌿', 16, hy - 46, 20, 0.4);
+  } else if (sg.hat === 'muffs') {
+    ctx.beginPath(); ctx.arc(0, hy - 4, 31, Math.PI * 1.05, Math.PI * 1.95); ctx.strokeStyle = '#3bb36b'; ctx.lineWidth = 5; ctx.stroke();
+    K.circle(-30, hy - 2, 11, '#ff8fc4'); K.circle(30, hy - 2, 11, '#ff8fc4');
+  } else {
+    ctx.beginPath(); ctx.moveTo(-29, hy - 14); ctx.quadraticCurveTo(0, hy - 64, 29, hy - 14); ctx.closePath(); ctx.fillStyle = '#4a8ae8'; ctx.fill();
+    K.rr(-31, hy - 20, 62, 11, 5, '#ffffff'); K.circle(0, hy - 50, 9, '#ffffff');
+  }
+  if (sg.hat === 'tall') { ctx.beginPath(); ctx.moveTo(0, -150); ctx.lineTo(-14, -158); ctx.lineTo(-14, -142); ctx.closePath(); ctx.moveTo(0, -150); ctx.lineTo(14, -158); ctx.lineTo(14, -142); ctx.closePath(); ctx.fillStyle = '#2b2b36'; ctx.fill(); }
+  // stick arms: raised while singing
+  const up = s.on && active ? 1 : 0;
+  ctx.strokeStyle = '#6b4226'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (const side of [-1, 1]) { ctx.beginPath(); ctx.moveTo(side * 30, -120); ctx.lineTo(side * 66, -120 - 30 * up - (1 - up) * -14 + Math.sin(K.time * 6 + side) * 6 * up); ctx.stroke(); }
+  ctx.restore();
+  if (s.on && active) for (let k = 0; k < 2; k++) {
+    const t = (K.time * 0.9 + k * 0.5 + i * 0.27) % 1;
+    K.text(k ? '♪' : '♫', sg.x + 26 + t * 30, 690 - t * 70 + bob, { size: 24, color: '#fff', alpha: 1 - t, shadow: false });
+  }
+  if (!active && K.playing) K.text('needs ' + (4 - s.run) + ' more', sg.x, 900, { size: 14, color: 'rgba(40,60,100,.65)', shadow: false, alpha: i === s.choir ? 1 : 0 });
+  if (s.join[i] > 0) K.glow(sg.x, 760, 120, 'rgba(255,240,180,.8)', s.join[i]);
+  K.text(sg.name, sg.x, 940, { size: 15, color: active ? '#355' : 'rgba(40,60,100,.45)', shadow: false });
+}
+</script>
+</body></html>

@@ -21,6 +21,18 @@ Same loop as clankuwu: **cookies** are the credit you spend (1 per chat message,
 - Tiers, costs and daily amounts are all in `src/config.js` → `perks`.
 - **Santa Clips**: visitors type a scene and get a ~6 second video of Santa (image-to-video from his reference image). Cookies are refunded automatically if a clip fails.
 
+## Santa's Workshop (wish → game)
+
+A visitor types a wish and Santa builds a small game or card with its own page at `/w/<id>`, a cover picture and a tile on the Workshop Wall.
+
+- **Elf Kit** (`server/kit/elfkit.js`) is the little game engine every toy runs on: canvas scaling to any screen, touch + keyboard input, title / pause / game-over screens with best score, HUD, synthesized sound effects and carols, particles, screen shake, hit-stop, tweens and backdrops. The model only writes gameplay against it (`server/kit/api.js` is the reference it reads), so every build gets the same polish and all its tokens go into the game itself.
+- **The builder** (`server/workshop.js`): the model writes a short design (core loop, twist, escalation, juice) then the code; the code must parse, keep the sandbox rules and survive a few simulated seconds of play in a fake browser (`server/kit/smoke.js`). If it fails, the model gets the errors and repairs it once. Then the kit and the toy are put together into one sealed page.
+- **Cover pictures**: painted by a Venice image model from the wish (safe mode on) while the toy is built, stored next to it and used on the Wall and as the share image. If painting fails the Wall shows the toy's icon.
+- **The workshop scene** (`src/elves.js`, `src/elves.css`) sits above the wish box: Santa Claude presides from his desk with a holographic wish list while six little robot elves work (Sprocket hammers, Gumdrop paints, Widget tests, Toggle wraps, Nutmeg fetches parts, Pipwick rides the conveyor that carries presents into the *To the Wall* chute). Tap an elf or its name tag for a line. It follows a wish through the **real** steps the server reports, never a timer: the wish being checked (*reading*), then the build record's `stage` (`writing` → `testing`/`fixing` → `wrapping`, saved by `buildHtml` as each step starts), then `done` (Santa approves, the present rides to the Wall and the new tile lands there) or `failed`/refused (an elf shrugs, Santa says something kind; a refusal shows the server's own line). The test step is quick, so a 3-second poll often misses it; the scene then plays it back briefly before Santa approves, because it did happen.
+  - Art: drawn in SVG in the cartoon style of the site's art. Santa uses his own PFP cut-outs (`/img/v2/cut/*`) plus one pointing pose, `public/img/workshop/santa-point.webp`, made from the thumbs-up cut-out with a Venice image edit (`seedream-v5-5-edit`, one image, **$0.03**, December 2026) and keyed to transparent.
+  - Light: the module (≈11 KB gzipped JS + 3.5 KB CSS) loads only when the Workshop is about to scroll into view; Santa's poses download as they're needed (≈25 KB each). The loops are CSS transforms stepped at 20–24 fps from one clock (about half the work of 60 fps), the still room is a separate layer that never repaints, everything stops off screen, and with *reduce motion* the scene holds still while the steps and speech bubbles still update.
+- **Starter toys** live in `server/seeds/`. The flagship ones are written on the kit in `server/seeds/src/*.js`; `node scripts/build-seeds.mjs` turns them into pages, `node scripts/shoot-seeds.mjs` takes the Wall screenshots (`public/img/wall/<id>.webp`) and `node scripts/test-toy.cjs <page> <outdir>` plays one headlessly and reports errors.
+
 ## Edit the token info
 
 Everything token-related lives in [`src/config.js`](src/config.js): ticker, chain, contract address, buy/chart/explorer links, X and Telegram. Santa's chat reads the same file, so he always gives out the right address.
@@ -66,6 +78,11 @@ Build command `npm install && npm run build`, start command `npm start`, and set
 | `VENICE_TTS_MODEL` | no | Voice model. Default `tts-kokoro` (about $3.50 per million characters). |
 | `VENICE_TTS_VOICE` | no | Voice. Default `am_santa`. |
 | `VENICE_VIDEO_MODEL` | no | Model for Santa Clips. Default `grok-imagine-1-5-lite-image-to-video` (about $0.19 per 6s clip). |
+| `WORKSHOP_MODEL` | no | Model that builds workshop toys. Default `claude-sonnet-5-5`. |
+| `WORKSHOP_VIP_MODEL` | no | Model for VIP builds. Default `claude-opus-5-5`. |
+| `WORKSHOP_FREE_PER_DAY` | no | Most free (no wallet) builds the whole site gives away in a day. Default 30 (a build costs about 6 cents). This is the ceiling on what free builds can cost. |
+| `WORKSHOP_MOD_MODEL` | no | Model that checks wishes. Default `claude-haiku-5-5`. |
+| `WORKSHOP_IMAGE_MODEL` | no | Venice image model for cover pictures. By default the first available of `qwen-image`, `flux-2-pro`, `flux-2-dev`, `flux-dev`, `hidream`, `venice-sd35`. |
 | `KV_REST_API_URL` + `KV_REST_API_TOKEN` | strongly recommended | Upstash Redis (Vercel → Storage → Upstash). Stores daily cookie use and clip jobs. Without it, limits live in memory and reset whenever Vercel spins up a new instance. `UPSTASH_REDIS_REST_URL`/`_TOKEN` also work. |
 | `SOLANA_RPC_URL` | recommended | Solana RPC used to read $SCLAUDE balances and supply. Defaults to the public mainnet RPC, which rate-limits; a free Helius or QuickNode URL is better. |
 | `SESSION_SECRET` | recommended | Any long random string; signs wallet sessions. Falls back to one derived from `VENICE_API_KEY`. |
@@ -100,6 +117,8 @@ src/splash.js         the intro screen
 src/sound.js          music, sleigh bells, UI sounds, Santa's voice
 src/fx.js             snow, cursor, sleigh flyovers, sky parallax
 src/live.js           live token numbers (DexScreener)
+src/workshop.js       the wish box, the live build and the Workshop Wall
+src/elves.js          the animated workshop scene (Santa and his elves)
 src/style.css         styles
 server/santa.js       Santa's persona + /api/chat handler (shared)
 server/speak.js       /api/speak handler (Venice text-to-speech)

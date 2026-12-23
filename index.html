@@ -7,12 +7,15 @@
 <meta name="description" content="Meet Santa Claude: a cyborg Santa with a laser eye, a grudge against one reindeer, and the Naughty-or-Nice list onchain. Talk to him free. The face of $SCLAUDE on Solana.">
 <meta property="og:site_name" content="Santa Claude AI">
 <meta property="og:type" content="website">
+<link rel="canonical" href="https://santa-claude-gamma.vercel.app/">
 <meta property="og:title" content="Santa Claude AI | The AI Santa of Solana">
 <meta property="og:description" content="A cyborg Santa who talks back, keeps the Naughty-or-Nice list onchain and is losing a war with one reindeer.">
-<meta property="og:image" content="/img/og.jpg">
+<meta property="og:url" content="https://santa-claude-gamma.vercel.app/">
+<meta property="og:image" content="https://santa-claude-gamma.vercel.app/img/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://santa-claude-gamma.vercel.app/img/og.jpg">
 <meta name="theme-color" content="#06070b">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -60,6 +63,18 @@
       <svg class="on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12"/></svg>
       <svg class="off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>
     </button>
+    <details class="menu" data-menu>
+      <summary aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
+      <nav aria-label="Menu">
+        <a href="#wall">Play Santa's games</a>
+        <a href="#workshop">Make a wish</a>
+        <a href="#talk">Talk to Santa</a>
+        <a href="#lore">The lore</a>
+        <a href="#clips">Santa Clips</a>
+        <a href="#perks">Holders</a>
+        <a href="#pfp">PFPs</a>
+      </nav>
+    </details>
     <a class="btn btn-sm btn-main" href="#token" data-buy><span>Buy <span data-ticker>$SCLAUDE</span></span></a>
   </div>
 </header>
@@ -79,6 +94,7 @@
       <div class="hero-copy">
         <h1 class="hero-title" id="h-hero">Santa <em>Claude</em></h1>
         <p class="hero-tag">The AI Santa of <span data-chain>Solana</span>. He's making a list. <b>Onchain.</b></p>
+        <a class="xmas" data-xmas hidden></a>
       </div>
 
       <div class="convo">
@@ -88,7 +104,7 @@
         </div>
         <div class="quick" data-quick>
           <button type="button" class="pill">Am I naughty or nice?</button>
-          <button type="button" class="pill">What's your beef with the reindeer?</button>
+          <button type="button" class="pill">What's your reindeer beef?</button>
           <button type="button" class="pill">What is <span data-ticker>$SCLAUDE</span>?</button>
           <button type="button" class="pill">Tell me a story</button>
         </div>
@@ -112,8 +128,8 @@
       </div>
 
       <div class="hero-foot">
-        <button class="ca-pill" type="button" data-ca-pill><span class="ca-k" data-ticker>$SCLAUDE</span><span class="ca-v" data-ca-mini>7mYmWM…nxzpump</span></button>
-        <a class="scroll-cue" href="#lore">the lore ↓</a>
+        <button class="ca-pill" type="button" data-ca-pill><span class="ca-k" data-ticker>$SCLAUDE</span><span class="ca-v" data-ca-mini>7mYm…pump</span></button>
+        <a class="scroll-cue" href="#wall">play his games ↓</a>
       </div>
     </div>
   </section>
@@ -128,6 +144,7 @@
         <h2 class="h2" id="h-ws" data-rv>Make a wish. <span class="hl">Santa builds it.</span></h2>
         <p class="lede" data-rv>Type a little game or a card you want. Santa builds it on the spot, gives it its own page and puts it on the Workshop Wall. Your first try is free.</p>
       </div>
+      <div class="ew-slot" data-ew></div>
       <div class="ws-maker card" data-rv>
         <form data-ws-form>
           <label class="sr" for="ws-wish">Your wish</label>
@@ -155,7 +172,7 @@
         <div class="ws-out" data-ws-out hidden></div>
       </div>
 
-      <div class="ws-wall">
+      <div class="ws-wall" id="wall">
         <div class="ws-wall-head">
           <h3 class="h3">The Workshop Wall</h3>
           <div class="ws-tabs" role="tablist" aria-label="Sort the wall">
