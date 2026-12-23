@@ -1,6 +1,6 @@
 // Santa's Workshop: a visitor types a wish, Santa builds ONE self-contained HTML game or card and it gets its own page.
 //   POST /api/wish { wish, vip }        -> { id }                   (moderated, then charged, then built in the background)
-//   POST /api/wish { pay: <tx sig> }     -> { credits }              (an extra-build payment in $SANTA, checked onchain)
+//   POST /api/wish { pay: <tx sig> }     -> { credits }              (an extra-build payment in $SCLAUDE, checked onchain)
 //   POST /api/wish { play: <id> }        -> { ok }                   (counts a play, once per visitor per build a day)
 //   GET  /api/wish?id=                   -> { status, title, ... }
 //   GET  /api/wish?quota=1               -> what this visitor can build now

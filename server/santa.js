@@ -46,7 +46,7 @@ function rateLimited(ip) {
 export function systemPrompt({ name, nice } = {}) {
   const ca = SITE.contractAddress;
   const facts = [
-    `Project: ${SITE.name}. Ticker: ${SITE.ticker}. Chain: ${SITE.chain}.`,
+    `Project: ${SITE.name}. Ticker: ${SITE.ticker}. Chain: ${SITE.chain}. The coin is run by its community after a community takeover (CTO).`,
     ca
       ? `Official contract address (the ONLY real one): ${ca}.`
       : `The contract address has not been published yet. It drops at launch on the official site and socials. Never make one up.`,
@@ -140,9 +140,9 @@ export async function handleChat(request, env = {}) {
   if (!paid.ok) {
     const error =
       paid.reason === 'free'
-        ? "That's all the free messages for today! Sign in with your wallet for more, and hold $SANTA for a bigger daily allowance."
-        : "That's your $SANTA allowance for today ✸ It refills at midnight UTC. A bigger bag means a bigger allowance.";
-    return json(402, { error: error.replace('$SANTA', SITE.ticker), code: paid.reason });
+        ? "That's all the free messages for today! Sign in with your wallet for more, and hold $SCLAUDE for a bigger daily allowance."
+        : "That's your $SCLAUDE allowance for today ✸ It refills at midnight UTC. A bigger bag means a bigger allowance.";
+    return json(402, { error: error.replace('$SCLAUDE', SITE.ticker), code: paid.reason });
   }
 
   const base = env.VENICE_BASE_URL || 'https://api.venice.ai/api/v1';

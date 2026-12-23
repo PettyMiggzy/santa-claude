@@ -1,4 +1,4 @@
-// Holders: wallet sign-in, daily $SANTA allowance ✸, tiers, burn counter, and Santa Clips.
+// Holders: wallet sign-in, daily $SCLAUDE allowance ✸, tiers, burn counter, and Santa Clips.
 import { SITE } from './config.js';
 import { sfx, unlock } from './sound.js';
 
@@ -140,7 +140,7 @@ export function initHolders() {
     $$('[data-when-in]').forEach((el) => (el.hidden = !m.signedIn));
     $$('[data-when-out]').forEach((el) => (el.hidden = m.signedIn));
     const burnEl = $('[data-burned]');
-    if (burnEl) burnEl.textContent = m.burn ? `${fmt(m.burn.burned)} ${SITE.ticker}` : 'at launch';
+    if (burnEl) burnEl.textContent = m.burn ? `${fmt(m.burn.burned)} ${SITE.ticker}` : '…';
     const q = $('[data-quota]');
     if (q) q.textContent = m.signedIn ? `${fmt(m.left)} ✸ left today` : `${m.left} free messages left today`;
   });

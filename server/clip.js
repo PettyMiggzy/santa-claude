@@ -1,4 +1,4 @@
-// Santa Clips: a short AI video of Santa in any scene, paid from the daily $SANTA allowance ✸.
+// Santa Clips: a short AI video of Santa in any scene, paid from the daily $SCLAUDE allowance ✸.
 //   POST /api/clip { prompt }      -> { id, left }       (signed-in wallets with enough cookies)
 //   GET  /api/clip?id=             -> { status, progress }
 //   GET  /api/clip?id=&file=1      -> the mp4
@@ -43,6 +43,14 @@ export async function handleClip(request, env = {}) {
     const paid = await spend(env, request, SITE.perks.cost.clip);
     if (!paid.ok) return json(402, { error: `A clip uses ${SITE.perks.cost.clip} ✸. Hold more ${SITE.ticker} for a bigger daily allowance.`, code: paid.reason });
 
+    // a shared daily limit, whatever anyone holds
+    const all = `clips:${today()}`;
+    const put = async () => { await kv.incr(all, -1, 2 * 86400); await paid.refund(); };
+    if ((await kv.incr(all, 1, 2 * 86400)) > SITE.perks.clipsPerDay) {
+      await put();
+      return json(429, { error: "Santa's film is used up for today. Your allowance is back. Try again after midnight UTC." });
+    }
+
     let res;
     try {
       res = await fetch(`${base(env)}/video/queue`, {
@@ -57,12 +65,12 @@ export async function handleClip(request, env = {}) {
         }),
       });
     } catch {
-      await paid.refund();
+      await put();
       return json(502, { error: "Santa's camera crew couldn't be reached. Your allowance is back." });
     }
     const out = await res.json().catch(() => ({}));
     if (!res.ok || !out.queue_id) {
-      await paid.refund();
+      await put();
       console.error('video queue error', res.status, JSON.stringify(out).slice(0, 200));
       return json(res.status === 422 ? 422 : 502, { error: res.status === 422 ? "Santa can't film that one. Your allowance is back." : 'Clip studio is busy. Your allowance is back.' });
     }

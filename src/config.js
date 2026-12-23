@@ -7,12 +7,11 @@
 export const SITE = {
   name: 'Santa Claude AI',
   short: 'Santa Claude',
-  ticker: '$SANTA', // TODO: confirm the real ticker
+  ticker: '$SCLAUDE', // as written in the token itself, checked onchain data 2026-12-23
   chain: 'Solana',
 
-  // Paste the mint address here at launch. While empty, the site says
-  // "Contract address drops at launch" and Santa will say the same.
-  contractAddress: '',
+  // The mint address, given by the owner on 2026-12-23 (community takeover, CTO).
+  contractAddress: '7mYmWMVN53AyMfCVTf73W1GKFPyRzVmP7fd6xnxzpump',
 
   // Where to buy / track. {ca} is replaced with contractAddress.
   // Links that need the CA stay hidden until it is set.
@@ -24,30 +23,32 @@ export const SITE = {
     telegram: '', // e.g. 'https://t.me/santaclaudeai'
   },
 
-  // ✸ Allowance: Santa's time, unlocked by holding $SANTA. Daily allowance, resets 00:00 UTC.
+  // ✸ Allowance: Santa's time, unlocked by holding $SCLAUDE. Daily allowance, resets 00:00 UTC.
   perks: {
     freeMessagesPerDay: 10, // no wallet
     walletCookiesPerDay: 25, // signed in, not holding (yet)
     tiers: [
-      // daily cookie drop by $SANTA held (assumes a 1B supply; edit to taste)
-      { name: 'Elf', emoji: '🧝', min: 100_000, cookies: 150 },
-      { name: 'Reindeer', emoji: '🦌', min: 1_000_000, cookies: 500 },
-      { name: 'North Pole VIP', emoji: '🎅', min: 10_000_000, cookies: 2000 },
+      // daily cookie drop by $SCLAUDE held (1B supply). On 2026-12-23 one million was worth about $4, and a clip
+      // costs us real money (100 cookies), so only the bigger bags reach one. Lower these if the price climbs.
+      { name: 'Elf', emoji: '🧝', min: 1_000_000, cookies: 50 },
+      { name: 'Reindeer', emoji: '🦌', min: 5_000_000, cookies: 120 },
+      { name: 'North Pole VIP', emoji: '🎅', min: 10_000_000, cookies: 300 },
     ],
     cost: { message: 1, clip: 100 },
+    clipsPerDay: 10, // for everyone together, so one busy day can't empty the AI account
 
     // Santa's Workshop: a visitor's wish becomes one small HTML game or card.
     workshop: {
       freeTries: 1, // per visitor, no wallet needed
       dailyBuilds: [
-        // builds a day by $SANTA held (signed in); the first tier that fits wins
+        // builds a day by $SCLAUDE held (signed in); the first tier that fits wins
         { min: 0, builds: 0 },
-        { min: 100_000, builds: 1 },
-        { min: 1_000_000, builds: 3 },
-        { min: 10_000_000, builds: 10 },
+        { min: 1_000_000, builds: 1 },
+        { min: 5_000_000, builds: 2 },
+        { min: 10_000_000, builds: 5 },
       ],
       vipCost: 3, // a VIP build uses this many builds (it runs on the stronger model)
-      extraBuildPrice: 1_000_000, // $SANTA per extra build, sent to projectWallet
+      extraBuildPrice: 1_000_000, // $SCLAUDE per extra build, sent to projectWallet
       projectWallet: '', // paste the project's Solana wallet here; extra builds stay off while empty
     },
     initialSupply: 1_000_000_000, // for the "burned so far" counter

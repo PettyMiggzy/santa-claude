@@ -1,6 +1,6 @@
 # Santa Claude AI
 
-The website for **$SANTA**: a chrome-plated AI Santa on Solana who talks back, remembers you, and keeps score on the Naughty-or-Nice list.
+The website for **$SCLAUDE**: a chrome-plated AI Santa on Solana who talks back, remembers you, and keeps score on the Naughty-or-Nice list.
 
 - **Splash**: night sky over the workshop, the neon sleigh crossing the screen, a boot log tied to the real 3D download, and an *Enter the workshop* button that turns the sound on.
 - **3D Santa** made from the project art with [Meshy](https://www.meshy.ai): rigged, with idle, wave, dance, cheer, talk, YMCA and bow. His gift sack sits at his feet and his candy-cane Naughty List blaster is slung on his back: be rude and he draws it, aims at you and fires coal. He reacts to the chat.
@@ -13,7 +13,7 @@ The website for **$SANTA**: a chrome-plated AI Santa on Solana who talks back, r
 
 ## Holders, cookies 🍪 and Santa Clips
 
-Same loop as clankuwu: **cookies** are the credit you spend (1 per chat message, voice included; 100 per Santa Clip), and **$SANTA** is how you get them without buying: holders get a daily cookie drop that grows with their balance. Part of the AI revenue buying back and burning $SANTA is shown as *planned*, with a live "burned so far" counter (initial supply minus current onchain supply).
+Same loop as clankuwu: **cookies** are the credit you spend (1 per chat message, voice included; 100 per Santa Clip), and **$SCLAUDE** is how you get them without buying: holders get a daily cookie drop that grows with their balance. Part of the AI revenue buying back and burning $SCLAUDE is shown as *planned*, with a live "burned so far" counter (initial supply minus current onchain supply).
 
 - Visitors without a wallet get a few free messages a day.
 - Anyone can **sign in with a Solana wallet** (Phantom, Solflare, Backpack): a free signature, no transaction. Phones get "Open in Phantom/Solflare" links.
@@ -67,7 +67,7 @@ Build command `npm install && npm run build`, start command `npm start`, and set
 | `VENICE_TTS_VOICE` | no | Voice. Default `am_santa`. |
 | `VENICE_VIDEO_MODEL` | no | Model for Santa Clips. Default `grok-imagine-1-5-lite-image-to-video` (about $0.19 per 6s clip). |
 | `KV_REST_API_URL` + `KV_REST_API_TOKEN` | strongly recommended | Upstash Redis (Vercel → Storage → Upstash). Stores daily cookie use and clip jobs. Without it, limits live in memory and reset whenever Vercel spins up a new instance. `UPSTASH_REDIS_REST_URL`/`_TOKEN` also work. |
-| `SOLANA_RPC_URL` | recommended | Solana RPC used to read $SANTA balances and supply. Defaults to the public mainnet RPC, which rate-limits; a free Helius or QuickNode URL is better. |
+| `SOLANA_RPC_URL` | recommended | Solana RPC used to read $SCLAUDE balances and supply. Defaults to the public mainnet RPC, which rate-limits; a free Helius or QuickNode URL is better. |
 | `SESSION_SECRET` | recommended | Any long random string; signs wallet sessions. Falls back to one derived from `VENICE_API_KEY`. |
 | `MESHY_API_KEY` | only for `npm run make-santa` | Regenerates the 3D model. |
 
@@ -114,4 +114,4 @@ public/               model, images, icons
 
 ---
 
-$SANTA is a memecoin for entertainment, with no intrinsic value or expectation of financial return. Not financial advice. Santa Claude is an AI character. Not affiliated with Anthropic, the Solana Foundation or any exchange.
+$SCLAUDE is a memecoin for entertainment, with no intrinsic value or expectation of financial return. Not financial advice. Santa Claude is an AI character. Not affiliated with Anthropic, the Solana Foundation or any exchange.

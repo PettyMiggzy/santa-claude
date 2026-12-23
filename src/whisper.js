@@ -21,7 +21,7 @@ const SECTIONS = {
   lore: ["That's my origin story. The elves did good work on the face, right?", "Yes, that's him. Ten feet of grudge in a robot suit."],
   clips: ["Want to see me surf? Type a scene and I'll film it.", "Clips are where I really shine. Literally, it's the star."],
   perks: ["Tap the tree, make a wish. I read every single one.", "Holders get more of my time. I'm not saying I have favorites. I have favorites."],
-  token: ["$SANTA lives here. Always check the contract address twice. Like a list.", "That's the coin. I don't give financial advice. I give coal."],
+  token: ["$SCLAUDE lives here. Always check the contract address twice. Like a list.", "That's the coin. I don't give financial advice. I give coal."],
   pfp: ["Pick one and wear me with pride. The gold chain one is my favorite.", "Pick a background color first, then tap. I look good on everything."],
 };
 

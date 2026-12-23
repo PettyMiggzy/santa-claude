@@ -1,4 +1,4 @@
-// Live $SANTA numbers from DexScreener (public API, no key). Shows placeholders
+// Live $SCLAUDE numbers from DexScreener (public API, no key). Shows placeholders
 // until SITE.contractAddress is set, then refreshes every 30 seconds.
 import { SITE } from './config.js';
 
