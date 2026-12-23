@@ -6,7 +6,8 @@ REPO=https://github.com/PettyMiggzy/santa-claude.git; BRANCH=${SANTA_BRANCH:-cla
 DIR=/opt/santa-bot; ENVF=/etc/santa-bot.env; UNIT=santa-bot; GITLOG=$(mktemp); trap 'rm -f "$GITLOG"' EXIT
 [ "$(id -u)" = 0 ] || { echo "Please run this as root."; exit 1; }
 command -v git >/dev/null || { apt-get update -qq; apt-get install -y -qq git; }
-NODE=$(command -v node || true)
+NODE=$(readlink -f "$(command -v node || true)" || true)
+case "$NODE" in /root/*|/home/*|/run/user/*|/tmp/*) NODE="";; esac   # the bot runs as its own user and can't open those folders
 if [ -z "$NODE" ] || [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -lt 22 ]; then
   # its own copy of Node, so nothing else on this server changes
   ND=/opt/santa-node; NODE=$ND/bin/node
@@ -18,7 +19,7 @@ if [ -z "$NODE" ] || [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -lt
     mkdir -p "$ND"; tar -xzf "$W/$F" -C "$ND" --strip-components=1; rm -rf "$W"
   fi
 fi
-if ! command -v ffmpeg >/dev/null; then echo "Installing ffmpeg (it writes the numbers on the cards), a minute or two..."; { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg; } >"$GITLOG" 2>&1 || echo "ffmpeg didn't install. Santa still works, just without numbers on the cards."; fi
+if ! PATH=/usr/local/bin:/usr/bin:/bin command -v ffmpeg >/dev/null; then echo "Installing ffmpeg (it writes the numbers on the cards), a minute or two..."; { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ffmpeg; } >"$GITLOG" 2>&1 || echo "ffmpeg didn't install. Santa still works, just without numbers on the cards."; fi
 if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q --no-progress --depth 1 origin "$BRANCH" 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; git -C "$DIR" checkout -q --detach FETCH_HEAD 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }
 else git clone -q --no-progress --depth 1 --filter=blob:none --sparse -b "$BRANCH" "$REPO" "$DIR" 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; git -C "$DIR" sparse-checkout set bot src 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; fi
 if [ ! -s "$ENVF" ] || [ "${1:-}" = "--new-token" ]; then
