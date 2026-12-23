@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Santa's #1 Helper, live | Santa Claude</title>
+<meta name="description" content="Santa's #1 Helper is live. Tell her your name and find out if you're naughty or nice. She's an AI host, and the first questions are free.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:site_name" content="Santa Claude AI">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Santa's #1 Helper is live">
+<meta property="og:description" content="Tell her your name. She'll tell you if you're naughty.">
+<meta property="og:url" content="https://www.santaclaude.studio/helper">
+<meta property="og:image" content="https://www.santaclaude.studio/helper/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.santaclaude.studio/helper/og.jpg">
+<meta name="theme-color" content="#06070b">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="module" src="/src/helper.js"></script>
+</head>
+<body class="hp">
+<main class="hp-room">
+  <section class="hp-stage" data-stage aria-label="The show">
+    <video data-v="listen" src="/helper/listen.mp4" poster="/helper/still.webp" muted loop playsinline autoplay preload="auto" disablepictureinpicture></video>
+    <video data-v="talk" src="/helper/talk.mp4" muted loop playsinline preload="auto" disablepictureinpicture></video>
+    <audio data-voice playsinline></audio>
+    <header class="hp-top">
+      <a class="hp-brand" href="/" aria-label="Santa Claude, home"><img src="/img/v2/pfp-red-700.webp" alt="" width="36" height="36"></a>
+      <div class="hp-who"><h1>Santa's #1 Helper</h1><p><i></i>AI host</p></div>
+      <button class="hp-snd" type="button" data-sound aria-pressed="false">Sound on</button>
+    </header>
+    <p class="hp-sub" data-sub aria-hidden="true" hidden></p>
+    <button class="hp-join" type="button" data-start><b>Tap to join her</b><span>Turn your sound on</span></button>
+  </section>
+
+  <section class="hp-chat" aria-label="Chat">
+    <ol class="hp-log" data-log aria-live="polite"></ol>
+    <div class="hp-chips" data-chips>
+      <button type="button">Am I naughty or nice?</button>
+      <button type="button">What is $SCLAUDE?</button>
+      <button type="button">Who runs this?</button>
+      <button type="button">Roast Santa for me</button>
+    </div>
+    <form class="hp-form" data-form autocomplete="off">
+      <label class="sr" for="hp-name">Your name</label>
+      <input id="hp-name" name="name" maxlength="18" placeholder="Your name" autocapitalize="words" enterkeyhint="next" required>
+      <label class="sr" for="hp-text">Your message</label>
+      <input id="hp-text" name="text" maxlength="160" placeholder="Say something to her" enterkeyhint="send" required>
+      <button class="hp-send" type="submit" data-send>Send</button>
+    </form>
+    <p class="hp-err" data-err role="alert" hidden></p>
+    <form class="hp-boss" data-boss autocomplete="off" hidden>
+      <label class="sr" for="hp-say">She says</label>
+      <input id="hp-say" name="say" maxlength="400" placeholder="Boss mode: type a line and she says it" required>
+      <button class="hp-send" type="submit">Say it</button>
+    </form>
+    <p class="hp-fine"><a data-link="telegram" target="_blank" rel="noopener noreferrer">Telegram</a><a data-link="x" target="_blank" rel="noopener noreferrer">X</a><a href="/list" data-nice>Nice List</a><button type="button" data-ca></button><span>She's an AI. Everyone here can see what you write.</span></p>
+  </section>
+</main>
+</body>
+</html>

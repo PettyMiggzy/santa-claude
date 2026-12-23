@@ -6,8 +6,9 @@ import { handleClip } from './server/clip.js';
 import { handleWish, handleWall } from './server/workshop.js';
 import { handleBuildPage } from './server/wpage.js';
 import { handleNice } from './server/nice.js';
+import { handleHelper } from './server/helper.js';
 
-const ROUTES = { '/api/chat': handleChat, '/api/speak': handleSpeak, '/api/auth': handleAuth, '/api/me': handleMe, '/api/clip': handleClip, '/api/wish': handleWish, '/api/wall': handleWall, '/api/w': handleBuildPage, '/api/nice': handleNice };
+const ROUTES = { '/api/chat': handleChat, '/api/speak': handleSpeak, '/api/auth': handleAuth, '/api/me': handleMe, '/api/clip': handleClip, '/api/wish': handleWish, '/api/wall': handleWall, '/api/w': handleBuildPage, '/api/nice': handleNice, '/api/helper': handleHelper };
 import { nodeHandler } from './server/node-adapter.js';
 
 // In `npm run dev`, serve /api/chat and /api/speak from the same handlers Vercel uses.
@@ -20,6 +21,7 @@ function santaApi(env) {
         if (m) req.url = `/api/w?id=${m[1]}`;
         const l = req.url.match(/^\/list(?:\/(\d+))?\/?(?:\?.*)?$/);
         if (l) req.url = l[1] ? `/api/nice?n=${l[1]}` : '/list.html';
+        if (/^\/helper\/?(\?.*)?$/.test(req.url)) req.url = '/helper.html';
         next();
       });
       for (const [path, fn] of Object.entries(ROUTES)) server.middlewares.use(path, nodeHandler((req) => fn(req, env)));
@@ -36,6 +38,6 @@ export default defineConfig(({ mode }) => {
   const env = { ...process.env, ...loadEnv(mode, process.cwd(), '') };
   return {
     plugins: [santaApi(env)],
-    build: { target: 'es2020', chunkSizeWarningLimit: 900, rollupOptions: { input: { main: 'index.html', list: 'list.html' } } },
+    build: { target: 'es2020', chunkSizeWarningLimit: 900, rollupOptions: { input: { main: 'index.html', list: 'list.html', helper: 'helper.html' } } },
   };
 });

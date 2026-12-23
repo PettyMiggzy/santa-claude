@@ -63,6 +63,19 @@ export const SITE = {
     perPlace: 5, // names from one internet connection
     hidden: [], // numbers whose name should not be shown (they stay on the list as "a secret friend")
   },
+
+  // 🧝 Santa's #1 Helper (/helper): the live AI host. A new spoken answer costs us under a cent; repeats are free.
+  helper: {
+    perDay: 10, // new answers a day for each visitor
+    answersPerDay: 150, // new answers a day for everybody together (about $1.30)
+    maxChars: 160,
+    history: 24, // lines kept on screen
+    maxQueueMs: 25_000, // with more than this waiting, she answers in the chat without voice
+    model: 'claude-haiku-5-5', // about a second, and it keeps its manners with the awkward questions
+    ttsModel: 'tts-gemini-3-8-flash',
+    voice: 'Despina',
+    wallet: '', // her public Solana address, for burn-to-talk; the burn part stays hidden while empty
+  },
 };
 
 export function link(key) {

@@ -13,6 +13,7 @@ import { handleClip } from './server/clip.js';
 import { handleWish, handleWall } from './server/workshop.js';
 import { handleBuildPage } from './server/wpage.js';
 import { handleNice } from './server/nice.js';
+import { handleHelper } from './server/helper.js';
 import { nodeHandler } from './server/node-adapter.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
@@ -32,6 +33,7 @@ const TYPES = {
   '.txt': 'text/plain; charset=utf-8',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
+  '.mp4': 'video/mp4',
 };
 
 const chat = nodeHandler((req) => handleChat(req, process.env));
@@ -42,6 +44,7 @@ const clip = nodeHandler((req) => handleClip(req, process.env));
 const wish = nodeHandler((req) => handleWish(req, process.env));
 const wall = nodeHandler((req) => handleWall(req, process.env));
 const nice = nodeHandler((req) => handleNice(req, process.env));
+const helper = nodeHandler((req) => handleHelper(req, process.env));
 const wpage = nodeHandler((req) => handleBuildPage(req, process.env));
 
 async function serveStatic(req, res) {
@@ -88,6 +91,8 @@ http
       req.url = `/api/w?id=${wm[1]}`;
       return wpage(req, res);
     }
+    if (/^\/api\/helper(\?|\/|$)/.test(req.url)) return helper(req, res);
+    if (/^\/helper\/?(\?.*)?$/.test(req.url)) req.url = '/helper.html';
     if (/^\/api\/nice(\?|\/|$)/.test(req.url)) return nice(req, res);
     const lm = req.url.match(/^\/list(?:\/(\d+))?\/?(?:\?.*)?$/);
     if (lm && lm[1]) {

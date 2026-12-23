@@ -21,6 +21,9 @@
       "maxDuration": 30,
       "includeFiles": "server/nice/**"
     },
+    "api/helper.js": {
+      "maxDuration": 60
+    },
     "api/w.js": {
       "maxDuration": 30,
       "includeFiles": "{server/fonts/**,server/seeds/**,server/kit/**,public/pfp/santa-red.jpg}"
@@ -54,6 +57,10 @@
     {
       "source": "/w/:id",
       "destination": "/api/w?id=:id"
+    },
+    {
+      "source": "/helper",
+      "destination": "/helper.html"
     },
     {
       "source": "/list",
