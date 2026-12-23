@@ -18,8 +18,8 @@ if [ -z "$NODE" ] || [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -lt
     mkdir -p "$ND"; tar -xzf "$W/$F" -C "$ND" --strip-components=1; rm -rf "$W"
   fi
 fi
-if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q --no-progress --depth 1 origin "$BRANCH"; git -C "$DIR" checkout -q --detach FETCH_HEAD 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }
-else git clone -q --no-progress --depth 1 --filter=blob:none --sparse -b "$BRANCH" "$REPO" "$DIR"; git -C "$DIR" sparse-checkout set bot src 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; fi
+if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q --no-progress --depth 1 origin "$BRANCH" 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; git -C "$DIR" checkout -q --detach FETCH_HEAD 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }
+else git clone -q --no-progress --depth 1 --filter=blob:none --sparse -b "$BRANCH" "$REPO" "$DIR" 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; git -C "$DIR" sparse-checkout set bot src 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; fi
 if [ ! -s "$ENVF" ] || [ "${1:-}" = "--new-token" ]; then
   for try in 1 2 3; do
     read -rsp "Paste the bot token from BotFather, then press Enter (nothing will show): " TOKEN </dev/tty; echo
