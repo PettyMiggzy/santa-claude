@@ -6,8 +6,9 @@ import { handleClip } from './server/clip.js';
 import { handleWish, handleWall } from './server/workshop.js';
 import { handleBuildPage } from './server/wpage.js';
 import { handleNice } from './server/nice.js';
+import { handleClub } from './server/club.js';
 
-const ROUTES = { '/api/chat': handleChat, '/api/speak': handleSpeak, '/api/auth': handleAuth, '/api/me': handleMe, '/api/clip': handleClip, '/api/wish': handleWish, '/api/wall': handleWall, '/api/w': handleBuildPage, '/api/nice': handleNice };
+const ROUTES = { '/api/chat': handleChat, '/api/speak': handleSpeak, '/api/auth': handleAuth, '/api/me': handleMe, '/api/clip': handleClip, '/api/wish': handleWish, '/api/wall': handleWall, '/api/w': handleBuildPage, '/api/nice': handleNice, '/api/club': handleClub };
 import { nodeHandler } from './server/node-adapter.js';
 
 // In `npm run dev`, serve /api/chat and /api/speak from the same handlers Vercel uses.
