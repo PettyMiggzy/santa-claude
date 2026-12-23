@@ -111,11 +111,32 @@ footer{background:#050102;padding:36px max(5vw,18px);font-size:15px;color:var(--
 @media(max-width:820px){.trio{inset:0 0 40%}.trio video{width:58%}.trio video:nth-child(1){left:-12%}.trio video:nth-child(3){right:-12%}.trio video:nth-child(2){left:21%}.front{padding-top:clamp(290px,43svh,560px)}.doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:20px}.door{padding:10px 12px;gap:10px;min-height:76px;font-size:13.5px}.door svg{width:28px;height:28px}.door>svg:last-child{display:none}.door b{font-size:17px}nav .logo img{height:42px}nav a:not(.btn):not(.logo){display:none}.two{grid-template-columns:minmax(0,1fr)}.cast{gap:8px}.card{grid-column:span 3;height:clamp(330px,56vw,520px)}.card span{padding:12px}.card strong{font-size:clamp(23px,4.4vw,36px)}.card em{font-size:15px;line-height:1.35}}
 @media(max-height:520px){.hero{min-height:0}.front{padding-top:170px}h1 img{width:min(420px,60%)}.trio{inset:0 0 34%}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card video{transition:none}#room[open],.hers,.mine{animation:none}}
+#room{height:var(--vv,100dvh)}
+.stage{grid-template-columns:min(76dvh,42vw) minmax(0,1fr)}
+.talk{max-width:none;padding:20px clamp(20px,3vw,48px) 22px;min-height:0}
+.bar{justify-content:space-between}.pick{margin:0 0 0 -4px}
+.who{align-items:center;margin-top:14px;padding-bottom:14px;border-bottom:1px solid #ffffff24}
+.who h3{font-size:clamp(30px,3vw,42px)}.who p{margin-top:2px;font-size:15px}
+.meta{display:flex;align-items:center;gap:12px;flex:none}#left{padding:0}
+#log{gap:12px;padding:18px 0;min-height:0;-webkit-mask-image:none;mask-image:none}#log>:first-child{margin-top:0}
+.hers,.mine,.hers.old{max-width:min(82%,560px);font-size:18px;line-height:1.4;padding:12px 18px}
+.hers,.hers.old{color:var(--ink);border-radius:20px 20px 20px 5px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff1f}
+.mine{border-radius:20px 20px 5px 20px}.wave{margin-top:2px}
+.dots{align-self:flex-start;height:48px;padding:0 20px;border-radius:20px 20px 20px 5px;background:#ffffff14}
+.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 0 12px}.chips button{flex:none}.chips:empty{display:none}
+#buy h4{font-size:24px;margin-bottom:12px}
+@media(max-width:820px) and (min-height:521px),(max-width:599px){.stage{display:block}.her{position:absolute;inset:0 0 38%;-webkit-mask-image:linear-gradient(#000 60%,#0000);mask-image:linear-gradient(#000 60%,#0000)}
+.talk{position:absolute;inset:0;padding:12px 16px max(16px,env(safe-area-inset-bottom));background:linear-gradient(#07020399,#07020300 16%,#07020300 30%,#070203d9 48%,#070203f7 60%)}
+.who{margin-top:calc(var(--vv,100dvh)*.36);padding:0 0 12px}#log{flex:1;height:auto;padding:14px 0}.pick{gap:0;min-width:0}.pick button{width:46px;height:46px}.who h3{font-size:31px}.hers,.mine,.hers.old{font-size:17px}
+.kb .her{opacity:.25}.kb .who{margin-top:4px}.paid .who{margin-top:calc(var(--vv,100dvh)*.28)}}
+@media(max-width:359px){.pick button{width:44px;height:44px}}
+@media(max-height:520px) and (min-width:600px){.talk{padding:8px 18px 10px}.who{margin-top:0;padding-bottom:4px}.who h3{font-size:22px}#log{padding:10px 0;gap:8px}.hers,.mine,.hers.old{font-size:16px;padding:8px 14px}.chips{margin-bottom:6px}#buy h4{display:none}.deal button{padding:8px 14px}.deal strong{font-size:24px}#paynote{margin-top:6px;font-size:14px}}
+.who p,#left{white-space:nowrap}
 </style></head><body>
 <dialog id="door" aria-labelledby="dt"><div><h2 id="dt">After hours</h2><p>This club is for adults. You must be 18 or older to come in.</p><section class="go"><button class="btn" id="yes">I'm 18 or older</button><button class="btn line" id="no">I'm not</button></section></div></dialog>
 <dialog id="room" aria-labelledby="pn"><div id="haze"></div><div class="stage"><div class="her"><video id="pi" muted loop playsinline aria-hidden="true"></video></div>
-<div class="talk"><div class="bar"><div class="pick" id="pick" role="group" aria-label="Choose a girl"></div><button class="ico" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5" style="display:none"/></svg></button><button class="ico" id="out" aria-label="Leave the room"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-<div class="who"><div><h3 id="pn"></h3><p>AI hostess, 18+. Sample replies</p></div><span id="left" aria-live="polite"></span></div>
+<div class="talk"><div class="bar"><div class="pick" id="pick" role="group" aria-label="Choose a girl"></div><button class="ico" id="out" aria-label="Leave the room"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="who"><div><h3 id="pn"></h3><p>AI hostess, 18+. Sample replies</p></div><div class="meta"><span id="left" aria-live="polite"></span><button class="ico" id="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="m16 9.500 5 5m0-5-5 5" style="display:none"/></svg></button></div></div>
 <div id="log" aria-live="polite" tabindex="0"></div><div class="chips" id="chips"></div>
 <form id="g"><input id="say" maxlength="160" aria-label="Your message" autocomplete="off"><button class="ico" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button></form>
 <div id="buy"><h4 id="bh"></h4><div class="deal"><button class="top"><strong>VIP $5</strong>100 messages<br>5c each</button><button><strong>$1</strong>10 messages<br>10c each</button></div><p id="paynote">Use them with any of the girls.</p></div></div></div></dialog>
@@ -159,7 +180,7 @@ const k=W[C[g][0]][m.i],b=put('button','wave');b.type='button';b.setAttribute('a
 b.onclick=()=>speak(d,g,m.i);d.append(b);return d};
 const show=()=>{const L=$('log'),T=talk[who];L.textContent='';const h=T.map(m=>m.i!=null).lastIndexOf(true);T.forEach((m,j)=>L.append(line(m,who,j===h)));
 if(wait===who+1){const d=put('div','dots');d.innerHTML='<b></b><b></b><b></b>';L.append(d)}
-const l=5-used[who],done=!l&&wait!==who+1;$('left').textContent=l?l+' free left':'Free messages used';$('room').classList.toggle('paid',done);$('bh').textContent='Keep talking to '+C[who][1]+'?';
+const l=5-used[who],done=!l&&wait!==who+1;$('left').textContent=l?l+' free left':'0 free left';$('room').classList.toggle('paid',done);$('bh').textContent='Keep talking to '+C[who][1]+'?';
 $('say').placeholder='Say something to her';$('chips').textContent='';if(l&&!wait)Q[who][used[who]].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);$('chips').append(b)});
 $('pick').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===who));L.scrollTop=1e6};
 const her=(g,i)=>{talk[g].push({i});if(g===who&&$('room').open){show();const e=[...document.querySelectorAll('.hers')].pop();speak(e,g,i)}};
@@ -167,6 +188,7 @@ const enter=i=>{hush();who=i;const n=C[i][0],v=$('pi');v.poster=n+'.jpg';v.src=n
 const send=t=>{const g=who;if(!t||wait||used[g]>4)return;hush();talk[g].push({me:t});used[g]++;wait=g+1;show();const i=used[g];setTimeout(()=>{wait=0;her(g,i);if(g!==who)show()},1100)};
 $('pick').innerHTML=C.map((c,i)=>'<button type="button" aria-label="'+c[1]+'" data-i="'+i+'"><img src="'+c[0]+'.jpg" alt=""></button>').join('');
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b)enter(+b.dataset.i)};
+const V=window.visualViewport;if(V){let H=0;const fit=()=>{const R=$('room');if(!R.open||V.scale>1.05)return;const L=innerHeight;H=Math.max(H,V.height,L);R.style.setProperty('--vv',V.height+'px');R.style.top=V.offsetTop+'px';R.classList.toggle('kb',H-V.height>150&&document.activeElement===$('say'));$('log').scrollTop=1e6};V.addEventListener('resize',fit);V.addEventListener('scroll',fit);$('say').addEventListener('focus',()=>setTimeout(fit,350));$('say').addEventListener('blur',()=>setTimeout(fit,100));addEventListener('orientationchange',()=>{H=0;setTimeout(fit,300)})}
 $('out').onclick=()=>$('room').close();$('room').addEventListener('close',()=>{hush();$('pi').pause()});
 $('snd').onclick=()=>{on=!on;$('snd').setAttribute('aria-pressed',on);$('snd').querySelector('.on').style.display=on?'':'none';$('snd').querySelector('.off').style.display=on?'none':'';if(!on)hush()};
 $('buy').onclick=e=>{if(e.target.closest('button'))$('paynote').textContent='Payments open at launch. This is a preview, so nothing is charged.'};
