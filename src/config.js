@@ -53,6 +53,16 @@ export const SITE = {
     },
     initialSupply: 1_000_000_000, // for the "burned so far" counter
   },
+
+  // 🎅 The Nice List (Christmas Eve 2026): free, numbered, closes for good. Santa's live flight reads the names out.
+  nice: {
+    closesAt: '2026-12-25T05:00:00Z', // midnight on Christmas Eve in New York
+    takeoff: '2026-12-24T10:00:00Z', // midnight at the first time zone on Earth
+    landing: '2026-12-25T10:00:00Z', // midnight in Hawaii
+    gold: 100, // the first 100 numbers get the gold card
+    perPlace: 5, // names from one internet connection
+    hidden: [], // numbers whose name should not be shown (they stay on the list as "a secret friend")
+  },
 };
 
 export function link(key) {

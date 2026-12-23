@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Santa's Nice List | Santa Claude</title>
+<meta name="description" content="Put your name on Santa's Nice List. It's free, it's numbered, and it closes for good at midnight on Christmas Eve. Then watch Santa fly around the world, live.">
+<meta property="og:site_name" content="Santa Claude AI">
+<meta property="og:type" content="website">
+<link rel="canonical" href="https://www.santaclaude.studio/list">
+<meta property="og:title" content="Get on Santa's Nice List before it closes">
+<meta property="og:description" content="Free and numbered. The first 100 get the gold card. Closes for good at midnight on Christmas Eve.">
+<meta property="og:url" content="https://www.santaclaude.studio/list">
+<meta property="og:image" content="https://www.santaclaude.studio/img/list/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.santaclaude.studio/img/list/og.jpg">
+<meta name="theme-color" content="#06070b">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="module" src="/src/list.js"></script>
+</head>
+<body class="nl">
+<header class="nl-top">
+  <a class="brand" href="/" aria-label="Santa Claude, home"><img src="/img/v2/pfp-red-700.webp" alt="" width="40" height="40"><span class="brand-name">Santa Claude</span></a>
+  <a class="btn btn-sm" data-link="telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+</header>
+
+<main>
+  <section class="nl-sky" aria-labelledby="nl-h">
+    <div class="nl-globe" data-globe aria-hidden="true">
+      <canvas data-canvas></canvas>
+      <div class="nl-fly" data-fly><div class="fb-in">
+        <svg class="fb-reins" viewBox="0 0 100 45" preserveAspectRatio="none"><path d="M27 14 C 45 22, 55 30, 68.5 29"/><path d="M37 15.5 C 50 22, 58 28, 68.5 29.6"/></svg>
+        <img class="fb-deer" src="/img/v2/flyby-deer.webp" alt="" width="560" height="337" decoding="async">
+        <img class="fb-sleigh" src="/img/v2/flyby-sleigh.webp" alt="" width="400" height="354" decoding="async">
+      </div></div>
+      <div class="nl-shout" data-shout hidden><small></small><b></b></div>
+    </div>
+
+    <div class="nl-copy">
+      <h1 class="h2" id="nl-h">Santa's <em>Nice List</em></h1>
+      <p class="nl-when" data-when>Closes for good at midnight on Christmas Eve</p>
+      <div class="nl-clock" data-clock role="timer" aria-label="Time left to join">
+        <span><b data-d>0</b><i data-dw>days</i></span><span><b data-h>0</b>hours</span><span><b data-m>0</b>min</span><span><b data-s>0</b>sec</span>
+      </div>
+
+      <form class="nl-form" data-join autocomplete="off">
+        <label class="sr" for="nl-name">Your name</label>
+        <input id="nl-name" name="name" maxlength="18" placeholder="Your name or @handle" autocapitalize="words" enterkeyhint="go" required>
+        <button class="btn nl-go" type="submit">Get my number</button>
+        <p class="nl-err" data-err role="alert" hidden></p>
+      </form>
+
+      <div class="nl-mine" data-mine hidden>
+        <div class="nl-card" data-card><img data-card-img alt="" width="1200" height="675"></div>
+        <div class="nl-acts">
+          <a class="btn nl-go" data-x target="_blank" rel="noopener noreferrer">Post it on X</a>
+          <button class="btn" type="button" data-share hidden>Share</button>
+          <a class="btn" data-save download>Save picture</a>
+        </div>
+        <button class="link" type="button" data-more>Add a friend</button>
+      </div>
+
+      <p class="nl-gold" data-gold hidden></p>
+      <p class="nl-fine">Free. No wallet, no purchase, no airdrop. Your name will be public.</p>
+    </div>
+
+    <p class="nl-now" data-now aria-live="off"></p>
+  </section>
+
+  <section class="wrap nl-wall" aria-labelledby="nl-w">
+    <h2 class="h2" id="nl-w"><span data-count>0</span> <em>on the list</em></h2>
+    <p class="txt" data-wall-note>Santa reads the names out as he flies. Yours too.</p>
+    <ol class="nl-names" data-names reversed></ol>
+    <p class="small legal nl-legal"><span data-ticker>$SCLAUDE</span> is a memecoin for entertainment, with no intrinsic value or expectation of financial return. Being on the list gives you a card, nothing else. Not affiliated with Anthropic. Earth at night: NASA.</p>
+  </section>
+</main>
+</body>
+</html>

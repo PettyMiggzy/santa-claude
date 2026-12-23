@@ -130,6 +130,7 @@ button { font: inherit; color: inherit; }
 .xmas:hover { background: rgba(255, 213, 154, 0.18); border-color: var(--gold); }
 .xmas b { color: var(--gold); font-weight: 600; }
 .xmas-sub { color: var(--tx-2); }
+.xmas-nice { background: rgba(255, 190, 70, 0.2); border-color: #ffd76e; white-space: nowrap; margin-inline: 3px; }
 .convo { width: 100%; margin-top: auto; padding-top: 14px; display: flex; flex-direction: column; gap: 12px; flex: 0 1 auto; min-height: 0; }
 .convo > * { flex: none; }
 

@@ -12,6 +12,7 @@ import { handleAuth, handleMe } from './server/routes.js';
 import { handleClip } from './server/clip.js';
 import { handleWish, handleWall } from './server/workshop.js';
 import { handleBuildPage } from './server/wpage.js';
+import { handleNice } from './server/nice.js';
 import { nodeHandler } from './server/node-adapter.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), 'dist');
@@ -40,6 +41,7 @@ const me = nodeHandler((req) => handleMe(req, process.env));
 const clip = nodeHandler((req) => handleClip(req, process.env));
 const wish = nodeHandler((req) => handleWish(req, process.env));
 const wall = nodeHandler((req) => handleWall(req, process.env));
+const nice = nodeHandler((req) => handleNice(req, process.env));
 const wpage = nodeHandler((req) => handleBuildPage(req, process.env));
 
 async function serveStatic(req, res) {
@@ -86,6 +88,13 @@ http
       req.url = `/api/w?id=${wm[1]}`;
       return wpage(req, res);
     }
+    if (/^\/api\/nice(\?|\/|$)/.test(req.url)) return nice(req, res);
+    const lm = req.url.match(/^\/list(?:\/(\d+))?\/?(?:\?.*)?$/);
+    if (lm && lm[1]) {
+      req.url = `/api/nice?n=${lm[1]}`;
+      return nice(req, res);
+    }
+    if (lm) req.url = '/list.html';
     if (req.method !== 'GET' && req.method !== 'HEAD') return res.writeHead(405).end();
     serveStatic(req, res).catch(() => res.writeHead(500).end());
   })

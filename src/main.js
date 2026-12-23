@@ -10,7 +10,7 @@ import { initWhisper } from './whisper.js';
 import { initLive } from './live.js';
 import { initHolders } from './holders.js';
 import { initWorkshop } from './workshop.js';
-import { initXmas } from './xmas.js';
+import { initXmas, initNice } from './xmas.js';
 import { getPrefs, setPrefs, onPrefs, unlock, start } from './sound.js';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -123,6 +123,7 @@ try {
   queueMicrotask(() => window.dispatchEvent(new Event('santa:entered')));
 }
 
+initNice($('[data-nice-chip]'));
 initXmas($('[data-xmas]'));
 
 // the phone menu closes on a choice, a tap outside or Escape
