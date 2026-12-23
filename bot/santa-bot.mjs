@@ -11,7 +11,7 @@ import { numberCard } from './card.mjs';
 
 const env = process.env, TOKEN = env.TG_BOT_TOKEN || '', API = env.TG_API || 'https://api.telegram.org';
 const HERE = import.meta.dirname, MEDIA = path.join(HERE, 'media'), STICKERS = path.join(HERE, 'stickers');
-const CA = SITE.contractAddress, T = SITE.ticker, HOME = env.SANTA_SITE || 'https://santa-claude-gamma.vercel.app';
+const CA = SITE.contractAddress, T = SITE.ticker, HOME = env.SANTA_SITE || 'https://www.santaclaude.studio';
 const FILE = env.STATE_FILE || path.join(HERE, 'state.json');
 const PACK = [['diamond', '💎'], ['flip', '🪙'], ['sack', '💰'], ['laser', '🔥'], ['popcorn', '🍿'], ['button', '🚨'], ['rug', '😡'], ['takeover', '🛷'], ['thumbs', '👍'], ['shades', '😎'], ['laptop', '💻'], ['reindeer', '🦌']];
 const DAY = 86400e3, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
