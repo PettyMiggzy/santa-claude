@@ -19,7 +19,7 @@ export const SITE = {
     buy: 'https://jup.ag/swap/SOL-{ca}',
     chart: 'https://dexscreener.com/solana/{ca}',
     explorer: 'https://solscan.io/token/{ca}',
-    x: '', // e.g. 'https://x.com/santaclaudeai'
+    x: 'https://x.com/santaclaudax', // given by the owner on 2026-12-23
     telegram: 'https://t.me/santaclaudecto', // given by the owner on 2026-12-23
   },
 
