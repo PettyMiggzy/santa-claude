@@ -3,7 +3,7 @@
 # It asks for the bot token here, on the server. The token is kept in a root-only file and shown nowhere.
 set -euo pipefail
 REPO=https://github.com/PettyMiggzy/santa-claude.git; BRANCH=${SANTA_BRANCH:-claude/santa-bot}
-DIR=/opt/santa-bot; ENVF=/etc/santa-bot.env; UNIT=santa-bot
+DIR=/opt/santa-bot; ENVF=/etc/santa-bot.env; UNIT=santa-bot; GITLOG=$(mktemp); trap 'rm -f "$GITLOG"' EXIT
 [ "$(id -u)" = 0 ] || { echo "Please run this as root."; exit 1; }
 command -v git >/dev/null || { apt-get update -qq; apt-get install -y -qq git; }
 NODE=$(command -v node || true)
@@ -18,8 +18,8 @@ if [ -z "$NODE" ] || [ "$("$NODE" -p 'process.versions.node.split(".")[0]')" -lt
     mkdir -p "$ND"; tar -xzf "$W/$F" -C "$ND" --strip-components=1; rm -rf "$W"
   fi
 fi
-if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q --depth 1 origin "$BRANCH"; git -C "$DIR" checkout -q --detach FETCH_HEAD
-else git clone -q --depth 1 --filter=blob:none --sparse -b "$BRANCH" "$REPO" "$DIR"; git -C "$DIR" sparse-checkout set bot src; fi
+if [ -d "$DIR/.git" ]; then git -C "$DIR" fetch -q --no-progress --depth 1 origin "$BRANCH"; git -C "$DIR" checkout -q --detach FETCH_HEAD 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }
+else git clone -q --no-progress --depth 1 --filter=blob:none --sparse -b "$BRANCH" "$REPO" "$DIR"; git -C "$DIR" sparse-checkout set bot src 2>"$GITLOG" || { cat "$GITLOG"; exit 1; }; fi
 if [ ! -s "$ENVF" ] || [ "${1:-}" = "--new-token" ]; then
   for try in 1 2 3; do
     read -rsp "Paste the bot token from BotFather, then press Enter (nothing will show): " TOKEN </dev/tty; echo
@@ -57,6 +57,7 @@ WantedBy=multi-user.target
 U
 systemctl daemon-reload; systemctl enable -q $UNIT; systemctl restart $UNIT; sleep 4
 systemctl is-active -q $UNIT || { echo "It didn't start:"; journalctl -u $UNIT -n 15 --no-pager; exit 1; }
+BOT=$(sed 's/^TG_BOT_TOKEN=\(.*\)$/url = "https:\/\/api.telegram.org\/bot\1\/getMe"/;t;d' "$ENVF" | curl -s -m 15 -K - | sed -n 's/.*"username":"\([^"]*\)".*/\1/p' || true)
 echo; echo "Santa is awake."
-echo "If you haven't yet, open the bot in Telegram and send it this (it works once):"; echo
-echo "    /claim $(sed -n 's/^CLAIM_CODE=//p' "$ENVF")"; echo
+echo "To become his owner, open this link and press Start (it works once, for the first person, so don't share it):"; echo
+echo "    https://t.me/${BOT:-YOUR_BOT}?start=$(sed -n 's/^CLAIM_CODE=//p' "$ENVF")"; echo

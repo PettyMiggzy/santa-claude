@@ -6,7 +6,7 @@ Announces real $SCLAUDE buys with a moving Santa, answers commands and chats. No
 - `media/` the clips on the posts and the bot's pictures, `stickers/` the 12 stickers
 - `setup.sh` installs or updates it on a server. It asks for the token there. `--new-token` changes the token.
 
-**First run:** run `setup.sh`, send the bot the `/claim` line it prints, then `/preview` in that chat to see every post.
+**First run:** run `setup.sh`, open the link it prints and press Start, then `/preview` in that chat to see every post.
 In the group: make the bot an admin, send `/here`, then `/alerts on`. Nothing is announced before that.
 
 **Owner, private chat:** `/setup` `/preview` `/photo moving|face|coin` `/publish_stickers` `/say` `/status`

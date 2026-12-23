@@ -229,7 +229,7 @@ export async function onMessage(m) {
   if (c) {
     if (c[2] && c[2].toLowerCase() !== run.me.username.toLowerCase()) return;
     const cmd = c[1].toLowerCase(); m.rest = c[3] || '';
-    if (cmd === 'claim') { if (m.chat.type !== 'private' || S.owner != null || !env.CLAIM_CODE || m.rest.trim() !== env.CLAIM_CODE) return; S.owner = m.from.id; save(); flush(); return reply({ clip: 'takeover', text: `<b>The reins are yours, ${person(m.from)}.</b>\n\nStart with /preview to see my posts, then /setup for everything else.` }); }
+    if (cmd === 'claim' || (cmd === 'start' && env.CLAIM_CODE && S.owner == null && m.rest.trim() === env.CLAIM_CODE)) { if (m.chat.type !== 'private' || S.owner != null || !env.CLAIM_CODE || m.rest.trim() !== env.CLAIM_CODE) return; S.owner = m.from.id; save(); flush(); return reply({ clip: 'takeover', text: `<b>The reins are yours, ${person(m.from)}.</b>\n\nStart with /preview to see my posts, then /setup for everything else.` }); }
     if (OWNER[cmd]) { if (isOwner(m.from) && m.chat.type === 'private') return reply(await OWNER[cmd](m)); return; }
     if (ADMIN[cmd]) { if (isOwner(m.from) || (home && (await isAdmin(m.chat.id, m)))) return reply(await ADMIN[cmd](m)); return; }
     if (!Object.hasOwn(PUBLIC, cmd)) return;
