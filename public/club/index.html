@@ -142,6 +142,8 @@ footer{background:#050102;padding:36px max(5vw,18px);font-size:15px;color:var(--
 @media(max-height:520px) and (min-width:600px){.free p b{white-space:nowrap;font-size:16px}.free p{font-size:14px;line-height:1.2}}
 .trio video:nth-child(2){-webkit-mask-image:radial-gradient(ellipse 38% 74% at 54% 36%,#000 64%,#0000 100%);mask-image:radial-gradient(ellipse 38% 74% at 54% 36%,#000 64%,#0000 100%)}
 .front.fb{align-self:center;margin:18px 0 0;padding:10px 40px 12px;border:1.5px solid #ff2340;border-radius:16px;background:#22040ae6;box-shadow:0 0 24px #ff234066;color:#ffdf9e;cursor:pointer;font:500 16px/1.3 Kanit,sans-serif}.fb b{display:block;font:italic 700 28px/1.15 Kanit,sans-serif;color:#ffd98a}.fb span{display:block}
+.wave.busy u{animation:bz .9s ease-in-out infinite alternate}@keyframes bz{to{opacity:.25}}.hers.live w:not(.on){color:#fbeee9a8}.wave>span{white-space:nowrap}#say:disabled{opacity:.5}
+@media(prefers-reduced-motion:reduce){.wave.busy u{animation:none;opacity:.5}}
 </style></head><body>
 <dialog id="door" aria-labelledby="dt"><div><h2 id="dt">After hours</h2><p>This club is for adults. You must be 18 or older to come in.</p><section class="go"><button class="btn" id="yes">I'm 18 or older</button><button class="btn line" id="no">I'm not</button></section></div></dialog>
 <dialog id="room" aria-labelledby="pn"><div id="haze"></div><div class="shell">
@@ -152,7 +154,7 @@ footer{background:#050102;padding:36px max(5vw,18px);font-size:15px;color:var(--
 <div id="log" aria-live="polite" tabindex="0"></div><div class="chips" id="chips"></div>
 <div class="free"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v4H4zM5.500 13v7.500h13V13M12 9v11.500M12 9S7 9 7 6.300C7 3.800 11 4 12 9c1-5 5-5.200 5-2.700C17 9 12 9 12 9z"/></svg><p aria-live="polite"><b id="left"></b><span id="paynote"></span></p><div id="tk" aria-hidden="true"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg></i></div></div>
 <div id="buy"><button><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2"/></svg><span><b>Unlock private chat</b>100 credits for $5</span></button><button><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v4c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 10v4c0 1.700 3.100 3 7 3s7-1.300 7-3v-4M5 14v4c0 1.700 3.100 3 7 3s7-1.300 7-3v-4"/></svg><span><b>Top up credits</b>10 for $1</span></button></div>
-<form id="g"><input id="say" maxlength="160" aria-label="Your message" autocomplete="off"><button class="ico" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z"/></svg></button></form></div></div></div></dialog>
+<form id="g"><input id="say" maxlength="240" aria-label="Your message" autocomplete="off"><button class="ico" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3 10.500 13.500M21 3l-6.500 18-4-7.500L3 9.500z"/></svg></button></form></div></div></div></dialog>
 <nav><a class="logo" href="#top" aria-label="Ho Ho Ho, home"><img src="logo.webp" alt="" width="1200" height="430"></a><a href="#cast">The girls</a><a href="#sin">Confess</a><a href="#chat">Private room</a><a href="#vip">VIP</a><a href="#coin">$HOHOHO</a><button class="btn" id="join">Join now</button></nav>
 <section class="hero" id="top"><div class="trio"><video src="crystalwhip.mp4" poster="crystalwhip.jpg" muted loop playsinline preload="metadata" aria-label="Violet in a Santa hat and armour"></video><video src="velvetmoth.mp4" poster="velvetmoth.jpg" muted loop playsinline preload="metadata" aria-label="Luna in a Santa hat, glasses and black velvet"></video><video src="shadowveil.mp4" poster="shadowveil.jpg" muted loop playsinline preload="metadata" aria-label="Raven in a Santa hat and black leather"></video></div>
 <div class="front"><h1><img src="logo.webp" alt="Ho Ho Ho" width="1200" height="430"></h1><p class="lead">Santa's asleep. The girls aren't.</p><div class="go"><button class="btn" id="now"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="9.500" rx="2"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500M12 14.500v2"/></svg>Get a private room</button><a class="btn line" href="#cast"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="9" r="3"/><path d="M3.500 18.500c.5-3 2.700-4.500 5.500-4.500s5 1.500 5.500 4.500M15.500 6.300a3 3 0 0 1 0 5.400M17 14.300c2 .5 3.200 2 3.500 4.200"/></svg>See who's working</a></div></div>
@@ -164,7 +166,7 @@ footer{background:#050102;padding:36px max(5vw,18px);font-size:15px;color:var(--
 <ul class="packs" id="vip"><li><b>First 5 per girl</b><span>On the house</span></li><li><b>10 messages</b><span>$1</span></li><li><b>VIP: 100 messages</b><span>$5</span></li></ul><p style="margin-top:18px;color:var(--soft)">Pay in SOL or $HOHOHO from any wallet. Nothing to connect.</p></div>
 <button class="tease" id="tease"><video src="velvetmoth.mp4" poster="velvetmoth.jpg" muted loop playsinline preload="metadata" aria-hidden="true"></video><span><strong style="font:italic 700 34px/1 Kanit,sans-serif">Luna is waiting</strong><i class="btn" style="font-style:normal">Step inside</i></span></button></div></section>
 <section class="band wine" id="coin"><div class="in two"><div><h2>$HOHOHO on Solana</h2><p class="lead">The club's own coin. The real contract address will only ever be posted here and on our own X and Telegram.</p></div><div><dl><dt>Name</dt><dd>Ho Ho Ho</dd><dt>Chain</dt><dd>Solana</dd><dt>Contract</dt><dd>Posted here at launch</dd></dl><button class="btn line" disabled style="cursor:default">Opens at launch</button></div></div></section>
-<footer><div class="in"><p>18+ only. Every character is a fictional adult and an AI. $HOHOHO is a memecoin made for fun: it has no value of its own, nobody is promising you a profit, and nothing here is financial advice.</p></div></footer>
+<footer><div class="in"><p>18+ only. Every character is a fictional adult and an AI. $HOHOHO is a memecoin made for fun: it has no value of its own, nobody is promising you a profit, and nothing here is financial advice.</p><p>The girls are AI. Your chats are answered by AI and remembered for up to three days, so keep private details to yourself.</p></div></footer>
 <script>{
 const $=i=>document.getElementById(i),D=$('door');
 let ok=0;try{ok=localStorage.getItem('hhh18')}catch{}
@@ -186,28 +188,73 @@ const W={"velvetmoth":[[6.6,5,7,1,1,1,1,5,8,5,6,4,7,5,4,5,4,3,2,1,1,1,1,9,9,7,4,
 const Q=[[["What was on page nine?","You read all of it?"],["Is this close enough?","Shush me then"],["Because I brought you a drink","Those glasses suit you"],["Write this down: you are trouble","What do your notes say?"],["Then fine me","How overdue?"]],[["Which list was I hoping for?","Put me on the other one"],["I do not stutter","It is the armour"],["Get me what you are having","I will stay all night"],["I like your crystal","You run this place well"],["Am I still banned?","What do I get for good behaviour?"]],[["I left it open for you","How long have you been here?"],["Can I turn around now?","You are enjoying this?"],["So are you","Was that a compliment?"],["You are staying, then","Where were you meant to be?"],["Raven","Will you still be here tomorrow?"]],[["Something strong. Like you","What do you recommend?"],["What happened in 1843?","I have better lines"],["Then pour me one more","Does Santa come here?"],["I have a secret too","Is this close enough?"],["Was that a flaming shot?","I will take another"]],[["I am not blushing","It must be the company"],["You are breathtaking","I said, it must be the company"],["What were your plans?","Good. Keep going"],["Did I just make you laugh?","You are smiling"],["Do I get one more smile?","Admit you like me"]],[["Clean is not my style","You would lose"],["I wrestle reindeer for fun","I am very strong"],["Loser buys dinner, then","I am not lying"],["I like your smile","Deal. I am hungry"],["It is not the hat","What should I bring?"]]];
 [Q[0],Q[1]]=[Q[1],Q[0]];
 const now=()=>new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}),HINT='After that, 1 credit per message.';let note='';
+const ST = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
+const IX = [-1, -1, -1, -1, 2, 4, 6, 8];
+const step = (s, c) => {
+  const d = ST[s.i];
+  let v = d >> 3;
+  if (c & 1) v += d >> 2;
+  if (c & 2) v += d >> 1;
+  if (c & 4) v += d;
+  s.p = Math.max(-32768, Math.min(32767, c & 8 ? s.p - v : s.p + v));
+  s.i = Math.max(0, Math.min(88, s.i + IX[c & 7]));
+};
+
+function decode(buf) {
+  const dv = new DataView(buf), rate = dv.getUint32(0, true), n = Math.min(dv.getUint32(4, true), (buf.byteLength - 12) * 2);
+  const s = { p: dv.getInt16(8, true), i: 0 }, pcm = new Int16Array(n);
+  for (let k = 0; k < n; k++) { const b = dv.getUint8(12 + (k >> 1)); step(s, k & 1 ? b >> 4 : b & 15); pcm[k] = s.p; }
+  return { pcm, rate };
+}
+
+function wavBlob({ pcm, rate }) {
+  const h = new DataView(new ArrayBuffer(44)), t = (o, s) => [...s].forEach((c, i) => h.setUint8(o + i, c.charCodeAt(0))), L = pcm.length * 2;
+  t(0, 'RIFF'); h.setUint32(4, 36 + L, true); t(8, 'WAVEfmt '); h.setUint32(16, 16, true); h.setUint16(20, 1, true); h.setUint16(22, 1, true);
+  h.setUint32(24, rate, true); h.setUint32(28, rate * 2, true); h.setUint16(32, 2, true); h.setUint16(34, 16, true); t(36, 'data'); h.setUint32(40, L, true);
+  return new Blob([h, pcm], { type: 'audio/wav' });
+}
+
+const API=/^(127\.|localhost)/.test(location.hostname)?'/api/club':'https://www.santaclaude.studio/api/club';
+let vid='',shut=false,sample=false;const next=C.map(()=>null);
+const call=(b,ms)=>fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b),signal:AbortSignal.timeout?.(ms)});
+const save=()=>{if(sample)return;try{localStorage.setItem('hhhtalk',JSON.stringify({vid,shut,used,next,talk:talk.map(T=>T.map(({i,say,sig,me,t})=>({i,say,sig,me,t})).slice(-24))}))}catch{}};
 let who=0,wait=0,job=0;const used=C.map(()=>0),talk=C.map(()=>[]);
 const put=(t,k,d=document.createElement(t))=>(d.className=k,d);
 const hush=()=>{A.pause();A.ontimeupdate=A.onended=null;cancelAnimationFrame(job);document.querySelectorAll('.hers.live').forEach(e=>e.classList.remove('live'));document.querySelectorAll('.wave s.on').forEach(e=>e.classList.remove('on'))};
-const speak=(el,g,i)=>{hush();if(!on)return;const w=[...el.querySelectorAll('w')],b=[...el.querySelectorAll('s')],len=w.map(e=>e.textContent.length+2),sum=len.reduce((x,y)=>x+y,0),dur=W[C[g][0]][i][0];
-A.src=C[g][0]+'-'+i+'.m4a';A.play().then(()=>{el.classList.add('live');const tick=()=>{const f=Math.min(1,A.currentTime/dur+.03);let c=0;w.forEach((e,j)=>{e.classList.toggle('on',c/sum<=f);c+=len[j]});b.forEach((e,j)=>e.classList.toggle('on',j/b.length<=f));job=requestAnimationFrame(tick)};tick()}).catch(()=>{});A.onended=hush};
+const words=(m,g)=>m.say||C[g][3][m.i],bars=(m,g)=>m.bars||(m.say?null:W[C[g][0]][m.i]);
+const load=(m,g)=>m.url||!m.say?Promise.resolve():m.get||=call({girl:C[g][0],say:m.say,sig:m.sig},45000).then(async q=>{if(!q.ok)throw 0;const v=decode(await q.arrayBuffer()),n=v.pcm.length,k=[];for(let j=0;j<34;j++){let x=0;for(let e=Math.floor(j*n/34);e<Math.floor((j+1)*n/34);e+=8)x+=Math.abs(v.pcm[e]);k.push(x)}const hi=Math.max(...k,1);m.bars=[n/v.rate,...k.map(x=>Math.max(1,Math.round(x/hi*9)))];m.url=URL.createObjectURL(wavBlob(v))}).finally(()=>{m.get=null});
+let turn=0;
+const speak=async(m,g,tap)=>{hush();const me=++turn;if(!on&&!tap)return;
+if(!m.url&&m.say){m.busy=1;mark(m);try{await load(m,g)}catch{m.busy=0;mark(m);return}m.busy=0;mark(m);if(me!==turn||g!==who||!$('room').open||(!on&&!tap))return}
+const el=m.el;if(!el)return;const w=[...el.querySelectorAll('w')],b=[...el.querySelectorAll('s')],len=w.map(e=>e.textContent.length+2),sum=len.reduce((x,y)=>x+y,0),dur=bars(m,g)[0];
+A.src=m.url||C[g][0]+'-'+m.i+'.m4a';A.play().then(()=>{el.classList.add('live');const tick=()=>{const f=Math.min(1,A.currentTime/dur+.03);let c=0;w.forEach((e,j)=>{e.classList.toggle('on',c/sum<=f);c+=len[j]});b.forEach((e,j)=>e.classList.toggle('on',j/b.length<=f));job=requestAnimationFrame(tick)};tick()}).catch(()=>{});A.onended=hush};
+const wave=(m,g)=>{const k=bars(m,g);return '<i><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg></i><u>'+(k?k.slice(1):Array(34).fill(2)).map(h=>'<s style="height:'+h*2.7+'px"></s>').join('')+'</u><span>'+(k?'0:'+String(Math.round(k[0])).padStart(2,'0'):m.busy?'recording':'voice')+'</span>'};
+const mark=m=>{const b=m.el?.querySelector('.wave');if(!b)return;b.innerHTML=wave(m,C.findIndex((c,i)=>talk[i].includes(m)));b.classList.toggle('busy',!!m.busy)};
 const line=(m,g)=>{if(m.me){const d=put('div','mine'),a=put('span',''),t=put('span','tm');a.textContent=m.me;t.innerHTML=m.t+'<svg viewBox="0 0 24 18" aria-hidden="true"><path d="m2 10 4.500 4.500L16 4M12 14.500 22 4"/></svg>';d.append(a,t);return d}
-const o=put('div','row'),d=put('div','hers'),p=put('div',''),f=put('div','wf'),t=put('span','tm');o.innerHTML='<img src="f_'+C[g][0]+'.jpg" alt="">';C[g][3][m.i].split(' ').forEach(x=>{const w=document.createElement('w');w.textContent=x;p.append(w,' ')});t.textContent=m.t;
-const k=W[C[g][0]][m.i],b=put('button','wave');b.type='button';b.setAttribute('aria-label','Play her voice');b.innerHTML='<i><svg viewBox="0 0 24 24"><path d="M6 4v16l14-8z"/></svg></i><u>'+k.slice(1).map(h=>'<s style="height:'+h*2.7+'px"></s>').join('')+'</u>0:'+String(Math.round(k[0])).padStart(2,'0');
-b.onclick=()=>speak(d,g,m.i);f.append(b,t);d.append(p,f);o.append(d);return o};
+const o=put('div','row'),d=put('div','hers'),p=put('div',''),f=put('div','wf'),t=put('span','tm');o.innerHTML='<img src="f_'+C[g][0]+'.jpg" alt="">';words(m,g).split(' ').forEach(x=>{const w=document.createElement('w');w.textContent=x;p.append(w,' ')});t.textContent=m.t;
+const b=put('button','wave'+(m.busy?' busy':''));b.type='button';b.setAttribute('aria-label','Play her voice');b.innerHTML=wave(m,g);m.el=d;
+b.onclick=()=>speak(m,g,1);f.append(b,t);d.append(p,f);o.append(d);return o};
 const show=()=>{const L=$('log'),T=talk[who];L.textContent='';T.forEach(m=>L.append(line(m,who)));
 if(wait===who+1){const d=put('div','row');d.innerHTML='<img src="f_'+C[who][0]+'.jpg" alt=""><div class="dots"><b></b><b></b><b></b></div>';L.append(d)}
-const l=5-used[who],done=!l&&wait!==who+1;$('left').innerHTML=l?'<em>'+l+' FREE</em> message'+(l>1?'s':'')+' left':'Free messages used';$('paynote').textContent=note||(l?HINT:'Now 1 credit per message.');[...$('tk').children].forEach((e,j)=>e.classList.toggle('y',j<used[who]));$('room').classList.toggle('paid',done);
-$('say').placeholder='Type your message...';$('chips').textContent='';if(l&&!wait)Q[who][used[who]].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);$('chips').append(b)});
+const l=5-used[who],done=!shut&&!l&&wait!==who+1;$('say').disabled=shut;$('left').innerHTML=l?'<em>'+l+' FREE</em> message'+(l>1?'s':'')+' left':'Free messages used';$('paynote').textContent=note||(l?HINT:'Now 1 credit per message.');if(shut){$('left').textContent='Closed';$('paynote').textContent='The club is for adults only.';$('room').classList.add('nt')}[...$('tk').children].forEach((e,j)=>e.classList.toggle('y',j<used[who]));$('room').classList.toggle('paid',done);
+$('say').placeholder='Type your message...';$('chips').textContent='';if(l&&!wait&&!shut)(next[who]||(used[who]&&!sample?[]:Q[who][used[who]])).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);$('chips').append(b)});
 $('pick').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===who));L.scrollTop=1e6};
-const her=(g,i)=>{talk[g].push({i,t:now()});if(g===who&&$('room').open){show();const e=[...document.querySelectorAll('.hers')].pop();speak(e,g,i)}};
-const enter=i=>{hush();who=i;const n=C[i][0],v=$('pi');v.poster=n+'.jpg';v.src=n+'.mp4';if(!still)v.play().catch(()=>{});$('haze').style.backgroundImage='url('+n+'.jpg)';$('pn').textContent=$('tn').textContent=C[i][1];$('ta').src='f_'+n+'.jpg';$('tg').innerHTML=TG[i].map(t=>'<span>'+t+'</span>').join('');note='';if(!$('room').open)$('room').showModal();if(!talk[i].length)her(i,0);else show()};
-const send=t=>{const g=who;if(!t||wait||used[g]>4)return;hush();talk[g].push({me:t,t:now()});used[g]++;wait=g+1;show();const i=used[g];setTimeout(()=>{wait=0;her(g,i);if(g!==who)show()},1100)};
+const her=(g,m)=>{m.t=now();talk[g].push(m);save();if(g===who&&$('room').open){show();speak(m,g)}};
+const enter=i=>{turn++;hush();who=i;const n=C[i][0],v=$('pi');v.poster=n+'.jpg';v.src=n+'.mp4';if(!still)v.play().catch(()=>{});$('haze').style.backgroundImage='url('+n+'.jpg)';$('pn').textContent=$('tn').textContent=C[i][1];$('ta').src='f_'+n+'.jpg';$('tg').innerHTML=TG[i].map(t=>'<span>'+t+'</span>').join('');note='';if(!$('room').open)$('room').showModal();if(!talk[i].length)her(i,{i:0});else show()};
+const back=(g,t,why)=>{talk[g].pop();note=why;$('room').classList.add('nt');if(g===who&&!$('say').value)$('say').value=t};
+const send=async t=>{const g=who;if(!t||wait||shut||used[g]>4)return;hush();note='';$('room').classList.remove('nt');talk[g].push({me:t,t:now()});used[g]++;wait=g+1;show();
+let q=null,o=null;if(!sample){try{q=await call({vid,girl:C[g][0],text:t},45000);o=await q.json()}catch{q=null}}
+if(o?.say){wait=0;used[g]=5-o.left;next[g]=o.next;shut=!!o.closed;her(g,{say:o.say,sig:o.sig});if(g!==who)show();return}
+// the answering service is not switched on yet: sample lines, so the preview still works
+if(sample||((!q||q.status===404||q.status===405||q.status===503)&&!talk.flat().some(m=>m.say))){sample=true;const i=used[g];setTimeout(()=>{wait=0;her(g,{i});if(g!==who)show()},900);return}
+wait=0;if(q?.status===402)used[g]=5;else used[g]--;if(o?.closed)shut=true;back(g,t,q?.status===402?'':o?.error||'She did not hear you. Check your connection and try again.');save();show()};
+try{const o=JSON.parse(localStorage.getItem('hhhtalk')||'null');if(o?.vid){vid=o.vid;shut=!!o.shut;C.forEach((c,i)=>{used[i]=o.used?.[i]|0;next[i]=o.next?.[i]||null;talk[i]=(o.talk?.[i]||[]).filter(m=>m.me||m.say||C[i][3][m.i])})}}catch{}
+vid||=crypto.randomUUID?.()||Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('');
 $('pick').innerHTML='<h4>The girls</h4>'+C.map((c,i)=>'<button type="button" aria-label="'+c[1]+'" data-i="'+i+'"><img src="f_'+c[0]+'.jpg" alt=""><span>'+c[1]+'<span class="on1">AI, online</span></span></button>').join('');
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b)enter(+b.dataset.i)};
 const V=window.visualViewport;if(V){let H=0;const fit=()=>{const R=$('room');if(!R.open||V.scale>1.05)return;const L=innerHeight;H=Math.max(H,V.height,L);R.style.setProperty('--vv',V.height+'px');R.style.top=V.offsetTop+'px';R.classList.toggle('kb',H-V.height>150&&document.activeElement===$('say'));$('log').scrollTop=1e6};V.addEventListener('resize',fit);V.addEventListener('scroll',fit);$('say').addEventListener('focus',()=>setTimeout(fit,350));$('say').addEventListener('blur',()=>setTimeout(fit,100));addEventListener('orientationchange',()=>{H=0;setTimeout(fit,300)})}
-$('out').onclick=()=>$('room').close();$('room').addEventListener('close',()=>{hush();$('pi').pause()});
-$('snd').onclick=()=>{on=!on;$('snd').setAttribute('aria-pressed',on);$('snd').firstChild.textContent='Voice '+(on?'ON':'OFF');if(!on)hush()};
+$('out').onclick=()=>$('room').close();$('room').addEventListener('close',()=>{turn++;hush();$('pi').pause()});
+$('snd').onclick=()=>{on=!on;$('snd').setAttribute('aria-pressed',on);$('snd').firstChild.textContent='Voice '+(on?'ON':'OFF');if(!on){turn++;hush()}};
 $('buy').onclick=$('top1').onclick=e=>{if(!e.target.closest('button'))return;note='Payments open at launch. Nothing is charged in this preview.';$('paynote').textContent=note;$('room').classList.add('nt')};
 document.querySelectorAll('.rn a').forEach(a=>a.onclick=e=>{if(a.className==='at')return e.preventDefault();$('room').close()});
 $('tease').onclick=()=>enter(1);
