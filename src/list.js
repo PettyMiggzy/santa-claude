@@ -207,7 +207,10 @@ function flight() {
   const plan = tube(0.0011, 0x7fb6ff, 0.22), done = tube(0.0026, 0xffc45a, 0.95), glow = tube(0.0085, 0xff8a2a, 0.2);
   world.add(plan, done, glow);
   const per = done.geometry.index.count / N;
-  const dots = new THREE.Points(new THREE.BufferGeometry().setFromPoints(STOPS.map((s) => new THREE.Vector3(...vec(s.lat, s.lon)).multiplyScalar(1.013))), new THREE.PointsMaterial({ color: 0xffe2a0, size: 3.2 * Math.min(2, devicePixelRatio), sizeAttenuation: false, transparent: true, opacity: 0.9 }));
+  const dot = document.createElement('canvas'); dot.width = dot.height = 32;
+  const dc = dot.getContext('2d'), dg = dc.createRadialGradient(16, 16, 0, 16, 16, 16);
+  dg.addColorStop(0, '#fff'); dg.addColorStop(0.35, '#fff'); dg.addColorStop(1, 'rgba(255,255,255,0)'); dc.fillStyle = dg; dc.fillRect(0, 0, 32, 32);
+  const dots = new THREE.Points(new THREE.BufferGeometry().setFromPoints(STOPS.map((s) => new THREE.Vector3(...vec(s.lat, s.lon)).multiplyScalar(1.013))), new THREE.PointsMaterial({ color: 0xffe2a0, map: new THREE.CanvasTexture(dot), size: 5 * Math.min(2, devicePixelRatio), sizeAttenuation: false, transparent: true, depthWrite: false }));
   world.add(dots);
 
   let W = 0, H = 0, tall = false;
@@ -233,7 +236,7 @@ function flight() {
   for (const k of ['pointerup', 'pointercancel']) addEventListener(k, () => { drag = null; });
 
   const P = new THREE.Vector3(), Q = new THREE.Vector3(), q = new THREE.Quaternion(), turnQ = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
-  let first = true, ltr = false, side = 0, seen = true, last = 0;
+  let first = true, ltr = false, side = 0, turnAt = 0, seen = true, last = 0;
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(host);
   function frame(ms) {
     requestAnimationFrame(frame);
@@ -254,7 +257,7 @@ function flight() {
     const vis = P.z > -0.1;
     Q.set(...vec(w.to.lat, w.to.lon)).applyQuaternion(world.quaternion);
     side += ((Q.x - P.x > 0 ? 1 : -1) - side) * 0.03;
-    if (Math.abs(side) > 0.35 && side > 0 !== ltr) { ltr = side > 0; fly.classList.toggle('ltr', ltr); }
+    if (Math.abs(side) > 0.35 && side > 0 !== ltr && ms > turnAt) { ltr = side > 0; turnAt = ms + 6000; fly.classList.toggle('ltr', ltr); }
     P.multiplyScalar(1.03).project(cam);
     const fw = fly.offsetWidth, fh = fly.offsetHeight, x = (P.x * 0.5 + 0.5) * W, y = (0.5 - P.y * 0.5) * H + (calm ? 0 : Math.sin(ms / 420) * 4);
     fly.style.opacity = vis ? 1 : 0;
